@@ -1,34 +1,43 @@
-from neo4j import GraphDatabase
 import os
-import psycopg2
+
 from dotenv import load_dotenv
+from falkordb import FalkorDB, Graph
+from redis.exceptions import ResponseError
 
 load_dotenv()
 
-URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-AUTH = ("neo4j", os.getenv("NEO4J_PASSWORD"))
-
-PG_DSN = {
-    "host": os.getenv("PG_HOST", "localhost"),
-    "port": int(os.getenv("PG_PORT", 5432)),
-    "dbname": os.getenv("PG_DB", "pfa_bvc"),
-    "user": os.getenv("PG_USER", "postgres"),
-    "password": os.getenv("PG_PASSWORD", "postgres"),
-}
+HOST = os.getenv("FALKORDB_HOST", "localhost")
+PORT = int(os.getenv("FALKORDB_PORT", "6379"))
+PASSWORD = os.getenv("FALKORDB_PASSWORD")
+GRAPH_NAME = os.getenv("FALKORDB_GRAPH", "knowledge_graph")
+# Set FALKORDB_SSL=true for managed/cloud instances that require TLS.
+SSL = os.getenv("FALKORDB_SSL", "false").lower() == "true"
 
 
-def get_pg_connection() -> psycopg2.extensions.connection:
-    return psycopg2.connect(**PG_DSN)
+def get_graph() -> Graph:
+    """Return the knowledge graph handle (a connection is made lazily on first query)."""
+    client = FalkorDB(host=HOST, port=PORT, password=PASSWORD, ssl=SSL)
+    return client.select_graph(GRAPH_NAME)
 
 
-def get_driver():
-    return GraphDatabase.driver(URI, auth=AUTH)
+def ensure_unique_constraints(graph: Graph, pairs: list[tuple[str, str]]) -> None:
+    """Create a range index plus a unique constraint for each (label, property). Idempotent.
+
+    FalkorDB requires the index before the constraint, and constraints finish building asynchronously.
+    """
+    for label, prop in pairs:
+        for create in (graph.create_node_range_index, graph.create_node_unique_constraint):
+            try:
+                create(label, prop)
+            except ResponseError as e:
+                if "already" not in str(e).lower():
+                    raise
 
 
-def verify_connection():
-    with get_driver() as driver:
-        driver.verify_connectivity()
-        print("Connected to Neo4j successfully.")
+def verify_connection() -> None:
+    graph = get_graph()
+    graph.query("RETURN 1")
+    print(f"Connected to FalkorDB graph '{GRAPH_NAME}' at {HOST}:{PORT}.")
 
 
 if __name__ == "__main__":

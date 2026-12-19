@@ -1,0 +1,10 @@
+# GDELT 2.0 GKG live pipeline. Files are published every 15 minutes.
+base_url: http://data.gdeltproject.org/gdeltv2
+lookback_hours: 6          # on each run, look back this far for unprocessed 15-min files
+request_timeout: 60        # seconds per file download
+
+filter:
+  # GDELT uses FIPS 10-4 country codes (Morocco = MO, not ISO "MA").
+  country_codes: [MO]
+  # Also keep records whose source domain ends with one of these.
+  source_domain_suffixes: [.ma]

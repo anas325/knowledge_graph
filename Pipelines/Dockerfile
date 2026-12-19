@@ -1,14 +1,13 @@
 FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-
-RUN pip install uv
+RUN pip install --no-cache-dir uv
 
 WORKDIR /pipelines
 
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project
-RUN uv run playwright install --with-deps chromium
 
 COPY . .
 RUN uv sync --frozen
+
+CMD ["uv", "run", "python", "-m", "rss.pipeline"]

@@ -1,4 +1,3 @@
-# Python-generated files
 __pycache__/
 *.py[oc]
 build/
@@ -6,17 +5,10 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
 .venv
 .claude
 .env
-
-# Pipeline monitoring SQLite files
-Services/logs/*.db
-Services/logs/*.db-wal
-Services/logs/*.db-shm
-
-
 .vscode
 
-Notebooks/signal_pipeline/data
+# Harvested archives
+backfill/data/

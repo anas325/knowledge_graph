@@ -8,22 +8,9 @@ dependencies = [
     "pyarrow>=17",
     "tenacity>=9",
     "selectolax>=0.3.21",
-    "fastapi>=0.115",
-    "uvicorn[standard]>=0.32",
-    "jinja2>=3.1",
     "typer>=0.12",
     "tzdata>=2024.1",
-    "langchain-openai>=0.1",
-    "neo4j>=5.0",
-    "psycopg2-binary>=2.9",
-    "python-dotenv>=1.0",
-    "pydantic>=2.0",
-    "pandas>=2.0",
-    "pipelines",
 ]
-
-[tool.uv.sources]
-pipelines = { path = "../Pipelines", editable = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -34,4 +21,3 @@ packages = ["cdx_harvester"]
 
 [project.scripts]
 cdx-harvest = "cdx_harvester.run:app"
-cdx-dashboard = "cdx_harvester.dashboard:main"

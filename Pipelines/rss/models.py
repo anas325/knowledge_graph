@@ -86,7 +86,7 @@ class PersonMention(BaseModel):
 
     @property
     def normalized_name(self) -> str:
-        """ASCII-folded, lowercased name used as the Neo4j unique key."""
+        """ASCII-folded, lowercased name used as the graph unique key."""
         import unicodedata
         nfkd = unicodedata.normalize("NFKD", self.name)
         return "".join(c for c in nfkd if not unicodedata.combining(c)).lower().strip()

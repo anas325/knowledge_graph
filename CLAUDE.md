@@ -4,105 +4,75 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Research and data pipeline project for BVC (Bourse des Valeurs de Casablanca) companies. The goal is to enrich a list of listed companies with structured data via AI-powered web research, run sentiment analysis on financial news, and store results in a Neo4j graph database.
+A knowledge graph stored in FalkorDB (a lightweight Redis-based graph database, queried with Cypher), built from two kinds of sources:
+
+1. **Moroccan media** — live RSS feeds plus full-text scrapers (`Pipelines/rss`). The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture, ignore it unless asked.
+2. **GDELT 2.0 GKG** (`Pipelines/gdelt`) — live 15-minute files, filtered to Morocco, using GDELT's own tone/themes/people/orgs/locations (no LLM).
+
+Articles are enriched by an LLM (sentiment, mentioned companies/sectors/people/events) and written to FalkorDB. The repo started as a BVC (Casablanca Stock Exchange) project; the BVC company list is kept only as a seed set of entities.
+
+Keep the architecture minimal: no orchestrator, no relational DB, no dashboards until a concrete need appears.
 
 ## Directory Structure
 
 ```
-pfa_bvc/
-├── Data/                    # Raw input data
-│   ├── companies.csv        # Master company list
-│   └── companies_detail.csv
-├── Pipelines/               # Python data pipeline (uv-managed project)
-│   ├── agents/
-│   │   └── agent.py         # LangChain research + extraction agent
-│   ├── config/
-│   │   ├── search_config.yaml   # Field definitions, LLM, search settings (agent pipeline)
-│   │   └── rss_feeds.yaml       # RSS feed list + LLM/fetcher settings (RSS pipeline)
-│   ├── data/                # Pipeline input/output data
-│   │   ├── companies.csv
-│   │   ├── companies_detail.csv
-│   │   ├── companies_research.json   # Agent output (gitignored)
-│   │   └── lematin_companies.json    # LeMatin scraper output
-│   ├── db/db.py             # Neo4j connection helper
-│   ├── rss/                 # RSS sentiment pipeline module
-│   │   ├── __init__.py
-│   │   ├── pipeline.py      # Entry point: fetch → analyze → store
-│   │   ├── rss_fetcher.py   # feedparser-based fetcher + full-text scrapers
-│   │   ├── analyzer.py      # LLM sentiment analyzer (ArticleAnalyzer protocol)
-│   │   ├── models.py        # Pydantic models: Article, ArticleSentiment
-│   │   └── neo4j_loader.py  # Neo4j schema + storage functions
-│   ├── scrapers/            # Scrapy spiders
-│   │   ├── settings.py
-│   │   └── spiders/
-│   │       ├── bkam_spider.py     # BKAM foreign exchange rates
-│   │       └── lematin_spider.py  # LeMatin company news
-│   ├── exp.ipynb            # Exploration notebook
-│   ├── main.py
-│   └── pyproject.toml
-├── Services/                # Docker infrastructure
-│   ├── docker-compose.yml   # Neo4j + Postgres services
-│   └── postgres/init.sql
-└── cypher/                  # Neo4j Cypher queries (reserved for future use)
+.
+├── Pipelines/                 # uv-managed Python project (3.12)
+│   ├── config/rss_feeds.yaml  # feeds + LLM/analyzer settings
+│   ├── config/gdelt.yaml      # GDELT base URL, lookback, Morocco filter
+│   ├── data/companies.csv     # seed entities (ticker, company_name, secteur)
+│   ├── db/db.py               # FalkorDB client helper + unique-constraint helper (env-configured)
+│   ├── rss/
+│   │   ├── pipeline.py        # entry point: fetch → store raw → analyze → store
+│   │   ├── rss_fetcher.py     # feedparser fetcher + full-text scrapers (SCRAPERS dict)
+│   │   ├── analyzer.py        # LLM analyzer (build_analyzer factory)
+│   │   ├── models.py          # Pydantic models (Article sentiment, entities)
+│   │   └── graph_loader.py    # schema constraints + write functions
+│   ├── gdelt/
+│   │   ├── pipeline.py        # entry point: discover files → filter → store
+│   │   ├── fetcher.py         # 15-min file timestamps + download
+│   │   ├── parser.py          # GKG row parser + Morocco filter
+│   │   └── loader.py          # batched UNWIND/MERGE writes + :GdeltFile markers
+│   └── Dockerfile             # runs rss.pipeline
+├── backfill/                  # uv-managed project: Wayback CDX harvester (cdx-harvest CLI)
+│   └── cdx_harvester/         # one module per outlet in domains/; output in backfill/data/ (gitignored)
+└── services/docker-compose.yml  # local FalkorDB only
 ```
 
-## Pipelines Project
-
-**Runtime:** Python 3.12, managed with `uv`.
-
-**Key dependencies:** LangChain, LangChain-OpenAI, LangChain-Ollama, Tavily search, Neo4j driver, Scrapy + Playwright, feedparser, BeautifulSoup4, html5lib, bvcscrap, pandas, PyYAML, Pydantic.
-
----
-
-### Agent Pipeline (`agents/agent.py`)
-
-Enriches the company list with structured data via LLM-powered web research.
-
-1. Reads company list from `data/companies.csv` (columns: `ticker`, `company_name`).
-2. For each company, runs a two-phase pipeline:
-   - **Phase 1 (research):** LangChain agent uses Tavily web search to gather raw info.
-   - **Phase 2 (extraction):** LLM with structured output (Pydantic model) extracts typed fields.
-3. Results are appended to `data/companies_research.json` after each company (resume-safe).
-4. Fields are fully configurable via `config/search_config.yaml` — no code changes needed to add/remove fields.
+## Commands
 
 ```bash
-cd Pipelines
-uv run python agents/agent.py
+# Local FalkorDB (needs FALKORDB_PASSWORD in the environment or a services/.env)
+cd services && docker compose up -d      # localhost:6379 (client), http://localhost:3000 (browser UI)
+
+# Live media pipeline (resumable: stored articles are skipped, unanalyzed ones are picked up)
+cd Pipelines && uv run python -m rss.pipeline
+
+# Live GDELT pipeline (resumable; --lookback-hours N to catch up)
+cd Pipelines && uv run python -m gdelt.pipeline
+
+# Dormant: historical harvest
+cd backfill && uv run cdx-harvest index lematin && uv run cdx-harvest fetch lematin --max 1000
 ```
 
----
+## Configuration
 
-### RSS Sentiment Pipeline (`rss/pipeline.py`)
+Set in `Pipelines/.env` (never commit):
 
-Fetches Moroccan financial news from RSS feeds, scores sentiment with an LLM, and stores results in Neo4j. Resumable — articles already in Neo4j are skipped.
+| Variable             | Purpose                                              |
+|----------------------|------------------------------------------------------|
+| `FALKORDB_HOST`      | Defaults to `localhost`                              |
+| `FALKORDB_PORT`      | Defaults to `6379`                                   |
+| `FALKORDB_PASSWORD`  | Required                                             |
+| `FALKORDB_GRAPH`     | Graph name, defaults to `knowledge_graph`            |
+| `FALKORDB_SSL`       | `true` for managed instances that require TLS        |
+| `OPENROUTER_API_KEY` | Required by the pipeline startup check               |
 
-**Flow:**
-1. Load feeds from `config/rss_feeds.yaml` + companies from `data/companies.csv`.
-2. `rss_fetcher.py` — fetch all enabled feeds via `feedparser`, filter by `lookback_days`. For feeds with a `scraper:` key, fetch the full article body (LeMatin, Challenge scrapers are registered in `SCRAPERS` dict).
-3. `analyzer.py` — `LLMArticleAnalyzer` sends each article to an OpenRouter LLM via `langchain-openai`, returning structured `ArticleSentiment` (sentiment label + score + confidence + reasoning + mentioned tickers + mentioned sectors).
-4. `neo4j_loader.py` — stores Feed, Article, SentimentScore nodes and MENTIONS/HAS_SENTIMENT/PUBLISHED relationships.
+LLM endpoint/model are set under `llm:` in `config/rss_feeds.yaml` (currently a local Ollama endpoint; switch `base_url` to OpenRouter or another OpenAI-compatible API for cloud runs).
 
-```bash
-cd Pipelines
-uv run python -m rss.pipeline
-```
+## Graph Schema
 
-**Adding a new full-text scraper:** Register a `(url, timeout) -> str` function in `SCRAPERS` dict in `rss/rss_fetcher.py`, then set `scraper: <key>` in the feed entry in `rss_feeds.yaml`.
-
-**Adding a new analyzer implementation:** Create a class with `analyze(article) -> ArticleSentiment`, add an `elif` branch in `build_analyzer()` in `rss/analyzer.py`, and set `llm.analyzer: <key>` in `rss_feeds.yaml`.
-
----
-
-### Scrapy Spiders (`scrapers/spiders/`)
-
-- **`bkam_spider.py`** — scrapes BKAM foreign exchange (banknote) rates for a date range. Run with `uv run scrapy crawl bkam -a start_d=01-01-2024 -a end=31-12-2024`.
-- **`lematin_spider.py`** — scrapes LeMatin company news.
-
----
-
-## Neo4j Graph Schema
-
-Managed by `rss/neo4j_loader.py`:
+Managed by `rss/graph_loader.py` and `gdelt/loader.py`; unique constraints (range index + unique constraint, FalkorDB needs both) are created by `ensure_constraints()` on startup.
 
 ```
 (:Feed {url, name, language})
@@ -110,37 +80,48 @@ Managed by `rss/neo4j_loader.py`:
 (:Company {ticker, name})
 (:Sector {name})
 (:SentimentScore {article_url, sentiment, score, confidence, reasoning, analyzed_at})
+(:Person {normalized_name})  (:Event {fingerprint})   # LLM-extracted
 
 (Feed)-[:PUBLISHED]->(Article)
-(Article)-[:MENTIONS]->(Company)
-(Article)-[:MENTIONS]->(Sector)
+(Article)-[:MENTIONS]->(Company | Sector)
 (Article)-[:HAS_SENTIMENT]->(SentimentScore)
+(Company)-[:BELONGS_TO]->(Sector)
 ```
 
-Unique constraints are auto-created on startup via `ensure_constraints()`.
+GDELT adds (shares `:Article` and `:Person` with RSS; linked from `:Source`, not `:Feed`, so the LLM analyzer ignores them):
 
----
+```
+(:Source {domain})  (:Theme {code})  (:Location {id, name, country_code})
+(:Organization {normalized_name})  (:GdeltFile {name})   # processed-file marker
+(:Article) gains gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count
 
-## Services (Docker)
-
-```bash
-cd Services
-docker compose up -d
+(Source)-[:PUBLISHED]->(Article)
+(Article)-[:HAS_THEME]->(Theme)
+(Article)-[:MENTIONS_LOCATION]->(Location)
+(Article)-[:MENTIONS_PERSON]->(Person)
+(Article)-[:MENTIONS_ORGANIZATION]->(Organization)
 ```
 
-- **Neo4j** — `bolt://localhost:7687`, `http://localhost:7474`.
-- **Postgres** — `localhost:5432`, db `pfa_bvc`.
+Also from the RSS analyzer: `(Article)-[:COVERS]->(Event)-[:INVOLVES]->(Company)`.
 
----
+Person links (to articles and companies) are in `store_*` functions in `graph_loader.py`; check there for exact relationship names.
 
-## Required Environment Variables
+## Extending
 
-Set in `Pipelines/.env`:
+- **Add a feed:** append to `config/rss_feeds.yaml`. For full-text, register a `(url, timeout) -> str` function in `SCRAPERS` in `rss/rss_fetcher.py` and set `scraper: <key>`.
+- **Add an analyzer:** class with `analyze(article)`, add a branch in `build_analyzer()` in `rss/analyzer.py`, set `llm.analyzer`.
+- **Add a harvested outlet:** new module in `backfill/cdx_harvester/domains/`, registered in its `__init__.py`.
+- **Add a source:** create a sibling package (as `gdelt/` was done) under `Pipelines/` (e.g. `gdelt/`) with a fetcher that yields the shared `Article`-shaped records and reuses `db.db` and the loader functions. Add it to `packages` in `pyproject.toml`. Use MERGE on a stable key (URL / GDELT global event or document ID) so reruns are idempotent. GDELT uses FIPS country codes (Morocco = `MO`); filters live in `config/gdelt.yaml`.
 
-| Variable            | Used by                        |
-|---------------------|--------------------------------|
-| `TAVILY_API_KEY`    | Agent pipeline (web search)    |
-| `OPENROUTER_API_KEY`| Agent pipeline + RSS pipeline  |
-| `NEO4J_PASSWORD`    | RSS pipeline (checked at startup) |
+## Cloud Deployment (future)
 
-**LLM:** OpenRouter API (`https://openrouter.ai/api/v1`), model configurable per pipeline in `search_config.yaml` / `rss_feeds.yaml`.
+Nothing is deployed yet; design choices should keep these paths open:
+
+- **Config via environment only.** All endpoints/credentials come from env vars (12-factor). Do not hardcode hosts or read local-only paths; `services/` credentials must come from `FALKORDB_PASSWORD`, never literals.
+- **FalkorDB:** target is FalkorDB Cloud or a container (single instance with a persistent volume at `/var/lib/falkordb/data`). Set `FALKORDB_HOST`/`FALKORDB_PORT`/`FALKORDB_PASSWORD` and `FALKORDB_SSL=true`; `db/db.py` reads them. Multiple jobs may write concurrently; all writes are idempotent MERGEs. FalkorDB implements a subset of Cypher, so test new queries against it, not Neo4j docs.
+- **Compute:** pipelines are stateless, resumable batch jobs, so they fit scheduled container jobs (e.g. Cloud Run Jobs, AWS ECS/Fargate scheduled tasks, Kubernetes CronJob) triggered by a cloud scheduler. `Pipelines/Dockerfile` is the deployable image; keep it the single entry point per job. Do not add a long-running orchestrator (Airflow was removed) unless dependencies between jobs justify it.
+- **Secrets:** use the cloud secret manager injected as env vars; `.env` is local only.
+- **Raw/historical data:** `backfill/data/` (HTML archives, parquet indexes) is local and gitignored; move it to object storage (S3/GCS) when running in the cloud and keep the harvester's read/write paths behind a small abstraction.
+- **LLM:** use an OpenAI-compatible hosted API (OpenRouter etc.) rather than local Ollama.
+- **Observability:** log to stdout (collected by the platform). Idempotent MERGE writes make retries safe.
+- **CI/CD:** build the image from `Pipelines/` on merge; none exists yet.
