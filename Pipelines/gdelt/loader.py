@@ -1,28 +1,24 @@
 """
-FalkorDB storage for GDELT GKG records. Writes are batched with UNWIND and idempotent (MERGE).
+GDELT GKG storage: raw rows and file state in PostgreSQL, graph facts in FalkorDB.
 
-Schema (shares :Article and :Person with the RSS pipeline):
+Graph (shares :Article and :Company with the RSS pipeline):
   (:Source {domain})
   (:Article {url, published_at, gkg_record_id, gdelt_tone, gdelt_positive,
              gdelt_negative, gdelt_polarity, word_count})
-  (:Theme {code})
-  (:Location {id, name, country_code, adm1, lat, lon})
-  (:Person {normalized_name, name})
-  (:Organization {normalized_name, name})
-  (:GdeltFile {name})        # processed-file marker, makes runs resumable
+  (:Company {normalized_name, name, status: "candidate", first_seen, last_seen})
 
   (Source)-[:PUBLISHED]->(Article)
-  (Article)-[:HAS_THEME]->(Theme)
-  (Article)-[:MENTIONS_LOCATION]->(Location)
-  (Article)-[:MENTIONS_PERSON]->(Person)
-  (Article)-[:MENTIONS_ORGANIZATION]->(Organization)
+  (Article)-[:MENTIONS {extracted_by: "gdelt", extracted_at}]->(Company)
 
-GDELT articles are linked from :Source, not :Feed, so the RSS LLM analyzer never picks them up.
-If the same URL also arrives via RSS, both pipelines enrich the same :Article node.
+GDELT organizations become candidate Company nodes. Themes, locations and people are
+not put in the graph; they remain in the raw row (gdelt_gkg_raw). People are left out
+because GDELT gives no role to check against the public-role rule.
+GDELT articles hang off :Source, not :Feed, so the RSS LLM extraction never picks them up.
 """
 
 from datetime import datetime, timezone
 
+import psycopg
 from falkordb import Graph
 
 from db.db import ensure_unique_constraints
@@ -32,12 +28,8 @@ from .parser import GkgRecord, normalize_name
 # (label, property) pairs that must be unique.
 _UNIQUE = [
     ("Article", "url"),
-    ("Person", "normalized_name"),
+    ("Company", "normalized_name"),
     ("Source", "domain"),
-    ("Theme", "code"),
-    ("Location", "id"),
-    ("Organization", "normalized_name"),
-    ("GdeltFile", "name"),
 ]
 
 
@@ -45,22 +37,41 @@ def ensure_constraints(graph: Graph) -> None:
     ensure_unique_constraints(graph, _UNIQUE)
 
 
-def get_processed_files(graph: Graph) -> set[str]:
-    result = graph.query("MATCH (g:GdeltFile) RETURN g.name AS name")
-    return {row[0] for row in result.result_set}
+# --- PostgreSQL ------------------------------------------------------------
+
+def get_processed_files(conn: psycopg.Connection) -> set[str]:
+    return {row[0] for row in conn.execute("SELECT name FROM gdelt_files").fetchall()}
 
 
-def mark_file_processed(graph: Graph, name: str, kept: int, total: int) -> None:
-    graph.query(
-        "MERGE (g:GdeltFile {name: $name}) SET g.kept = $kept, g.total = $total, g.processed_at = $processed_at",
-        params={"name": name, "kept": kept, "total": total,
-                "processed_at": datetime.now(timezone.utc).isoformat()},
+def store_raw_records(conn: psycopg.Connection, file_name: str, records: list[GkgRecord]) -> None:
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            INSERT INTO gdelt_gkg_raw (record_id, url, file_name, raw_row)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (record_id) DO NOTHING
+            """,
+            [(r.record_id, r.url, file_name, r.raw) for r in records],
+        )
+
+
+def mark_file_processed(conn: psycopg.Connection, name: str, kept: int, total: int) -> None:
+    conn.execute(
+        """
+        INSERT INTO gdelt_files (name, kept, total) VALUES (%s, %s, %s)
+        ON CONFLICT (name) DO UPDATE SET kept = EXCLUDED.kept, total = EXCLUDED.total,
+                                         processed_at = now()
+        """,
+        (name, kept, total),
     )
 
+
+# --- Graph -----------------------------------------------------------------
 
 def store_records(graph: Graph, records: list[GkgRecord]) -> None:
     if not records:
         return
+    now = datetime.now(timezone.utc).isoformat()
 
     rows = [
         {
@@ -90,54 +101,8 @@ def store_records(graph: Graph, records: list[GkgRecord]) -> None:
         MERGE (s:Source {domain: row.source})
         MERGE (s)-[:PUBLISHED]->(a)
         """,
-        params={"rows": rows},
+        {"rows": rows},
     )
-
-    themes = [{"url": r.url, "code": t} for r in records for t in r.themes]
-    if themes:
-        graph.query(
-            """
-            UNWIND $rows AS row
-            MATCH (a:Article {url: row.url})
-            MERGE (t:Theme {code: row.code})
-            MERGE (a)-[:HAS_THEME]->(t)
-            """,
-            params={"rows": themes},
-        )
-
-    locations = [
-        {"url": r.url, "id": l.id, "name": l.name, "cc": l.country_code,
-         "adm1": l.adm1, "lat": l.lat, "lon": l.lon}
-        for r in records for l in r.locations
-    ]
-    if locations:
-        graph.query(
-            """
-            UNWIND $rows AS row
-            MATCH (a:Article {url: row.url})
-            MERGE (l:Location {id: row.id})
-            SET l.name = row.name, l.country_code = row.cc, l.adm1 = row.adm1,
-                l.lat = row.lat, l.lon = row.lon
-            MERGE (a)-[:MENTIONS_LOCATION]->(l)
-            """,
-            params={"rows": locations},
-        )
-
-    persons = [
-        {"url": r.url, "norm": normalize_name(p), "name": p}
-        for r in records for p in r.persons if normalize_name(p)
-    ]
-    if persons:
-        graph.query(
-            """
-            UNWIND $rows AS row
-            MATCH (a:Article {url: row.url})
-            MERGE (p:Person {normalized_name: row.norm})
-            ON CREATE SET p.name = row.name
-            MERGE (a)-[:MENTIONS_PERSON]->(p)
-            """,
-            params={"rows": persons},
-        )
 
     orgs = [
         {"url": r.url, "norm": normalize_name(o), "name": o}
@@ -148,9 +113,11 @@ def store_records(graph: Graph, records: list[GkgRecord]) -> None:
             """
             UNWIND $rows AS row
             MATCH (a:Article {url: row.url})
-            MERGE (o:Organization {normalized_name: row.norm})
-            ON CREATE SET o.name = row.name
-            MERGE (a)-[:MENTIONS_ORGANIZATION]->(o)
+            MERGE (c:Company {normalized_name: row.norm})
+            ON CREATE SET c.name = row.name, c.status = "candidate", c.first_seen = $now
+            SET c.last_seen = $now
+            MERGE (a)-[m:MENTIONS]->(c)
+            ON CREATE SET m.extracted_by = "gdelt", m.extracted_at = $now
             """,
-            params={"rows": orgs},
+            {"rows": orgs, "now": now},
         )

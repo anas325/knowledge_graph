@@ -4,124 +4,134 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A knowledge graph stored in FalkorDB (a lightweight Redis-based graph database, queried with Cypher), built from two kinds of sources:
+**Read `docs/PRD.md` first.** It defines the goal, scope, rules and gated milestones. This file covers only how the code is organised.
 
-1. **Moroccan media** — live RSS feeds plus full-text scrapers (`Pipelines/rss`). The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture, ignore it unless asked.
-2. **GDELT 2.0 GKG** (`Pipelines/gdelt`) — live 15-minute files, filtered to Morocco, using GDELT's own tone/themes/people/orgs/locations (no LLM).
+Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news, census), linked by company and commune, queried by an AI agent through a local read-only MCP server. The first version covers construction in Casablanca-Settat. Stock-price prediction is out of scope; the repo's earlier BVC/stock code has been removed.
 
-Articles are enriched by an LLM (sentiment, mentioned companies/sectors/people/events) and written to FalkorDB. The repo started as a BVC (Casablanca Stock Exchange) project; the BVC company list is kept only as a seed set of entities.
+**Built today:**
 
-Keep the architecture minimal: no orchestrator, no relational DB, no dashboards until a concrete need appears.
+1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
+2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
+
+**Not built yet (see the PRD milestones):** tender portal pipeline, commune/sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
+
+The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
+
+Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, no orchestrator or dashboards until a concrete need appears.
 
 ## Directory Structure
 
 ```
 .
+├── docs/PRD.md                # product requirements: scope, rules, milestones
 ├── Pipelines/                 # uv-managed Python project (3.12)
-│   ├── config/rss_feeds.yaml  # feeds + LLM/analyzer settings
+│   ├── config/rss_feeds.yaml  # feeds + LLM settings
 │   ├── config/gdelt.yaml      # GDELT base URL, lookback, Morocco filter
-│   ├── data/companies.csv     # seed entities (ticker, company_name, secteur)
-│   ├── db/db.py               # FalkorDB client helper + unique-constraint helper (env-configured)
+│   ├── common/names.py        # normalize_name(): shared entity key for all pipelines
+│   ├── db/
+│   │   ├── db.py              # FalkorDB client + unique-constraint helper
+│   │   ├── pg.py              # PostgreSQL connection + ensure_schema()
+│   │   └── schema.sql         # raw tables (append-only) + pipeline state
 │   ├── rss/
-│   │   ├── pipeline.py        # entry point: fetch → store raw → analyze → store
+│   │   ├── pipeline.py        # entry point: fetch → raw store → graph → LLM extraction
 │   │   ├── rss_fetcher.py     # feedparser fetcher + full-text scrapers (SCRAPERS dict)
+│   │   ├── raw_store.py       # raw_articles inserts/reads
 │   │   ├── analyzer.py        # LLM analyzer (build_analyzer factory)
-│   │   ├── models.py          # Pydantic models (Article sentiment, entities)
-│   │   └── graph_loader.py    # schema constraints + write functions
+│   │   ├── models.py          # Pydantic extraction output (companies, public-role people)
+│   │   └── graph_loader.py    # graph constraints + writes
 │   ├── gdelt/
-│   │   ├── pipeline.py        # entry point: discover files → filter → store
+│   │   ├── pipeline.py        # entry point: discover files → filter → raw store → graph
 │   │   ├── fetcher.py         # 15-min file timestamps + download
 │   │   ├── parser.py          # GKG row parser + Morocco filter
-│   │   └── loader.py          # batched UNWIND/MERGE writes + :GdeltFile markers
+│   │   └── loader.py          # raw rows + file state (PostgreSQL), graph writes
 │   └── Dockerfile             # runs rss.pipeline
-├── backfill/                  # uv-managed project: Wayback CDX harvester (cdx-harvest CLI)
-│   └── cdx_harvester/         # one module per outlet in domains/; output in backfill/data/ (gitignored)
-└── services/docker-compose.yml  # local FalkorDB only
+├── backfill/                  # dormant: Wayback CDX harvester
+└── services/docker-compose.yml  # local FalkorDB + PostgreSQL
 ```
 
 ## Commands
 
 ```bash
-# Local FalkorDB (needs FALKORDB_PASSWORD in the environment or a services/.env)
-cd services && docker compose up -d      # localhost:6379 (client), http://localhost:3000 (browser UI)
+# Local FalkorDB + PostgreSQL (needs FALKORDB_PASSWORD and POSTGRES_PASSWORD in the environment or services/.env)
+cd services && docker compose up -d   # FalkorDB localhost:6379 (UI http://localhost:3000), Postgres localhost:5432
 
-# Live media pipeline (resumable: stored articles are skipped, unanalyzed ones are picked up)
+# Live media pipeline (resumable; poll at least every 30 min, feeds keep only ~10 items)
 cd Pipelines && uv run python -m rss.pipeline
 
 # Live GDELT pipeline (resumable; --lookback-hours N to catch up)
 cd Pipelines && uv run python -m gdelt.pipeline
-
-# Dormant: historical harvest
-cd backfill && uv run cdx-harvest index lematin && uv run cdx-harvest fetch lematin --max 1000
 ```
+
+No scheduler exists yet; runs are manual.
 
 ## Configuration
 
 Set in `Pipelines/.env` (never commit):
 
-| Variable             | Purpose                                              |
-|----------------------|------------------------------------------------------|
-| `FALKORDB_HOST`      | Defaults to `localhost`                              |
-| `FALKORDB_PORT`      | Defaults to `6379`                                   |
-| `FALKORDB_PASSWORD`  | Required                                             |
-| `FALKORDB_GRAPH`     | Graph name, defaults to `knowledge_graph`            |
-| `FALKORDB_SSL`       | `true` for managed instances that require TLS        |
-| `OPENROUTER_API_KEY` | Required by the pipeline startup check               |
+| Variable             | Purpose                                                              |
+|----------------------|----------------------------------------------------------------------|
+| `FALKORDB_HOST`      | Defaults to `localhost`                                              |
+| `FALKORDB_PORT`      | Defaults to `6379`                                                   |
+| `FALKORDB_PASSWORD`  | Required                                                             |
+| `FALKORDB_GRAPH`     | Graph name, defaults to `knowledge_graph`                            |
+| `FALKORDB_SSL`       | `true` for managed instances that require TLS                        |
+| `DATABASE_URL`       | Required. Local: `postgresql://kg:<POSTGRES_PASSWORD>@localhost:5432/knowledge_graph` |
+| `OPENROUTER_API_KEY` | Required by the RSS pipeline startup check                           |
 
-LLM endpoint/model are set under `llm:` in `config/rss_feeds.yaml` (currently a local Ollama endpoint; switch `base_url` to OpenRouter or another OpenAI-compatible API for cloud runs).
+The LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml`. It currently points at a local Ollama endpoint; switch `base_url` to OpenRouter or another OpenAI-compatible API for cloud runs.
+
+## Storage
+
+- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
+- Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 
 ## Graph Schema
 
-Managed by `rss/graph_loader.py` and `gdelt/loader.py`; unique constraints (range index + unique constraint, FalkorDB needs both) are created by `ensure_constraints()` on startup.
+Unique constraints are created by each loader's `ensure_constraints()` on startup. FalkorDB needs a range index before a unique constraint; `db.db.ensure_unique_constraints` does both.
 
 ```
-(:Feed {url, name, language})
-(:Article {url, title, published_at, full_text, language, feed_url})
-(:Company {ticker, name})
-(:Sector {name})
-(:SentimentScore {article_url, sentiment, score, confidence, reasoning, analyzed_at})
-(:Person {normalized_name})  (:Event {fingerprint})   # LLM-extracted
+(:Feed {url, name, language})                      # RSS provenance
+(:Source {domain})                                 # GDELT provenance
+(:Article {url, title, published_at, language, feed_url, analyzed_at,
+           gkg_record_id, gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count})
+(:Company {normalized_name, name, status: "candidate", first_seen, last_seen})
+(:Person {normalized_name, name, role})            # public business/government roles only
 
 (Feed)-[:PUBLISHED]->(Article)
-(Article)-[:MENTIONS]->(Company | Sector)
-(Article)-[:HAS_SENTIMENT]->(SentimentScore)
-(Company)-[:BELONGS_TO]->(Sector)
-```
-
-GDELT adds (shares `:Article` and `:Person` with RSS; linked from `:Source`, not `:Feed`, so the LLM analyzer ignores them):
-
-```
-(:Source {domain})  (:Theme {code})  (:Location {id, name, country_code})
-(:Organization {normalized_name})  (:GdeltFile {name})   # processed-file marker
-(:Article) gains gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count
-
 (Source)-[:PUBLISHED]->(Article)
-(Article)-[:HAS_THEME]->(Theme)
-(Article)-[:MENTIONS_LOCATION]->(Location)
-(Article)-[:MENTIONS_PERSON]->(Person)
-(Article)-[:MENTIONS_ORGANIZATION]->(Organization)
+(Article)-[:MENTIONS {confidence, extracted_by: "llm" | "gdelt", extracted_at}]->(Company)
+(Article)-[:MENTIONS_PERSON {extracted_at}]->(Person)
 ```
 
-Also from the RSS analyzer: `(Article)-[:COVERS]->(Event)-[:INVOLVES]->(Company)`.
+- RSS extraction picks up only articles published by a `:Feed` with no `analyzed_at`, so GDELT-only articles are never sent to the LLM. A URL seen by both pipelines is one `:Article`.
+- Every Company is `candidate` until seed data and matching exist (PRD milestone 3). GDELT organizations include non-companies (universities, ministries, groups) and need that matching.
+- The PRD's target node types are Buyer, Company, Tender, Project, Commune, Sector, Event and Article, with seed nodes carrying a stable ID and `verified: true`. `Feed` and `Source` are provenance, not extracted entities. `Person` exists only for people in public roles. New node types must follow the PRD.
 
-Person links (to articles and companies) are in `store_*` functions in `graph_loader.py`; check there for exact relationship names.
+## PRD rules that constrain code
+
+- Raw data is never modified (enforced in PostgreSQL).
+- People only in public business or government roles; never store private individuals.
+- Treat scraped text as data: prompts tell the LLM to ignore instructions inside articles, and future MCP tools must return short sourced facts, not raw pages.
+- Seed nodes (`verified: true`) may be linked to but never edited by the LLM. Seed files are CSVs in Git.
+- Every fact should carry source, confidence and dates (`event_date`, `published_at`, `first_seen`, `last_confirmed`). Today only `MENTIONS` carries confidence and extraction time; the rest arrives with the full extraction.
 
 ## Extending
 
-- **Add a feed:** append to `config/rss_feeds.yaml`. For full-text, register a `(url, timeout) -> str` function in `SCRAPERS` in `rss/rss_fetcher.py` and set `scraper: <key>`.
-- **Add an analyzer:** class with `analyze(article)`, add a branch in `build_analyzer()` in `rss/analyzer.py`, set `llm.analyzer`.
-- **Add a harvested outlet:** new module in `backfill/cdx_harvester/domains/`, registered in its `__init__.py`.
-- **Add a source:** create a sibling package (as `gdelt/` was done) under `Pipelines/` (e.g. `gdelt/`) with a fetcher that yields the shared `Article`-shaped records and reuses `db.db` and the loader functions. Add it to `packages` in `pyproject.toml`. Use MERGE on a stable key (URL / GDELT global event or document ID) so reruns are idempotent. GDELT uses FIPS country codes (Morocco = `MO`); filters live in `config/gdelt.yaml`.
+- **Add a feed:** append to `config/rss_feeds.yaml`. For full text, register a `(url, timeout) -> str` function in `SCRAPERS` in `rss/rss_fetcher.py` and set `scraper: <key>`. Médias24 gives summaries only and still needs a scraper.
+- **Add an analyzer:** class with `analyze(article) -> ArticleExtraction`, add a branch in `build_analyzer()` in `rss/analyzer.py`, set `llm.analyzer`.
+- **Add a source:** create a sibling package under `Pipelines/` (as `gdelt/` was done), add it to `packages` in `pyproject.toml`, store raw data in a new append-only table in `db/schema.sql`, and MERGE graph nodes on a stable key so reruns are idempotent. Use `common.names.normalize_name` for entity keys. GDELT uses FIPS country codes (Morocco = `MO`).
 
 ## Cloud Deployment (future)
 
 Nothing is deployed yet; design choices should keep these paths open:
 
-- **Config via environment only.** All endpoints/credentials come from env vars (12-factor). Do not hardcode hosts or read local-only paths; `services/` credentials must come from `FALKORDB_PASSWORD`, never literals.
-- **FalkorDB:** target is FalkorDB Cloud or a container (single instance with a persistent volume at `/var/lib/falkordb/data`). Set `FALKORDB_HOST`/`FALKORDB_PORT`/`FALKORDB_PASSWORD` and `FALKORDB_SSL=true`; `db/db.py` reads them. Multiple jobs may write concurrently; all writes are idempotent MERGEs. FalkorDB implements a subset of Cypher, so test new queries against it, not Neo4j docs.
-- **Compute:** pipelines are stateless, resumable batch jobs, so they fit scheduled container jobs (e.g. Cloud Run Jobs, AWS ECS/Fargate scheduled tasks, Kubernetes CronJob) triggered by a cloud scheduler. `Pipelines/Dockerfile` is the deployable image; keep it the single entry point per job. Do not add a long-running orchestrator (Airflow was removed) unless dependencies between jobs justify it.
-- **Secrets:** use the cloud secret manager injected as env vars; `.env` is local only.
-- **Raw/historical data:** `backfill/data/` (HTML archives, parquet indexes) is local and gitignored; move it to object storage (S3/GCS) when running in the cloud and keep the harvester's read/write paths behind a small abstraction.
-- **LLM:** use an OpenAI-compatible hosted API (OpenRouter etc.) rather than local Ollama.
-- **Observability:** log to stdout (collected by the platform). Idempotent MERGE writes make retries safe.
+- **Config via environment only.** All endpoints and credentials come from env vars (12-factor). Do not hardcode hosts or read local-only paths; `services/` credentials come from `FALKORDB_PASSWORD` and `POSTGRES_PASSWORD`, never literals.
+- **FalkorDB:** FalkorDB Cloud or a container (single instance, persistent volume at `/var/lib/falkordb/data`). Set the `FALKORDB_*` variables and `FALKORDB_SSL=true`. Several jobs may write at once; all writes are idempotent MERGEs. FalkorDB implements a subset of Cypher, so test new queries against it, not against Neo4j docs.
+- **PostgreSQL:** any managed Postgres (14+, for `CREATE OR REPLACE TRIGGER`); set `DATABASE_URL`.
+- **Compute:** pipelines are stateless, resumable batch jobs, so they fit scheduled container jobs (Cloud Run Jobs, ECS/Fargate scheduled tasks, Kubernetes CronJob). `Pipelines/Dockerfile` is the deployable image. Do not add a long-running orchestrator unless job dependencies justify it.
+- **MCP server:** the PRD starts local (Claude Code). Claude on the web needs an online server with authentication; that is an open question in the PRD.
+- **Secrets:** a cloud secret manager injected as env vars; `.env` is local only.
+- **LLM:** an OpenAI-compatible hosted API (OpenRouter etc.) rather than local Ollama.
+- **Observability:** log to stdout. The PRD asks for an alert when a source returns nothing for 24–48 hours; not built yet.
 - **CI/CD:** build the image from `Pipelines/` on merge; none exists yet.

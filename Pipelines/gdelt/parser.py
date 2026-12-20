@@ -2,17 +2,18 @@
 
 import csv
 import io
-import unicodedata
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Iterator
 
+from common.names import normalize_name  # noqa: F401  (re-exported for loader)
+
 csv.field_size_limit(10**8)
 
 # Column indexes (GKG 2.1 codebook)
 _ID, _DATE, _SOURCE, _URL = 0, 1, 3, 4
-_THEMES, _LOCATIONS, _PERSONS, _ORGS, _TONE = 8, 10, 12, 14, 15
+_LOCATIONS, _ORGS, _TONE = 10, 14, 15
 _MIN_COLUMNS = 16
 
 
@@ -37,16 +38,10 @@ class GkgRecord:
     negative: float | None
     polarity: float | None
     word_count: int | None
-    themes: list[str] = field(default_factory=list)
-    locations: list[Location] = field(default_factory=list)
-    persons: list[str] = field(default_factory=list)
+    locations: list[Location] = field(default_factory=list)   # used for the Morocco filter
     organizations: list[str] = field(default_factory=list)
+    raw: list[str] = field(default_factory=list)              # all columns, stored as-is in PostgreSQL
 
-
-def normalize_name(name: str) -> str:
-    """ASCII-folded, lowercased key; same rule as rss.models PersonMention.normalized_name."""
-    nfkd = unicodedata.normalize("NFKD", name)
-    return "".join(c for c in nfkd if not unicodedata.combining(c)).lower().strip()
 
 
 def _float(value: str) -> float | None:
@@ -64,10 +59,6 @@ def _names(field_value: str) -> list[str]:
         if name:
             seen.setdefault(name, None)
     return list(seen)
-
-
-def _themes(field_value: str) -> list[str]:
-    return _names(field_value)
 
 
 def _locations(field_value: str) -> list[Location]:
@@ -115,10 +106,9 @@ def parse_row(row: list[str]) -> GkgRecord | None:
         negative=_float(tone[2]),
         polarity=_float(tone[3]),
         word_count=int(word_count) if word_count is not None else None,
-        themes=_themes(row[_THEMES]),
         locations=_locations(row[_LOCATIONS]),
-        persons=_names(row[_PERSONS]),
         organizations=_names(row[_ORGS]),
+        raw=[col.replace("\x00", "") for col in row],  # PostgreSQL text cannot hold NUL
     )
 
 

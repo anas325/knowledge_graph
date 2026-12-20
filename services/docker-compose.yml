@@ -9,5 +9,17 @@ services:
     volumes:
       - falkordb_data:/var/lib/falkordb/data
 
+  postgres:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: knowledge_graph
+      POSTGRES_USER: kg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
 volumes:
   falkordb_data:
+  postgres_data:

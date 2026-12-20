@@ -1,11 +1,12 @@
-# RSS feeds for BVC (Casablanca Stock Exchange) news pipeline.
+# RSS feeds for the Moroccan media pipeline (see docs/PRD.md).
+# PRD: Hespress FR and Médias24 keep only ~10 items; poll at least every 30 minutes.
 # Each feed entry: name, url, language (fr/ar/en), topics list.
 # Set enabled: false to skip a feed without removing it.
 
 feeds:
   # --- Moroccan financial press (French) ---
-  - name: Médias24 Economie
-    url: https://medias24.com/feed/economie
+  - name: Médias24
+    url: https://medias24.com/feed/
     language: fr
     topics: [economie, maroc, bourse]
     enabled: true
@@ -48,8 +49,8 @@ feeds:
     enabled: true
     scraper : challenge
 
-  - name: Hespress Economie
-    url: https://fr.hespress.com/economie/feed
+  - name: Hespress FR
+    url: https://fr.hespress.com/feed
     language: fr
     topics: [economie, maroc]
     enabled: true
@@ -84,14 +85,13 @@ feeds:
 fetcher:
   lookback_days: 7          # only fetch articles published within this window
   request_timeout: 15       # seconds per feed request
-  user_agent: "BVC-Research-Bot/1.0"
+  user_agent: "Morocco-KG-Bot/1.0"
 
-# LLM settings (mirrors search_config.yaml style)
+# LLM settings
 llm:
   analyzer: llm             # implementation to use — see rss/analyzer.py
   base_url: http://localhost:11434/v1
   model: llama3.1:8b 
-  batch_size: 5             # articles per checkpoint/store cycle
 
   request_timeout: 120      # seconds per LLM call before giving up
   keep_alive: 0             # unload model from VRAM after each call (Ollama-specific; omit for cloud APIs)
@@ -99,12 +99,7 @@ llm:
   retry_delay: 5            # base delay in seconds; doubles each attempt (5s → 10s → 20s)
   inter_article_delay: 1    # seconds to pause between articles in the batch loop
 
-  # Controls whether and how the company/sector lists are fed to the LLM.
-  # Set enabled: false to skip entity extraction entirely (only sentiment returned).
+  # Interim generic extraction (companies + people in public roles); see rss/models.py.
   entity_extraction:
-    enabled: true
-    include_companies: true   # pass ticker+name list to the prompt
-    include_sectors: true     # pass sector list to the prompt
-    include_events: true      # extract event_type and event_date
-    include_people: true      # extract named individuals (executives, officials)
-    max_people: 5             # cap on PersonMention list size
+    max_companies: 10
+    max_people: 5

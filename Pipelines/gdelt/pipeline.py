@@ -1,6 +1,7 @@
 """
 GDELT 2.0 GKG live pipeline: download new 15-minute files, keep Morocco-related
-records, write them to FalkorDB. Resumable: processed files are recorded as :GdeltFile.
+records, store raw rows in PostgreSQL and facts in FalkorDB.
+Resumable: processed files are recorded in the gdelt_files table.
 
 Usage:
     cd Pipelines
@@ -20,9 +21,16 @@ load_dotenv()
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "gdelt.yaml"
 
+from db import pg
 from db.db import get_graph
 from gdelt.fetcher import candidate_stamps, download, file_name
-from gdelt.loader import ensure_constraints, get_processed_files, mark_file_processed, store_records
+from gdelt.loader import (
+    ensure_constraints,
+    get_processed_files,
+    mark_file_processed,
+    store_raw_records,
+    store_records,
+)
 from gdelt.parser import is_relevant, iter_records
 
 
@@ -41,37 +49,43 @@ def main(lookback_hours: int | None = None) -> None:
     graph.query("RETURN 1")  # fail fast if unreachable
     ensure_constraints(graph)
 
-    processed = get_processed_files(graph)
-    pending = [s for s in candidate_stamps(hours) if file_name(s) not in processed]
-    print(f"=== GDELT GKG pipeline === {len(pending)} files to check (lookback {hours}h)")
+    with pg.connect() as conn:
+        pg.ensure_schema(conn)
+        processed = get_processed_files(conn)
+        pending = [s for s in candidate_stamps(hours) if file_name(s) not in processed]
+        print(f"=== GDELT GKG pipeline === {len(pending)} files to check (lookback {hours}h)")
 
-    total_kept = 0
-    for stamp in tqdm(pending):
-        try:
-            data = download(base_url, stamp, timeout)
-        except Exception as e:
-            print(f"  [WARN] {file_name(stamp)} download failed: {e}")
-            continue
-        if data is None:
-            continue  # not published yet; retried next run
+        total_kept = 0
+        for stamp in tqdm(pending):
+            name = file_name(stamp)
+            try:
+                data = download(base_url, stamp, timeout)
+            except Exception as e:
+                print(f"  [WARN] {name} download failed: {e}")
+                continue
+            if data is None:
+                continue  # not published yet; retried next run
 
-        total = 0
-        kept = []
-        for record in iter_records(data):
-            total += 1
-            if is_relevant(record, country_codes, suffixes):
-                kept.append(record)
+            total = 0
+            kept = []
+            for record in iter_records(data):
+                total += 1
+                if is_relevant(record, country_codes, suffixes):
+                    kept.append(record)
 
-        store_records(graph, kept)
-        mark_file_processed(graph, file_name(stamp), len(kept), total)
-        total_kept += len(kept)
+            # Raw first, then graph, then the file marker: a crash leaves the file to redo.
+            store_raw_records(conn, name, kept)
+            store_records(graph, kept)
+            mark_file_processed(conn, name, len(kept), total)
+            total_kept += len(kept)
 
-    print(f"Done. Stored {total_kept} Morocco-related records.")
+        print(f"Done. Stored {total_kept} Morocco-related records.")
 
 
 if __name__ == "__main__":
-    if not os.getenv("FALKORDB_PASSWORD"):
-        raise SystemExit("Missing environment variable: FALKORDB_PASSWORD")
+    missing = [v for v in ("FALKORDB_PASSWORD", "DATABASE_URL") if not os.getenv(v)]
+    if missing:
+        raise SystemExit(f"Missing environment variables: {', '.join(missing)}")
     ap = argparse.ArgumentParser()
     ap.add_argument("--lookback-hours", type=int, default=None)
     main(ap.parse_args().lookback_hours)

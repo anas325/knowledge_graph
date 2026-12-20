@@ -2,11 +2,10 @@
 RSS feed fetcher.
 
 Fetches and parses RSS/Atom feeds using feedparser, filters by recency,
-and optionally matches articles to BVC company names/tickers.
+and optionally scrapes full article text.
 """
 
 import re
-import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -95,6 +94,12 @@ def scrape_full_text(url: str, scraper_name: str, timeout: int) -> str:
 
 # ---------------------------------------------------------------------------
 
+def _entry_text(entry: dict) -> str:
+    """Longest text the feed carries: full content (e.g. Hespress) beats the summary."""
+    candidates = [entry.get("summary", "")] + [c.get("value", "") for c in entry.get("content", [])]
+    return max((_strip_html(c) for c in candidates), key=len, default="")
+
+
 def load_feeds_config(config_path: Path = CONFIG_FILE) -> dict:
     with open(config_path, encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -135,11 +140,9 @@ def fetch_feed(feed: dict, lookback_days: int, timeout: int) -> list[Article] | 
                 full_text = scrape_full_text(url, scraper_name, timeout) or title
             except Exception as e:
                 print(f"    [WARN] Scraper '{scraper_name}' failed for {url}: {e}")
-                summary = entry.get("summary") or entry.get("content", [{}])[0].get("value", "")
-                full_text = _strip_html(summary) or title
+                full_text = _entry_text(entry) or title
         else:
-            summary = entry.get("summary") or entry.get("content", [{}])[0].get("value", "")
-            full_text = _strip_html(summary) or title
+            full_text = _entry_text(entry) or title
 
         articles.append(Article(
             url=url,
@@ -163,7 +166,7 @@ def fetch_all_feeds(config: dict) -> tuple[list[Article], list[str]]:
     fetcher_cfg = config.get("fetcher", {})
     lookback_days = fetcher_cfg.get("lookback_days", 7)
     timeout = fetcher_cfg.get("request_timeout", 15)
-    feedparser.USER_AGENT = fetcher_cfg.get("user_agent", "BVC-Research-Bot/1.0")
+    feedparser.USER_AGENT = fetcher_cfg.get("user_agent", "Morocco-KG-Bot/1.0")
 
     seen_urls: set[str] = set()
     all_articles: list[Article] = []
@@ -187,89 +190,3 @@ def fetch_all_feeds(config: dict) -> tuple[list[Article], list[str]]:
     all_articles.sort(key=lambda a: a.published_at, reverse=True)
     print(f"  Total unique articles: {len(all_articles)}")
     return all_articles, failed_feeds
-
-
-_PUNCT_RE = re.compile(r"[^\w]+")
-
-SECTOR_OVERLAP_THRESHOLD = 0.4  # fraction of sector tokens that must appear in article
-
-
-def _normalize(text: str) -> str:
-    """Lowercase and strip accents for language-agnostic matching."""
-    nfkd = unicodedata.normalize("NFKD", text)
-    return "".join(c for c in nfkd if not unicodedata.combining(c)).lower()
-
-
-def _tokenize(text: str) -> set[str]:
-    """Normalize and split into a set of word tokens."""
-    return set(_PUNCT_RE.split(_normalize(text))) - {""}
-
-
-def match_article_entities(
-    articles: list[Article],
-    companies: list[dict],
-    require_match: bool = False,
-) -> list[tuple[Article, list[str], list[str]]]:
-    """
-    Match articles against company tickers, names, and sector names using
-    token-set membership on normalized text.
-
-    - Tickers: exact token match (normalized).
-    - Company names: all name tokens (len > 1) must be present in article tokens.
-    - Sectors: ≥ SECTOR_OVERLAP_THRESHOLD of sector tokens (len > 2) must be present.
-
-    Returns list of (Article, matched_tickers, matched_sectors).
-    If require_match=True, drops articles with no company or sector matches.
-    """
-    # --- precompute company lookups ---
-    ticker_lookup: list[tuple[str, str]] = []   # (normalized_ticker, ticker)
-    name_lookup: list[tuple[set[str], str]] = [] # (name_token_set, ticker)
-    for c in companies:
-        ticker = c.get("ticker", "").strip()
-        name = c.get("libelle", "").strip()
-        if ticker:
-            ticker_lookup.append((_normalize(ticker), ticker))
-        if name and len(name) > 3:
-            name_toks = {t for t in _tokenize(name) if len(t) > 1}
-            if name_toks:
-                name_lookup.append((name_toks, ticker))
-
-    # --- precompute sector lookups (unique, strip "MASI " prefix) ---
-    seen: set[str] = set()
-    sector_lookup: list[tuple[set[str], str]] = []  # (sector_token_set, sector)
-    for c in companies:
-        raw = c.get("secteur", "").strip()
-        sector = re.sub(r"^MASI\s+", "", raw).strip()
-        if not sector or sector in seen:
-            continue
-        seen.add(sector)
-        sector_toks = {t for t in _tokenize(sector) if len(t) > 2}
-        if sector_toks:
-            sector_lookup.append((sector_toks, sector))
-
-    results = []
-    for article in articles:
-        article_tokens = _tokenize(article.title + " " + article.full_text)
-
-        matched_tickers = list({
-            ticker
-            for norm_ticker, ticker in ticker_lookup
-            if norm_ticker in article_tokens
-        } | {
-            ticker
-            for name_toks, ticker in name_lookup
-            if name_toks.issubset(article_tokens)
-        })
-
-        matched_sectors = [
-            sector
-            for sector_toks, sector in sector_lookup
-            if len(sector_toks & article_tokens) / len(sector_toks) >= SECTOR_OVERLAP_THRESHOLD
-        ]
-
-        if require_match and not matched_tickers and not matched_sectors:
-            continue
-
-        results.append((article, matched_tickers, matched_sectors))
-
-    return results
