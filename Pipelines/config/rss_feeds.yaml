@@ -90,14 +90,15 @@ fetcher:
 # LLM settings
 llm:
   analyzer: llm             # implementation to use — see rss/analyzer.py
-  base_url: http://localhost:11434/v1
-  model: llama3.1:8b 
+  base_url: https://openrouter.ai/api/v1   # local alternative: http://localhost:11434/v1
+  model: nvidia/nemotron-3.5-super-vl:free  # free tier: 20 req/min, 50/day (1000/day after $10 of credits)
+  reasoning: {enabled: false}             # OpenRouter: no thinking tokens
 
   request_timeout: 120      # seconds per LLM call before giving up
-  keep_alive: 0             # unload model from VRAM after each call (Ollama-specific; omit for cloud APIs)
+  # keep_alive: 0           # Ollama only: unload the model after each call
   max_retries: 3            # retry a failed call this many times
   retry_delay: 5            # base delay in seconds; doubles each attempt (5s → 10s → 20s)
-  inter_article_delay: 1    # seconds to pause between articles in the batch loop
+  inter_article_delay: 3    # seconds between articles (free tier allows 20 requests/min)
 
   # Interim generic extraction (companies + people in public roles); see rss/models.py.
   entity_extraction:

@@ -58,6 +58,8 @@ class LLMArticleAnalyzer:
             model=llm_cfg.get("model", "openrouter/auto"),
             temperature=0,
             request_timeout=llm_cfg.get("request_timeout", 60),
+            # OpenRouter reasoning control, e.g. {enabled: false} to skip thinking tokens.
+            extra_body={"reasoning": llm_cfg["reasoning"]} if llm_cfg.get("reasoning") else None,
         )
         self._llm = llm.with_structured_output(ArticleExtraction)
 

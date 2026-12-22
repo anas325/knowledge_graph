@@ -12,7 +12,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
-3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (local Ollama `gemma4:e4b` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate.
+3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate.
 
 **Not built yet (see the PRD milestones):** graph loading for tenders, commune/sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
@@ -78,6 +78,7 @@ cd Pipelines && uv run python -m tenders.pipeline --limit 200   # newest results
 cd Pipelines && uv run python -m tenders.pipeline --report      # what the stored sample contains
 cd Pipelines && uv run python -m tenders.ocr                    # text of stored notices (needs Tesseract)
 cd Pipelines && uv run python -m tenders.extract                # award facts from that text (LLM under llm: in config/tenders.yaml)
+cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try another model; results are kept per model
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
 ```
 
@@ -95,11 +96,16 @@ Set in `Pipelines/.env` (never commit):
 | `FALKORDB_GRAPH`     | Graph name, defaults to `knowledge_graph`                            |
 | `FALKORDB_SSL`       | `true` for managed instances that require TLS                        |
 | `DATABASE_URL`       | Required. Local: `postgresql://kg:<POSTGRES_PASSWORD>@localhost:<POSTGRES_PORT>/knowledge_graph` |
-| `OPENROUTER_API_KEY` | Required by the RSS pipeline startup check                           |
+| `OPENROUTER_API_KEY` | OpenRouter key for the RSS analyzer and tender extraction (also required by the RSS startup check) |
 | `TESSERACT_CMD`      | Optional path to tesseract; default PATH, then `C:\Program Files\Tesseract-OCR` |
 | `TESSDATA_PREFIX`    | Optional; defaults to `Pipelines/tessdata` (gitignored: fra, ara, eng, osd from tessdata_fast) |
 
-The LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml`. It currently points at a local Ollama endpoint; switch `base_url` to OpenRouter or another OpenAI-compatible API for cloud runs.
+LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and `config/tenders.yaml` (tenders). Both use OpenRouter with `nvidia/nemotron-3.5-super-vl:free` and `reasoning: {enabled: false}`.
+
+- **Free tier:** 20 requests/min and 50/day, rising to 1,000/day after $10 of credits. Free providers are often overloaded (HTTP 429): tender extraction waits `retry_waits` and retries; failed attempts may count toward the daily cap.
+- **Reasoning:** some free endpoints refuse reasoning off (`z-ai/glm-5.3:free`, `prime-intellect/intellect-4:free`, `liquid/lfm-3-1.7b:free`). Check a model accepts it before switching.
+- **Paid option:** Gemini Flash (`:batch` variant is half price) costs about $0.20 per 200 tender notices (~0.8–1.6k tokens in, <200 out each); it needs credits.
+- **Local option:** `base_url: http://localhost:11434/v1`, model `gemma4:e4b`, `reasoning_effort: none` (Ollama's way to turn thinking off; ~24 s per notice on a 4 GB GPU).
 
 ## Storage
 

@@ -222,18 +222,29 @@ def _pending(conn, model: str, limit: int | None):
     return conn.execute(sql, (model, PROMPT_VERSION)).fetchall()
 
 
-def extract(limit: int | None) -> None:
+def _llm_cfg(model: str | None) -> dict:
     with open(CONFIG_FILE, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)["llm"]
+    if model:
+        cfg["model"] = model
+    return cfg
+
+
+def extract(limit: int | None, model: str | None = None) -> None:
+    cfg = _llm_cfg(model)
     llm = ChatOpenAI(
         base_url=cfg["base_url"],
         api_key=os.getenv("OPENROUTER_API_KEY") or "not-needed-for-ollama",
         model=cfg["model"],
         temperature=0,
         request_timeout=cfg.get("request_timeout", 300),
-        reasoning_effort=cfg.get("reasoning_effort"),
+        reasoning_effort=cfg.get("reasoning_effort"),       # Ollama: "none" turns thinking off
+        extra_body={"reasoning": cfg["reasoning"]} if cfg.get("reasoning") else None,  # OpenRouter
+        max_retries=0,   # retried below with long waits: free models are often overloaded upstream
+        default_headers={"X-Title": "Morocco KG"} if "openrouter" in cfg["base_url"] else None,
     ).with_structured_output(AwardNotice)
     max_chars = cfg.get("max_text_chars", 12000)
+    retry_waits = list(cfg.get("retry_waits", [60, 180]))
 
     with pg.connect() as conn:
         pg.ensure_schema(conn)
@@ -243,12 +254,22 @@ def extract(limit: int | None) -> None:
         for org, ref, list_html, text in tqdm(rows):
             card = parse_list_page(f"<div>{list_html}</div>")[0]
             text = (text or "")[:max_chars]
-            try:
-                notice = llm.invoke(_prompt(card, text))
-            except Exception as e:
+            notice = None
+            for attempt, wait in enumerate(retry_waits + [None]):
+                try:
+                    notice = llm.invoke(_prompt(card, text))
+                    break
+                except Exception as e:
+                    overloaded = "429" in str(e) or "rate-limited" in str(e)
+                    if not overloaded or wait is None:
+                        tqdm.write(f"  [WARN] {org}/{ref}: {str(e)[:200]}")
+                        break
+                    tqdm.write(f"  [WAIT] {org}/{ref}: provider overloaded, retry in {wait}s")
+                    time.sleep(wait)
+            if notice is None:
                 failed += 1
-                tqdm.write(f"  [WARN] {org}/{ref}: {e}")
                 continue
+            time.sleep(cfg.get("delay_seconds", 0))
             result = ground(notice, text, card)
             conn.execute(
                 """
@@ -262,9 +283,8 @@ def extract(limit: int | None) -> None:
 
 # --- PRD milestone-4 gate ------------------------------------------------------------
 
-def report() -> None:
-    with open(CONFIG_FILE, encoding="utf-8") as f:
-        model = yaml.safe_load(f)["llm"]["model"]
+def report(model: str | None = None) -> None:
+    model = _llm_cfg(model)["model"]
     with pg.connect() as conn:
         rows = conn.execute(
             """
@@ -329,5 +349,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--model", default=None, help="override llm.model from config/tenders.yaml")
     args = ap.parse_args()
-    report() if args.report else extract(args.limit)
+    report(args.model) if args.report else extract(args.limit, args.model)

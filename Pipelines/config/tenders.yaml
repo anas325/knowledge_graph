@@ -24,10 +24,14 @@ search:
     6556: SIDI BENNOUR
 
 # Field extraction from notice text (tenders/extract.py). Any OpenAI-compatible endpoint;
-# api key from OPENROUTER_API_KEY if set (Ollama ignores it).
+# api key from OPENROUTER_API_KEY. Override the model per run with --model.
+# Local alternative: base_url http://localhost:11434/v1, model gemma4:e4b, reasoning_effort none.
 llm:
-  base_url: http://localhost:11434/v1
-  model: gemma4:e4b
+  base_url: https://openrouter.ai/api/v1
+  model: nvidia/nemotron-3.5-super-vl:free   # free tier; accepts reasoning off (glm-5.3:free does not)
+  # free tier: 20 req/min, 50/day (1000/day after $10 of credits)
+  reasoning: {enabled: false}   # OpenRouter: no thinking tokens (faster; answers were no better with it)
   request_timeout: 300
   max_text_chars: 12000      # notice text sent per call (first pages first)
-  reasoning_effort: none     # thinking off: 4x faster on gemma4:e4b, no better answers in tests
+  delay_seconds: 4           # between calls (free tier: 20 requests/min)
+  retry_waits: [60, 180]     # seconds to wait before each retry when the provider is overloaded (429)
