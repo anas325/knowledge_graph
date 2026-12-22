@@ -42,6 +42,7 @@ load_dotenv()
 
 from common.names import normalize_name
 from db import pg
+from seed.match import match_commune
 from tenders.parser import parse_detail, parse_list_page
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "tenders.yaml"
@@ -302,7 +303,10 @@ def report(model: str | None = None) -> None:
     with pg.connect() as conn:
         rows = conn.execute(
             """
-            SELECT n.list_html, n.detail_html, e.result
+            SELECT n.list_html, n.detail_html, e.result,
+                   (SELECT string_agg(t.text, E'\n\n') FROM tender_document_text t
+                    JOIN tender_documents_raw d ON d.org_acronyme = t.org_acronyme AND d.id_avis = t.id_avis
+                    WHERE d.org_acronyme = n.org_acronyme AND d.ref_consultation = n.ref_consultation) AS text
             FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
             WHERE e.model = %s AND e.prompt_version = %s
             """,
@@ -320,7 +324,11 @@ def report(model: str | None = None) -> None:
     award = constr = awarded = winner_ok = amount_ok = all_ok = loc_ok = loc_fine = usable = 0
     casa_only = 0
     delays = []
-    for list_html, detail_html, r in rows:
+    outcomes: dict[str, int] = {}
+    kinds: dict[str, int] = {}
+    other_province = commune_usable = 0
+    unmatched: list[str] = []
+    for list_html, detail_html, r, text in rows:
         award += r["is_award_result"]
         constr += r["is_construction_works"]
         lots = [l for l in r["lots"] if l["outcome"] == "awarded"]
@@ -335,7 +343,18 @@ def report(model: str | None = None) -> None:
         loc_ok += r["locality_grounded"]
         loc_fine += r.get("locality_below_province", False)
         usable += w and a and r["locality_grounded"]
-        casa_only += parse_list_page(f"<div>{list_html}</div>")[0].places.strip().upper() == "CASABLANCA"
+        card = parse_list_page(f"<div>{list_html}</div>")[0]
+        casa_only += card.places.strip().upper() == "CASABLANCA"
+        # Only a place the notice actually names counts; an ungrounded one may be invented.
+        m = match_commune(r.get("locality") if r["locality_grounded"] else None,
+                          card.places.split(","), f"{card.objet}\n{text or ''}")
+        outcomes[m.outcome] = outcomes.get(m.outcome, 0) + 1
+        if m.outcome == "commune":
+            kinds[m.kind] = kinds.get(m.kind, 0) + 1
+            other_province += "other province" in (m.how or "")
+            commune_usable += w and a
+        elif m.outcome == "unmatched":
+            unmatched.append(r["locality"])
         published = parse_detail(detail_html).published_at
         openings = [parse_day(l["opening_date"]) for l in lots if l["opening_grounded"]]
         if published and openings:
@@ -349,8 +368,18 @@ def report(model: str | None = None) -> None:
     print(f"  winner + amount grounded:         {pct(all_ok, awarded)}")
     print(f"  locality named and grounded:      {pct(loc_ok, awarded)}")
     print(f"    more precise than the province: {pct(loc_fine, awarded)}")
-    print(f"  winner + amount + locality:       {pct(usable, awarded)}   (PRD gate: >= 80%)")
+    print(f"  winner + amount + locality named: {pct(usable, awarded)}")
     print(f"  (place is Casablanca prefecture, itself one commune: {pct(casa_only, awarded)})")
+    print("Commune matched to the HCP seed (seed/communes.csv), of notices with an awarded lot:")
+    print(f"  matched a seed commune:           {pct(outcomes.get('commune', 0), awarded)}   "
+          + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
+    if other_province:
+        print(f"    in another province of the region than the portal says: {other_province}")
+    print(f"  province only (no commune named): {pct(outcomes.get('province_only', 0), awarded)}")
+    print(f"  named but not in the seed:        {pct(outcomes.get('unmatched', 0), awarded)}"
+          + (f"   {sorted(set(unmatched))[:10]}" if unmatched else ""))
+    print(f"  no place named in the text:       {pct(outcomes.get('none', 0), awarded)}")
+    print(f"  winner + amount + seed commune:   {pct(commune_usable, awarded)}   (PRD gate: >= 80%)")
     if delays:
         print(f"Bid opening -> result online: {len(delays)} timed, median {statistics.median(delays):.0f} days, "
               f"p90 {sorted(delays)[int(0.9 * (len(delays) - 1))]} days")
