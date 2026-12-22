@@ -1,0 +1,1553 @@
+code,name,name_ar,kind,parent_code,province_code,province,region_code,region,population,moroccans,foreigners,households,census_year
+1511010,Tanger,جماعة طنجة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,1275428,1268512,6916,362062,2024
+15110105,Mghogha,مقاطعة مغوغة,arrondissement,1511010,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,252656,251850,806,70679,2024
+15110106,Souani,مقاطعة السواني,arrondissement,1511010,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,111772,111120,652,33489,2024
+15110103,Bni Makada,مقاطعة بني مكادة,arrondissement,1511010,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,567465,566538,927,150816,2024
+15110107,Médina,مقاطعة المدينة,arrondissement,1511010,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,343535,339004,4531,107078,2024
+15110101,Assilah,جماعة أصيلة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,36039,35950,89,9745,2024
+15110109,Gueznaia,جماعة اكزناية,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,88676,88514,162,25039,2024
+15110519,Hjar Ennhal,جماعة حجر النحل,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,27204,27166,38,6048,2024
+15110507,Dar Chaoui,جماعة دار الشاوي,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,4471,4469,2,1078,2024
+15110501,Al Manzla,جماعة المنزلة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,2680,2680,0,629,2024
+15110517,aouama,جماعة العوامة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,19187,19186,1,4618,2024
+15110505,Sebt Azzinate,جماعة سبت الزينات,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,7265,7264,1,1729,2024
+15110303,Aquouass Briech,جماعة اقواس برييش,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,4981,4966,15,1190,2024
+15110315,Had Al Gharbia,جماعة حد الغربية,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,12838,12832,6,3084,2024
+15110311,Sahel Chamali,جماعة الساحل الشمالي,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,5028,5022,6,1235,2024
+15110313,Sidi Lyamani,جماعة سيدي اليمني,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,10616,10614,2,2387,2024
+15730105,M'diq,جماعة المضيق,commune,,1573,M'diq-Fnideq,1,Tanger-Tétouan-Al Hoceima,67599,67499,100,17498,2024
+15730101,Fnideq,جماعة الفنيدق,commune,,1573,M'diq-Fnideq,1,Tanger-Tétouan-Al Hoceima,77250,77114,136,20061,2024
+15730103,Martil,جماعة مرتيل,commune,,1573,M'diq-Fnideq,1,Tanger-Tétouan-Al Hoceima,95896,95480,416,26886,2024
+15730107,Allyene,جماعة عليين,commune,,1573,M'diq-Fnideq,1,Tanger-Tétouan-Al Hoceima,8111,8109,2,2131,2024
+15730109,Belyounech,جماعة بليونش,commune,,1573,M'diq-Fnideq,1,Tanger-Tétouan-Al Hoceima,5208,5186,22,1221,2024
+15710111,Tétouan,جماعة تطوان,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,422757,421638,1119,113837,2024
+15710107,Oued Laou,جماعة واد لو,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,11690,11681,9,3153,2024
+15710301,Ain Lahsan,جماعة عين لحصن,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,7450,7450,0,1888,2024
+15710319,Souk Kdim,جماعة سوق القديم,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,8699,8698,1,1986,2024
+15710309,Jbel Lahbib,جماعة جبل لحبيب,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,4126,4124,2,1109,2024
+15710307,Bni Harchen,جماعة بني حرشن,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,6423,6423,0,1511,2024
+15710303,Al Kharroub,جماعة الخروب,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,2099,2099,0,509,2024
+15710315,Mallalienne,جماعة الملاليين,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,10874,10871,3,2691,2024
+15710317,Saddina,جماعة صدينة,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,7619,7618,1,1802,2024
+15710321,Sahtryine,جماعة السحتريين,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,8733,8732,1,1987,2024
+15710311,Bni Idder,جماعة بني يدر,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,4659,4659,0,983,2024
+15710305,Bghaghza,جماعة بغاغزة,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,6238,6238,0,1386,2024
+15710513,Bni Leit,جماعة بني ليت,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,5004,5004,0,1004,2024
+15710501,Al Hamra,جماعة الحمراء,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,11877,11877,0,2399,2024
+15710505,Al Oued,جماعة الواد,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,10875,10873,2,2238,2024
+15710519,Oulad Ali Mansour,جماعة أولاد علي منصور,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,4683,4683,0,850,2024
+15710517,Dar Bni Karrich,جماعة دار بني قريش,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,10115,10103,12,2493,2024
+15710527,Zinat,جماعة الزينات,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,8214,8214,0,1726,2024
+15710507,Azla,جماعة أزلا,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,22985,22982,3,5553,2024
+15710523,Zaitoune,جماعة الزيتون,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,13492,13480,12,3192,2024
+15710515,Bni Said,جماعة بني سعيد,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,10465,10459,6,2358,2024
+15710525,Zaouiat Sidi Kacem,جماعة زاوية سيدي قاسم,commune,,1571,Tétouan,1,Tanger-Tétouan-Al Hoceima,12851,12851,0,2729,2024
+12270509,Malloussa,جماعة ملوسة,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,18854,18847,7,4627,2024
+12270501,Al Bahraoyine,جماعة البحراويين,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,15491,15475,16,3912,2024
+12270505,Ksar Sghir,جماعة القصر الصغير,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,17125,17105,20,4391,2024
+12270311,Jouamaa,جماعة جوامعة,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,10039,10038,1,2416,2024
+12270305,Anjra,جماعة أنجرة,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,17251,17250,1,3992,2024
+12270321,Taghramt,جماعة تغرامت,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,9326,9321,5,2385,2024
+12270313,Ksar El Majaz,جماعة القصر المجاز,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,12703,12664,39,3437,2024
+13310101,Ksar El Kebir,جماعة القصر الكبير,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,124701,124665,36,33188,2024
+13310103,rache,جماعة العرائش,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,133731,133592,139,35818,2024
+13310705,ouamra,جماعة العوامرة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,48253,48251,2,8949,2024
+13310717,Zouada,جماعة زوادة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,25289,25286,3,5050,2024
+13310703,Ksar Bjir,جماعة قصر بجير,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,17182,17181,1,4028,2024
+13310701,Boujedyane,جماعة بوجديان,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,9624,9624,0,2639,2024
+13310715,Tatoft,جماعة تطفت,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,8657,8657,0,2317,2024
+13310711,Souk L'qolla,جماعة سوق القلة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,13592,13592,0,3176,2024
+13310903,Bni Arouss,جماعة بني عروس,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,7337,7337,0,1971,2024
+13310913,Tazroute,جماعة تازروت,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,5449,5449,0,1354,2024
+13310901,Ayacha,جماعة عياشة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,6925,6925,0,1775,2024
+13310905,Bni Garfett,جماعة بني كرفط,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,11311,11310,1,2713,2024
+13310915,Zaaroura,جماعة زعرورة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,8615,8615,0,2226,2024
+13311111,Sahel,جماعة الساحل,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,18258,18258,0,4469,2024
+13311107,Rissana Chamalia,جماعة ريصانة الشمالية,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12961,12961,0,2797,2024
+13311109,Rissana Janoubia,جماعة ريصانة الجنوبية,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,19480,19469,11,3814,2024
+13311103,Oulad Ouchih,جماعة أولاد اوشيح,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,13409,13409,0,2765,2024
+13311112,Souaken,جماعة السواكن,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12582,12581,1,2699,2024
+13311113,Souk Tolba,جماعة سوق الطلبة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12855,12855,0,2894,2024
+10510101,Al Hoceima,جماعة الحسيمة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,50225,50146,79,14351,2024
+10510103,Bni Bouayach,جماعة بني بوعياش,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,20013,20013,0,4969,2024
+10510105,Imzouren,جماعة امزورن,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,34848,34842,6,8677,2024
+10510107,Targuist,جماعة تارجيست,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,14638,14603,35,3756,2024
+10510109,Ajdir,جماعة أجدير,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,5630,5627,3,1500,2024
+10510301,Bni Boufrah,جماعة بني بوفراح,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,8401,8401,0,2083,2024
+10510307,Senada,جماعة سنادة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,8059,8059,0,1992,2024
+10510305,Bni Gmil Maksouline,جماعة بني جميل مكصولين,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,7214,7214,0,1481,2024
+10510303,Bni Gmil,جماعة بني اكميل,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,7752,7752,0,1546,2024
+10511311,Chakrane,جماعة شقران,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,3306,3306,0,773,2024
+10511305,Arbaa Taourirt,جماعة اربعاء تاوريرت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,3799,3799,0,922,2024
+10511323,Tifarouine,جماعة تيفروين,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,3318,3318,0,800,2024
+10511319,Nekkour,جماعة النكور,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,7721,7720,1,1956,2024
+10511303,Ait Youssef Ou Ali,جماعة آيت يوسف وعلي,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,13830,13823,7,3451,2024
+10511317,Louta,جماعة لوطا,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,4408,4408,0,1050,2024
+10511313,Imrabten,جماعة امرابطن,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,6983,6983,0,1836,2024
+10511125,Zaouiat Sidi Abdelkader,جماعة زاوية سيدي عبد القادر,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,4150,4150,0,1009,2024
+10511109,Bni Hadifa,جماعة بني حذيفة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,4723,4723,0,1236,2024
+10511107,Bni Abdellah,جماعة بني عبد الله,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,4939,4939,0,1283,2024
+10511115,Izemmouren,جماعة ازمورن,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,6365,6365,0,1682,2024
+10511101,Ait Kamra,جماعة آيت قمرة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,8269,8267,2,1957,2024
+10511121,Rouadi,جماعة ارواضي,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,6858,6858,0,1741,2024
+10510721,Sidi Bouzineb,جماعة سيدي بوزينب,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,2756,2756,0,598,2024
+10510705,Bni Ammart,جماعة بني عمارت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,5583,5583,0,1242,2024
+10510719,Sidi Boutmim,جماعة سيدي بوتميم,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,8462,8462,0,1886,2024
+10510727,Zarkt,جماعة زرقت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,5601,5601,0,1178,2024
+10510707,Bni Bchir,جماعة بني ابشير,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,5401,5401,0,1078,2024
+10510711,Bni Bounsar,جماعة بني بونصار,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,6498,6498,0,1357,2024
+10510703,Bni Ahmed Imoukzan,جماعة بني احمد اموكزان,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,7580,7580,0,1617,2024
+10510925,Tamsaout,جماعة تامساوت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,12856,12856,0,2761,2024
+10510915,Ketama,جماعة كتامة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,16690,16690,0,3699,2024
+10510917,Moulay Ahmed Cherif,جماعة مولاي احمد الشريف,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,9357,9357,0,1836,2024
+10510913,Issaguen,جماعة اساكن,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,17834,17832,2,3903,2024
+10510909,Bni Bouchibet,جماعة بني بوشيبت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,8909,8909,0,1826,2024
+10510923,Taghzout,جماعة تاغزوت,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,4116,4116,0,993,2024
+10510901,Abdelghaya Souahel,جماعة عبد الغاية السواحل,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,24435,24434,1,5156,2024
+11510101,Chefchaouen,جماعة شفشاون,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,46168,46096,72,12474,2024
+11510303,Bab Berred,جماعة باب برد,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,24743,24741,2,5557,2024
+11510313,Iounane,جماعة اونان,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,19494,19494,0,3966,2024
+11510323,Tamorot,جماعة تمروت,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,24258,24258,0,5304,2024
+11510901,Amtar,جماعة امتار,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,8568,8568,0,1814,2024
+11510917,M'tioua,جماعة متيوة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,10336,10335,1,2430,2024
+11510919,Ouaouzgane,جماعة ووزكان,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,12766,12766,0,2771,2024
+11510909,Bni Rzine,جماعة بني رزين,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,16539,16538,1,3366,2024
+11510911,Bni Smih,جماعة بني سميح,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,13918,13918,0,2780,2024
+11510605,Bni Ahmed Cherqia,جماعة بني احمد الشرقية,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,10800,10800,0,2668,2024
+11510607,Bni Ahmed Gharbia,جماعة بني احمد الغربية,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,10623,10623,0,2655,2024
+11510621,Oued Malha,جماعة واد ملحة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,12075,12075,0,2638,2024
+11510615,Mansoura,جماعة المنصورة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,13526,13526,0,2960,2024
+11510501,Bab Taza,جماعة باب تازة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,29895,29892,3,6246,2024
+11510507,Bni Salah,جماعة بني صالح,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,10535,10535,0,2057,2024
+11510503,Bni Darkoul,جماعة بني دركول,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,13984,13984,0,2870,2024
+11510505,Bni Faghloum,جماعة بني فغلوم,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,9260,9260,0,2165,2024
+11510511,Fifi,جماعة فيفي,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6762,6760,2,1627,2024
+11510509,Derdara,جماعة الدردارة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,11276,11275,1,2506,2024
+11510515,Tanaqoub,جماعة تنقوب,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,8097,8097,0,1808,2024
+11510513,ghdir,جماعة لغدير,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6454,6454,0,1526,2024
+11511105,Bni Selmane,جماعة بني سلمان,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,21413,21413,0,3958,2024
+11511103,Bni Mansour,جماعة بني منصور,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,16660,16660,0,3154,2024
+11510701,Bni Bouzra,جماعة بني بوزرة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,15888,15880,8,3363,2024
+11510707,Steha,جماعة اسطيحة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,11452,11452,0,2432,2024
+11510713,Tizgane,جماعة تزكان,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,12292,12291,1,2804,2024
+11510711,Tassift,جماعة تاسيفت,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6924,6923,1,1459,2024
+11510709,Talambote,جماعة تلمبوط,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,8007,8003,4,1598,2024
+14050109,Ouezzane,جماعة وزان,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,57737,57676,61,16266,2024
+14050707,Mzefroune,جماعة امزفرون,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,6226,6226,0,1798,2024
+14050705,Masmouda,جماعة مصمودة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,14594,14594,0,4006,2024
+14050715,Sidi Redouane,جماعة سيدي رضوان,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,17903,17902,1,5124,2024
+14050701,Bni Quolla,جماعة بني كلة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,13551,13551,0,3752,2024
+14051317,Teroual,جماعة تروال,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,11673,11673,0,3322,2024
+14051319,Zghira,جماعة ازغيرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,13415,13411,4,3637,2024
+14051309,Ouannana,جماعة ونانة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,12123,12123,0,3185,2024
+14051303,mjaara,جماعة لمجاعرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,19162,19162,0,4579,2024
+14051311,Sidi Ahmed Cherif,جماعة سيدي أحمد الشريف,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,7913,7913,0,2171,2024
+14051313,Sidi Bousber,جماعة سيدي بوصبر,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,9671,9670,1,2696,2024
+14050905,Brikcha,جماعة ابريكشة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,8777,8777,0,2508,2024
+14050903,Asjen,جماعة اسجن,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,11479,11479,0,3048,2024
+14050909,Moqrissat,جماعة مقريصات,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,9413,9413,0,2585,2024
+14050901,Ain Beida,جماعة عين بيضاء,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,10368,10359,9,2690,2024
+14051107,Kalaat Bouqorra,جماعة قلعة بوقرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,13999,13999,0,3767,2024
+14051111,Zoumi,جماعة زومي,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,36573,36572,1,9762,2024
+24110123,Oujda,جماعة وجدة,commune,,2411,Oujda-Angad,2,Oriental,506224,504134,2090,134330,2024
+24110111,Bni Drar,جماعة بني درار,commune,,2411,Oujda-Angad,2,Oriental,10907,10903,4,2595,2024
+24110119,Naima,جماعة النعيمة,commune,,2411,Oujda-Angad,2,Oriental,1019,1019,0,257,2024
+24110303,Ain Sfa,جماعة عين الصفا,commune,,2411,Oujda-Angad,2,Oriental,4426,4426,0,1039,2024
+24110307,Bsara,جماعة لبصارة,commune,,2411,Oujda-Angad,2,Oriental,1335,1335,0,325,2024
+24110305,Bni Khaled,جماعة بني خالد,commune,,2411,Oujda-Angad,2,Oriental,6239,6230,9,1456,2024
+24110301,Ahl Angad,جماعة أهل انكاد,commune,,2411,Oujda-Angad,2,Oriental,18051,18018,33,4292,2024
+24110511,Mestferki,جماعة مستفركي,commune,,2411,Oujda-Angad,2,Oriental,4335,4335,0,1023,2024
+24110517,Sidi Boulenouar,جماعة سيدي بولنوار,commune,,2411,Oujda-Angad,2,Oriental,3600,3600,0,776,2024
+24110519,Sidi Moussa Lemhaya,جماعة سيدي موسى-لمهاية,commune,,2411,Oujda-Angad,2,Oriental,6062,5979,83,1005,2024
+24110509,Isly,جماعة إسلي,commune,,2411,Oujda-Angad,2,Oriental,10256,10251,5,1831,2024
+23810105,Nador,جماعة الناضور,commune,,2381,Nador,2,Oriental,158202,157974,228,43049,2024
+23810109,Zeghanghane,جماعة ازغنغان,commune,,2381,Nador,2,Oriental,31431,31422,9,8355,2024
+23810103,Bni Ansar,جماعة بني انصار,commune,,2381,Nador,2,Oriental,50508,50458,50,13404,2024
+23810101,Al Aaroui,جماعة العروي,commune,,2381,Nador,2,Oriental,46540,46532,8,11844,2024
+23810107,Zaio,جماعة زايو,commune,,2381,Nador,2,Oriental,36766,36760,6,9646,2024
+23810119,Selouane,جماعة سلوان,commune,,2381,Nador,2,Oriental,29628,29544,84,7568,2024
+23810115,Ras-El-Ma,جماعة رأس الماء,commune,,2381,Nador,2,Oriental,7527,7525,2,2077,2024
+23810501,Bni Bouifrour,جماعة بني بويفرور,commune,,2381,Nador,2,Oriental,6846,6845,1,1683,2024
+23810515,Ihaddadene,جماعة إيحدادن,commune,,2381,Nador,2,Oriental,15667,15656,11,3892,2024
+23810517,Iksane,جماعة إيكسان,commune,,2381,Nador,2,Oriental,7731,7728,3,1967,2024
+23810509,Bouarg,جماعة بوعرك,commune,,2381,Nador,2,Oriental,44626,44621,5,10534,2024
+23810513,Iaazzanene,جماعة إيعزانن,commune,,2381,Nador,2,Oriental,12706,12702,4,2925,2024
+23810503,Bni Chiker,جماعة بني شيكر,commune,,2381,Nador,2,Oriental,22763,22754,9,5845,2024
+23810505,Bni Sidel Jbel,جماعة بني سيدال الجبل,commune,,2381,Nador,2,Oriental,8199,8198,1,2136,2024
+23810507,Bni Sidel Louta,جماعة بني سيدال لوطا,commune,,2381,Nador,2,Oriental,5366,5366,0,1387,2024
+23810709,Hassi-Berkane,جماعة حاسي بركان,commune,,2381,Nador,2,Oriental,7465,7465,0,1713,2024
+23810701,Afsou,جماعة افسو,commune,,2381,Nador,2,Oriental,2020,2020,0,457,2024
+23810717,Tiztoutine,جماعة تزطوطين,commune,,2381,Nador,2,Oriental,9349,9349,0,2360,2024
+23810707,Bni Oukil Oulad M'hand,جماعة بني وكيل أولاد محاند,commune,,2381,Nador,2,Oriental,14691,14686,5,3302,2024
+23810705,Arekmane,جماعة أركمان,commune,,2381,Nador,2,Oriental,16477,16473,4,4424,2024
+23810703,Al Barkanyene,جماعة البركانيين,commune,,2381,Nador,2,Oriental,2278,2276,2,632,2024
+23810713,Oulad Settout,جماعة أولاد ستوت,commune,,2381,Nador,2,Oriental,26052,26039,13,5981,2024
+23810711,Oulad Daoud Zkhanine,جماعة أولاد داوود ازخانين,commune,,2381,Nador,2,Oriental,3149,3149,0,909,2024
+21670109,Driouch,جماعة الدريوش,commune,,2167,Driouch,2,Oriental,15661,15660,1,4168,2024
+21670103,Ben Taieb,جماعة بن الطيب,commune,,2167,Driouch,2,Oriental,15002,15002,0,3877,2024
+21670113,Midar,جماعة ميضار,commune,,2167,Driouch,2,Oriental,15391,15388,3,3975,2024
+21671323,Talilit,جماعة تليليت,commune,,2167,Driouch,2,Oriental,3881,3881,0,1134,2024
+21671317,Ouardana,جماعة وردانة,commune,,2167,Driouch,2,Oriental,7032,7031,1,1765,2024
+21671315,M'hajer,جماعة امهاجر,commune,,2167,Driouch,2,Oriental,8008,8008,0,2062,2024
+21671309,Iferni,جماعة افرني,commune,,2167,Driouch,2,Oriental,4873,4872,1,1311,2024
+21671301,Azlaf,جماعة ازلاف,commune,,2167,Driouch,2,Oriental,4132,4132,0,1102,2024
+21671329,Tsaft,جماعة اتسافت,commune,,2167,Driouch,2,Oriental,8401,8397,4,2168,2024
+21671321,Tafersit,جماعة تفرسيت,commune,,2167,Driouch,2,Oriental,8202,8202,0,2271,2024
+21671111,Ijermaouas,جماعة اجرمواس,commune,,2167,Driouch,2,Oriental,5303,5303,0,1351,2024
+21671125,Temsamane,جماعة تمسمان,commune,,2167,Driouch,2,Oriental,12198,12197,1,3268,2024
+21671107,Boudinar,جماعة بودينار,commune,,2167,Driouch,2,Oriental,7996,7996,0,2161,2024
+21671105,Bni Marghnine,جماعة بني مرغنين,commune,,2167,Driouch,2,Oriental,4950,4950,0,1410,2024
+21671119,Oulad Amghar,جماعة أولاد أمغار,commune,,2167,Driouch,2,Oriental,5755,5754,1,1422,2024
+21671127,Trougout,جماعة اتروكوت,commune,,2167,Driouch,2,Oriental,11348,11348,0,2754,2024
+21671709,Mtalssa,جماعة امطالسة,commune,,2167,Driouch,2,Oriental,16778,16773,5,3960,2024
+21671701,Ain Zohra,جماعة عين الزهرة,commune,,2167,Driouch,2,Oriental,8705,8703,2,2163,2024
+21671711,Oulad Boubker,جماعة أولاد بوبكر,commune,,2167,Driouch,2,Oriental,3703,3684,19,932,2024
+21671507,Dar El Kebdani,جماعة دار الكبداني,commune,,2167,Driouch,2,Oriental,8518,8518,0,2327,2024
+21671503,Ait Mait,جماعة آيت مايت,commune,,2167,Driouch,2,Oriental,4721,4721,0,1254,2024
+21671513,Tazaghine,جماعة تزاغين,commune,,2167,Driouch,2,Oriental,3456,3456,0,927,2024
+21671505,Amejjaou,جماعة امجاو,commune,,2167,Driouch,2,Oriental,4177,4071,106,1087,2024
+22750117,Jerada,جماعة جرادة,commune,,2275,Jerada,2,Oriental,41014,40921,93,10141,2024
+22750103,Ain Bni Mathar,جماعة عين بني مطهر,commune,,2275,Jerada,2,Oriental,15488,15469,19,3605,2024
+22750135,Touissit,جماعة تويسيت,commune,,2275,Jerada,2,Oriental,3066,3066,0,808,2024
+22750905,Guenfouda,جماعة كنفودة,commune,,2275,Jerada,2,Oriental,5712,5711,1,1359,2024
+22750913,Ras Asfour,جماعة راس عصفور,commune,,2275,Jerada,2,Oriental,1275,1275,0,312,2024
+22750915,Sidi Boubker,جماعة سيدي بوبكر,commune,,2275,Jerada,2,Oriental,2354,2354,0,594,2024
+22750921,Tiouli,جماعة تيولي,commune,,2275,Jerada,2,Oriental,4305,4304,1,975,2024
+22750707,aouinate,جماعة لعوينات,commune,,2275,Jerada,2,Oriental,5467,5467,0,930,2024
+22750703,Gafait,جماعة كفايت,commune,,2275,Jerada,2,Oriental,2604,2604,0,621,2024
+22750709,Lebkhata,جماعة لبخاتة,commune,,2275,Jerada,2,Oriental,2541,2541,0,592,2024
+22750501,Bni Mathar,جماعة بني مطهر,commune,,2275,Jerada,2,Oriental,10887,10887,0,2223,2024
+22750515,Ouled Sidi Abdelhakem,جماعة أولاد سيدي عبد الحاكم,commune,,2275,Jerada,2,Oriental,1276,1276,0,254,2024
+22750511,Mrija,جماعة مريجة,commune,,2275,Jerada,2,Oriental,2882,2882,0,563,2024
+22750513,Ouled Ghziyel,جماعة أولاد غزييل,commune,,2275,Jerada,2,Oriental,4656,4656,0,856,2024
+21130109,Berkane,جماعة بركان,commune,,2113,Berkane,2,Oriental,99069,98805,264,27454,2024
+21130101,Ahfir,جماعة أحفير,commune,,2113,Berkane,2,Oriental,16310,16287,23,4612,2024
+21130125,Saidia,جماعة السعيدية,commune,,2113,Berkane,2,Oriental,10514,10457,57,3220,2024
+21130107,Aklim,جماعة أكليم,commune,,2113,Berkane,2,Oriental,8630,8630,0,2330,2024
+21130105,Ain Erreggada,جماعة عين الركادة,commune,,2113,Berkane,2,Oriental,2391,2389,2,658,2024
+21130129,Sidi Slimane Echcharaa,جماعة سيدي سليمان-الشراعة,commune,,2113,Berkane,2,Oriental,31686,31579,107,7689,2024
+21130309,atamna,جماعة لعثامنة,commune,,2113,Berkane,2,Oriental,14561,14551,10,3766,2024
+21130311,Madagh,جماعة مداغ,commune,,2113,Berkane,2,Oriental,14659,14656,3,3665,2024
+21130307,Fezouane,جماعة فزوان,commune,,2113,Berkane,2,Oriental,5783,5768,15,1517,2024
+21130301,Aghbal,جماعة أغبال,commune,,2113,Berkane,2,Oriental,16113,16092,21,4288,2024
+21130503,Boughriba,جماعة بوغريبة,commune,,2113,Berkane,2,Oriental,19013,19012,1,4777,2024
+21130505,Chouihia,جماعة الشويحية,commune,,2113,Berkane,2,Oriental,11249,11248,1,2893,2024
+21130513,Rislane,جماعة رسلان,commune,,2113,Berkane,2,Oriental,3783,3782,1,1015,2024
+21130515,Sidi Bouhria,جماعة سيدي بوهرية,commune,,2113,Berkane,2,Oriental,4088,4086,2,1115,2024
+21130517,Tafoughalt,جماعة تافوغالت,commune,,2113,Berkane,2,Oriental,2366,2366,0,623,2024
+21130519,Zegzel,جماعة زكزل,commune,,2113,Berkane,2,Oriental,23846,23830,16,6021,2024
+25330133,Taourirt,جماعة تاوريرت,commune,,2533,Taourirt,2,Oriental,100402,100369,33,23633,2024
+25330115,El Aioun Sidi Mellouk,جماعة العيون-سيدي ملوك,commune,,2533,Taourirt,2,Oriental,40652,40600,52,9657,2024
+25330113,Debdou,جماعة دبدو,commune,,2533,Taourirt,2,Oriental,4447,4446,1,1128,2024
+25330907,Gteter,جماعة كطيطير,commune,,2533,Taourirt,2,Oriental,8222,8222,0,1632,2024
+25330901,Ahl Oued Za,جماعة أهل وادزا,commune,,2533,Taourirt,2,Oriental,11024,11016,8,2166,2024
+25330911,Melg El Ouidane,جماعة ملك الويدان,commune,,2533,Taourirt,2,Oriental,8009,8009,0,1786,2024
+25330703,Ain Lehjer,جماعة عين الحجر,commune,,2533,Taourirt,2,Oriental,7692,7692,0,1751,2024
+25330709,Mechraa Hammadi,جماعة مشرع حمادي,commune,,2533,Taourirt,2,Oriental,4343,4343,0,1065,2024
+25330713,Mestegmer,جماعة مستكمر,commune,,2533,Taourirt,2,Oriental,5295,5295,0,1245,2024
+25330721,Tancherfi,جماعة تنشرفي,commune,,2533,Taourirt,2,Oriental,6092,6092,0,1320,2024
+25330317,Sidi Ali Bel Quassem,جماعة سيدي علي بلقاسم,commune,,2533,Taourirt,2,Oriental,13951,13950,1,2660,2024
+25330319,Sidi Lahsen,جماعة سيدي لحسن,commune,,2533,Taourirt,2,Oriental,6779,6779,0,1386,2024
+25330305,El Atef,جماعة العاطف,commune,,2533,Taourirt,2,Oriental,933,933,0,183,2024
+25330315,Ouled M'hamed,جماعة أولاد امحمد,commune,,2533,Taourirt,2,Oriental,2316,2316,0,416,2024
+22650103,Guercif,جماعة جرسيف,commune,,2265,Guercif,2,Oriental,80703,80683,20,18585,2024
+22650503,Barkine,جماعة بركين,commune,,2265,Guercif,2,Oriental,6839,6839,0,1419,2024
+22650501,Assebbab,جماعة الصباب,commune,,2265,Guercif,2,Oriental,7144,7144,0,1382,2024
+22650505,Houara Oulad Raho,جماعة هوارة أولاد رحو,commune,,2265,Guercif,2,Oriental,39947,39938,9,8400,2024
+22650507,mrija,جماعة لمريجة,commune,,2265,Guercif,2,Oriental,14457,14454,3,3013,2024
+22650515,Saka,جماعة صاكة,commune,,2265,Guercif,2,Oriental,20857,20857,0,4381,2024
+22650713,Ras Laksar,جماعة راس القصر,commune,,2265,Guercif,2,Oriental,12092,12092,0,2712,2024
+22650717,Taddart,جماعة تادرت,commune,,2265,Guercif,2,Oriental,26540,26540,0,5901,2024
+22650711,Oulad Bourima,جماعة اولاد بوريمة,commune,,2265,Guercif,2,Oriental,1117,1117,0,266,2024
+22650709,Mazguitam,جماعة مزكيتام,commune,,2265,Guercif,2,Oriental,6141,6140,1,1479,2024
+22510103,Figuig,جماعة فجيج,commune,,2251,Figuig,2,Oriental,10449,10446,3,2843,2024
+22510101,Bouarfa,جماعة بوعرفة,commune,,2251,Figuig,2,Oriental,30068,30043,25,6715,2024
+22510303,Bni Tadjite,جماعة بني تدجيت,commune,,2251,Figuig,2,Oriental,17557,17543,14,4338,2024
+22510305,Bouanane,جماعة بوعنان,commune,,2251,Figuig,2,Oriental,11181,11180,1,2243,2024
+22510313,Ain Chair,جماعة عين الشعير,commune,,2251,Figuig,2,Oriental,1501,1501,0,397,2024
+22510301,Ain Chouater,جماعة عين الشواطر,commune,,2251,Figuig,2,Oriental,706,706,0,185,2024
+22510709,Boumerieme,جماعة بومريم,commune,,2251,Figuig,2,Oriental,8067,8067,0,2124,2024
+22510711,Talsint,جماعة تالسينت,commune,,2251,Figuig,2,Oriental,18806,18805,1,5061,2024
+22510707,Bouchaouene,جماعة بوشاون,commune,,2251,Figuig,2,Oriental,15242,15242,0,3554,2024
+22510503,Bni Guil,جماعة بني كيل,commune,,2251,Figuig,2,Oriental,8261,8259,2,1828,2024
+22510501,Abbou Lakhal,جماعة عبو لكحل,commune,,2251,Figuig,2,Oriental,1790,1790,0,295,2024
+22510507,Tendrara,جماعة تندرارة,commune,,2251,Figuig,2,Oriental,14269,14268,1,3188,2024
+22510505,Maatarka,جماعة معتركة,commune,,2251,Figuig,2,Oriental,6554,6554,0,1334,2024
+3231010,Fès,جماعة فاس,commune,,3231,Fès,3,Fès-Meknès,1167842,1164043,3799,307322,2024
+32310111,El Mariniyine,مقاطعة المرينيين,arrondissement,3231010,3231,Fès,3,Fès-Meknès,206427,206341,86,54509,2024
+32310109,Jnan El Ouard,مقاطعة جنان الورد,arrondissement,3231010,3231,Fès,3,Fès-Meknès,187737,187717,20,45619,2024
+32310101,Agdal,مقاطعة أكدال,arrondissement,3231010,3231,Fès,3,Fès-Meknès,128030,126846,1184,39373,2024
+32310107,Fès-Médina,مقاطعة فاس المدينة,arrondissement,3231010,3231,Fès,3,Fès-Meknès,49775,49685,90,13730,2024
+32310113,Zouagha,مقاطعة زواغة,arrondissement,3231010,3231,Fès,3,Fès-Meknès,358631,358221,410,89164,2024
+32310105,Saiss,مقاطعة سايس,arrondissement,3231010,3231,Fès,3,Fès-Meknès,237242,235233,2009,64927,2024
+32310103,Méchouar-Fès-El Jadid,جماعة المشور فاس الجديد,commune,,3231,Fès,3,Fès-Meknès,15121,15119,2,4503,2024
+32310115,Oulad Tayeb,جماعة أولاد الطيب,commune,,3231,Fès,3,Fès-Meknès,56352,56324,28,13554,2024
+32318105,Sidi Harazem,جماعة سيدي حرازم,commune,,3231,Fès,3,Fès-Meknès,5748,5748,0,1450,2024
+32318103,Ain Bida,جماعة عين البيضاء,commune,,3231,Fès,3,Fès-Meknès,11109,11106,3,2457,2024
+30610101,Meknès,جماعة مكناس,commune,,3061,Meknès,3,Fès-Meknès,551503,549695,1808,154528,2024
+30610103,Al Machouar-Stinia,جماعة مشور استينية,commune,,3061,Meknès,3,Fès-Meknès,5009,5004,5,1065,2024
+30610109,My Idriss Zerhoun,جماعة مولاي إدريس زرهون,commune,,3061,Meknès,3,Fès-Meknès,10038,10037,1,2947,2024
+30610111,Ouislane,جماعة ويسلان,commune,,3061,Meknès,3,Fès-Meknès,112180,112154,26,27967,2024
+30610105,Boufakrane,جماعة بوفكران,commune,,3061,Meknès,3,Fès-Meknès,16892,16891,1,4093,2024
+30610107,Toulal,جماعة تولال,commune,,3061,Meknès,3,Fès-Meknès,26970,26938,32,7215,2024
+30610709,Oualili,جماعة وليلي,commune,,3061,Meknès,3,Fès-Meknès,9009,9009,0,2366,2024
+30610705,Mrhassiyine,جماعة المغاصيين,commune,,3061,Meknès,3,Fès-Meknès,8355,8353,2,2175,2024
+30610711,Sidi Abdellah Al Khayat,جماعة سيدي عبد الله الخياط,commune,,3061,Meknès,3,Fès-Meknès,12158,12157,1,2474,2024
+30610701,Charqaoua,جماعة شرقاوة,commune,,3061,Meknès,3,Fès-Meknès,4727,4727,0,1141,2024
+30610707,N'zalat Bni Amar,جماعة نزالة بني عمار,commune,,3061,Meknès,3,Fès-Meknès,7672,7672,0,2062,2024
+30610501,Dkhissa,جماعة الدخيسة,commune,,3061,Meknès,3,Fès-Meknès,28296,28283,13,6574,2024
+30610507,Oued Jdida,جماعة واد الجديدة,commune,,3061,Meknès,3,Fès-Meknès,16379,16378,1,3736,2024
+30610505,M'haya,جماعة المهاية,commune,,3061,Meknès,3,Fès-Meknès,30060,30053,7,6424,2024
+30610503,Majjate,جماعة مجاط,commune,,3061,Meknès,3,Fès-Meknès,20698,20688,10,4909,2024
+30610509,Sidi Slimane Moul Al Kifane,جماعة سيدي سليمان مول الكيفان,commune,,3061,Meknès,3,Fès-Meknès,20427,20365,62,5016,2024
+30610305,Ain Orma,جماعة عين عرمة,commune,,3061,Meknès,3,Fès-Meknès,3341,3341,0,889,2024
+30610309,Dar Oum Soltane,جماعة دار أم السلطان,commune,,3061,Meknès,3,Fès-Meknès,11609,11591,18,1496,2024
+30610307,Ait Ouallal,جماعة آيت ولال,commune,,3061,Meknès,3,Fès-Meknès,19079,19026,53,5047,2024
+30610302,Ain Karma-Oued Rommane,جماعة عين كرمة-واد الرمان,commune,,3061,Meknès,3,Fès-Meknès,13986,13985,1,3254,2024
+30610301,Ain Jemaa,جماعة عين الجمعة,commune,,3061,Meknès,3,Fès-Meknès,14557,14553,4,2918,2024
+31710105,El Hajeb,جماعة الحاجب,commune,,3171,El Hajeb,3,Fès-Meknès,41359,41330,29,11069,2024
+31710107,Sabaa Aiyoun,جماعة سبع عيون,commune,,3171,El Hajeb,3,Fès-Meknès,28736,28731,5,6926,2024
+31710103,Ain Taoujdate,جماعة عين تاوجطات,commune,,3171,El Hajeb,3,Fès-Meknès,33055,33047,8,8342,2024
+31710101,Agourai,جماعة أكوراي,commune,,3171,El Hajeb,3,Fès-Meknès,19158,19158,0,4819,2024
+31710701,Ait Bourzouine,جماعة آيت بورزوين,commune,,3171,El Hajeb,3,Fès-Meknès,7906,7900,6,1785,2024
+31710705,Iqaddar,جماعة إقدار,commune,,3171,El Hajeb,3,Fès-Meknès,8774,8774,0,2127,2024
+31710703,Ait Naamane,جماعة آيت نعمان,commune,,3171,El Hajeb,3,Fès-Meknès,5857,5857,0,1348,2024
+31710503,Ait Harz Allah,جماعة آيت حرز الله,commune,,3171,El Hajeb,3,Fès-Meknès,13604,13603,1,3260,2024
+31710501,Ait Boubidmane,جماعة آيت بوبيدمان,commune,,3171,El Hajeb,3,Fès-Meknès,22780,22777,3,5674,2024
+31710505,Bitit,جماعة بطيط,commune,,3171,El Hajeb,3,Fès-Meknès,15241,15240,1,3664,2024
+31710507,qsir,جماعة لقصير,commune,,3171,El Hajeb,3,Fès-Meknès,32377,32373,4,7632,2024
+31710309,Tamchachate,جماعة تامشاشاط,commune,,3171,El Hajeb,3,Fès-Meknès,3562,3562,0,806,2024
+31710303,Ait Yaazem,جماعة آيت يعزم,commune,,3171,El Hajeb,3,Fès-Meknès,16912,16911,1,4239,2024
+31710301,Ait Ouikhalfen,جماعة آيت ويخلفن,commune,,3171,El Hajeb,3,Fès-Meknès,3261,3261,0,856,2024
+31710305,Jahjouh,جماعة جحجوح,commune,,3171,El Hajeb,3,Fès-Meknès,7867,7867,0,1967,2024
+31710307,Ras Ijerri,جماعة راس إيجيري,commune,,3171,El Hajeb,3,Fès-Meknès,6707,6707,0,1744,2024
+32710101,Azrou,جماعة أزرو,commune,,3271,Ifrane,3,Fès-Meknès,57657,57630,27,16228,2024
+32710103,Ifrane,جماعة إفران,commune,,3271,Ifrane,3,Fès-Meknès,13964,13800,164,3814,2024
+32710107,Tizguite,جماعة تزكيت,commune,,3271,Ifrane,3,Fès-Meknès,12204,12204,0,2763,2024
+32710105,Dayat-Aoua,جماعة ضاية عوا,commune,,3271,Ifrane,3,Fès-Meknès,12050,12050,0,2818,2024
+32710303,Ben Smim,جماعة بن صميم,commune,,3271,Ifrane,3,Fès-Meknès,7676,7668,8,1698,2024
+32710309,Tigrigra,جماعة تكريكرة,commune,,3271,Ifrane,3,Fès-Meknès,10085,10085,0,2543,2024
+32710311,Timahdite,جماعة تمحضيت,commune,,3271,Ifrane,3,Fès-Meknès,11571,11570,1,3004,2024
+32710301,Ain Leuh,جماعة عين اللوح,commune,,3271,Ifrane,3,Fès-Meknès,8989,8986,3,2731,2024
+32710307,Sidi El Makhfi,جماعة سيدي المخفي,commune,,3271,Ifrane,3,Fès-Meknès,16441,16441,0,4264,2024
+32710305,Oued Ifrane,جماعة واد إفران,commune,,3271,Ifrane,3,Fès-Meknès,10267,10266,1,2821,2024
+35910101,Moulay Yacoub,جماعة مولاي يعقوب,commune,,3591,Moulay Yacoub,3,Fès-Meknès,4545,4545,0,1114,2024
+35910103,Ain Chkef,جماعة عين الشقف,commune,,3591,Moulay Yacoub,3,Fès-Meknès,91541,91449,92,19657,2024
+35910305,Sebaa Rouadi,جماعة سبع رواضي,commune,,3591,Moulay Yacoub,3,Fès-Meknès,26750,26682,68,5783,2024
+35910303,Mikkes,جماعة ميكس,commune,,3591,Moulay Yacoub,3,Fès-Meknès,6145,6145,0,1305,2024
+35910307,Sebt Loudaya,جماعة سبت الأوداية,commune,,3591,Moulay Yacoub,3,Fès-Meknès,11984,11984,0,2333,2024
+35910503,ajajra,جماعة لعجاجرة,commune,,3591,Moulay Yacoub,3,Fès-Meknès,14715,14715,0,2985,2024
+35910509,Sidi Daoud,جماعة سيدي داود,commune,,3591,Moulay Yacoub,3,Fès-Meknès,13088,13087,1,2686,2024
+35910507,Oulad Mimoun,جماعة أولاد ميمون,commune,,3591,Moulay Yacoub,3,Fès-Meknès,9399,9399,0,2054,2024
+35910505,Louadaine,جماعة الوادين,commune,,3591,Moulay Yacoub,3,Fès-Meknès,11523,11523,0,2515,2024
+35910502,Ain Kansara,جماعة عين قنصرة,commune,,3591,Moulay Yacoub,3,Fès-Meknès,14910,14908,2,3277,2024
+35910501,Ain Bou Ali,جماعة عين بوعلي,commune,,3591,Moulay Yacoub,3,Fès-Meknès,12354,12352,2,2639,2024
+34510109,Sefrou,جماعة صفرو,commune,,3451,Sefrou,3,Fès-Meknès,86903,86813,90,24625,2024
+34510105,Immouzzer-Kandar,جماعة إيموزار كندر,commune,,3451,Sefrou,3,Fès-Meknès,21943,21926,17,5942,2024
+34510101,Bhalil,جماعة البهاليل,commune,,3451,Sefrou,3,Fès-Meknès,13727,13725,2,3982,2024
+34510103,El Menzel,جماعة المنزل,commune,,3451,Sefrou,3,Fès-Meknès,11400,11398,2,3241,2024
+34510107,Ribate El Kheir,جماعة رباط الخير,commune,,3451,Sefrou,3,Fès-Meknès,18469,18455,14,4958,2024
+34510707,Kandar Sidi Khiar,جماعة كندر سيدي اخيار,commune,,3451,Sefrou,3,Fès-Meknès,10417,10403,14,2303,2024
+34510709,anoussar,جماعة العنوصر,commune,,3451,Sefrou,3,Fès-Meknès,9285,9284,1,2195,2024
+34510713,Tazouta,جماعة تازوطة,commune,,3451,Sefrou,3,Fès-Meknès,5804,5804,0,1523,2024
+34510703,Ahl Sidi Lahcen,جماعة أهل سيدي لحسن,commune,,3451,Sefrou,3,Fès-Meknès,3566,3566,0,964,2024
+34510711,Sidi Youssef Ben Ahmed,جماعة سيدي يوسف بن احمد,commune,,3451,Sefrou,3,Fès-Meknès,13748,13743,5,3513,2024
+34510701,Aghbalou Aqorar,جماعة اغبالو أقورار,commune,,3451,Sefrou,3,Fès-Meknès,9920,9916,4,2451,2024
+34510705,Azzaba,جماعة عزابة,commune,,3451,Sefrou,3,Fès-Meknès,6128,6127,1,1623,2024
+34510303,Ain Timguenai,جماعة عين تمكناي,commune,,3451,Sefrou,3,Fès-Meknès,6598,6597,1,1750,2024
+34510311,Mtarnagha,جماعة امطرناغة,commune,,3451,Sefrou,3,Fès-Meknès,4056,4056,0,1110,2024
+34510313,Oulad Mkoudou,جماعة أولاد امكودو,commune,,3451,Sefrou,3,Fès-Meknès,5872,5872,0,1658,2024
+34510317,Tafajight,جماعة تافجيغت,commune,,3451,Sefrou,3,Fès-Meknès,1397,1397,0,326,2024
+34510301,Adrej,جماعة أدرج,commune,,3451,Sefrou,3,Fès-Meknès,1216,1216,0,374,2024
+34510307,Dar El Hamra,جماعة دار الحمراء,commune,,3451,Sefrou,3,Fès-Meknès,3540,3540,0,1026,2024
+34510309,Irhzrane,جماعة إغزران,commune,,3451,Sefrou,3,Fès-Meknès,8498,8495,3,2271,2024
+34510315,Ras Tabouda,جماعة راس تابودة,commune,,3451,Sefrou,3,Fès-Meknès,6022,6020,2,1629,2024
+34510305,Bir Tam-Tam,جماعة بئر طم طم,commune,,3451,Sefrou,3,Fès-Meknès,8954,8949,5,2426,2024
+34510501,Ain Cheggag,جماعة عين الشكاك,commune,,3451,Sefrou,3,Fès-Meknès,28584,28550,34,6769,2024
+34510503,Ait Sebaa Lajrouf,جماعة آيت السبع لجروف,commune,,3451,Sefrou,3,Fès-Meknès,18701,18700,1,4603,2024
+31310101,Boulemane,جماعة بولمان,commune,,3131,Boulemane,3,Fès-Meknès,6761,6758,3,1947,2024
+31310103,Missour,جماعة ميسور,commune,,3131,Boulemane,3,Fès-Meknès,28408,28405,3,7162,2024
+31310105,Outat El Haj,جماعة أوطاط الحاج,commune,,3131,Boulemane,3,Fès-Meknès,20673,20666,7,4533,2024
+31310102,Imouzzer Marmoucha,جماعة إيموزار مرموشة,commune,,3131,Boulemane,3,Fès-Meknès,4676,4676,0,1355,2024
+31310311,Guigou,جماعة كيكو,commune,,3131,Boulemane,3,Fès-Meknès,24677,24674,3,5968,2024
+31310309,Enjil,جماعة انجيل,commune,,3131,Boulemane,3,Fès-Meknès,7984,7984,0,2146,2024
+31310315,Skoura M'daz,جماعة سكورة-مداز,commune,,3131,Boulemane,3,Fès-Meknès,8297,8295,2,2471,2024
+31310901,Ait Bazza,جماعة آيت بازة,commune,,3131,Boulemane,3,Fès-Meknès,2397,2397,0,637,2024
+31310905,Almis Marmoucha,جماعة الميس مرموشة,commune,,3131,Boulemane,3,Fès-Meknès,2292,2292,0,560,2024
+31310917,Talzemt,جماعة تالزمت,commune,,3131,Boulemane,3,Fès-Meknès,2701,2701,0,668,2024
+31310903,Ait El Mane,جماعة آيت المان,commune,,3131,Boulemane,3,Fès-Meknès,1694,1694,0,486,2024
+31310913,Serghina,جماعة سرغينة,commune,,3131,Boulemane,3,Fès-Meknès,3567,3566,1,1040,2024
+31310907,El Mers,جماعة المرس,commune,,3131,Boulemane,3,Fès-Meknès,4887,4887,0,1360,2024
+31310501,Ksabi-Moulouya,جماعة القصابي-ملوية,commune,,3131,Boulemane,3,Fès-Meknès,10471,10470,1,2507,2024
+31310503,Ouizeght,جماعة ويزغت,commune,,3131,Boulemane,3,Fès-Meknès,5430,5430,0,1212,2024
+31310505,Sidi Boutayeb,جماعة سيدي بوطيب,commune,,3131,Boulemane,3,Fès-Meknès,9969,9961,8,2348,2024
+31310707,Oulad Ali Youssef,جماعة أولاد علي يوسف,commune,,3131,Boulemane,3,Fès-Meknès,3279,3279,0,740,2024
+31310701,El Orjane,جماعة العرجان,commune,,3131,Boulemane,3,Fès-Meknès,7706,7706,0,1608,2024
+31310709,Tissaf,جماعة تيساف,commune,,3131,Boulemane,3,Fès-Meknès,11615,11614,1,2270,2024
+31310703,Ermila,جماعة الرميلة,commune,,3131,Boulemane,3,Fès-Meknès,8333,8333,0,1765,2024
+31310705,Fritissa,جماعة افريطيسة,commune,,3131,Boulemane,3,Fès-Meknès,29594,29589,5,5726,2024
+35310105,Taounate,جماعة تاونات,commune,,3531,Taounate,3,Fès-Meknès,39114,39082,32,10078,2024
+35310103,Karia Ba Mohamed,جماعة قرية با محمد,commune,,3531,Taounate,3,Fès-Meknès,20859,20856,3,5112,2024
+35310101,Rhafsai,جماعة غفساي,commune,,3531,Taounate,3,Fès-Meknès,7117,7116,1,1894,2024
+35310107,Thar Es-Souk,جماعة طهر السوق,commune,,3531,Taounate,3,Fès-Meknès,5218,5218,0,1406,2024
+35310109,Tissa,جماعة تيسة,commune,,3531,Taounate,3,Fès-Meknès,12096,12095,1,2783,2024
+35310503,Bouchabel,جماعة بوشابل,commune,,3531,Taounate,3,Fès-Meknès,13767,13767,0,3028,2024
+35310507,Jbabra,جماعة اجبابرة,commune,,3531,Taounate,3,Fès-Meknès,15904,15904,0,3294,2024
+35310517,Sidi El Abed,جماعة سيدي العابد,commune,,3531,Taounate,3,Fès-Meknès,11240,11240,0,2096,2024
+35310509,Loulja,جماعة الولجة,commune,,3531,Taounate,3,Fès-Meknès,13679,13679,0,2904,2024
+35310513,Moulay Abdelkrim,جماعة مولاي عبد الكريم,commune,,3531,Taounate,3,Fès-Meknès,6557,6557,0,1556,2024
+35310501,Bni Snous,جماعة بني سنوس,commune,,3531,Taounate,3,Fès-Meknès,8479,8478,1,1896,2024
+35310515,Moulay Bouchta,جماعة مولاي بوشتى,commune,,3531,Taounate,3,Fès-Meknès,12554,12554,0,3133,2024
+35310511,Mkansa,جماعة المكانسة,commune,,3531,Taounate,3,Fès-Meknès,23690,23690,0,4942,2024
+35310505,Rhouazi,جماعة الغوازي,commune,,3531,Taounate,3,Fès-Meknès,16405,16404,1,3669,2024
+35310309,Ourtzarh,جماعة أورتزاغ,commune,,3531,Taounate,3,Fès-Meknès,13256,13256,0,3635,2024
+35310303,Galaz,جماعة كلاز,commune,,3531,Taounate,3,Fès-Meknès,15201,15201,0,4132,2024
+35310313,Sidi Haj M'hamed,جماعة سيدي الحاج امحمد,commune,,3531,Taounate,3,Fès-Meknès,7880,7880,0,2147,2024
+35310317,Sidi Yahia Bni Zeroual,جماعة سيدي يحيى بني زروال,commune,,3531,Taounate,3,Fès-Meknès,14284,14284,0,3654,2024
+35310307,Oudka,جماعة ودكة,commune,,3531,Taounate,3,Fès-Meknès,7380,7380,0,2103,2024
+35310311,Ratba,جماعة الرتبة,commune,,3531,Taounate,3,Fès-Meknès,14944,14943,1,3848,2024
+35310301,El Bibane,جماعة البيبان,commune,,3531,Taounate,3,Fès-Meknès,5853,5853,0,1623,2024
+35310315,Sidi Mokhfi,جماعة سيدي المخفي,commune,,3531,Taounate,3,Fès-Meknès,7915,7915,0,1947,2024
+35310323,Timezgana,جماعة تمزكانة,commune,,3531,Taounate,3,Fès-Meknès,15191,15191,0,3644,2024
+35310305,Kissane,جماعة كيسان,commune,,3531,Taounate,3,Fès-Meknès,11763,11763,0,3260,2024
+35310319,Tabouda,جماعة تبودة,commune,,3531,Taounate,3,Fès-Meknès,13635,13635,0,3422,2024
+35310321,Tafrant,جماعة تافرانت,commune,,3531,Taounate,3,Fès-Meknès,13217,13217,0,3387,2024
+35310701,Ain Mediouna,جماعة عين مديونة,commune,,3531,Taounate,3,Fès-Meknès,15115,15113,2,3779,2024
+35310703,Bni Oulid,جماعة بني وليد,commune,,3531,Taounate,3,Fès-Meknès,8967,8967,0,2525,2024
+35310707,Bouadel,جماعة بوعادل,commune,,3531,Taounate,3,Fès-Meknès,11564,11564,0,2957,2024
+35310709,Bouhouda,جماعة بوهودة,commune,,3531,Taounate,3,Fès-Meknès,24823,24823,0,5746,2024
+35310721,Zrizer,جماعة الزريزر,commune,,3531,Taounate,3,Fès-Meknès,7539,7539,0,2106,2024
+35310713,Khlalfa,جماعة الخلالفة,commune,,3531,Taounate,3,Fès-Meknès,14340,14340,0,3584,2024
+35310717,Rghioua,جماعة ارغيوة,commune,,3531,Taounate,3,Fès-Meknès,3666,3666,0,1130,2024
+35310715,Mezraoua,جماعة مزراوة,commune,,3531,Taounate,3,Fès-Meknès,7712,7712,0,1921,2024
+35310719,Tamedit,جماعة تمضيت,commune,,3531,Taounate,3,Fès-Meknès,12252,12251,1,3124,2024
+35310705,Bni Ounjel Tafraout,جماعة بني ونجل تافراوت,commune,,3531,Taounate,3,Fès-Meknès,5993,5993,0,1456,2024
+35310711,Fennassa Bab El Hit,جماعة فناسة باب الحيط,commune,,3531,Taounate,3,Fès-Meknès,10285,10284,1,2538,2024
+35310909,El Bsabsa,جماعة البسابسا,commune,,3531,Taounate,3,Fès-Meknès,7485,7485,0,1608,2024
+35310913,Oued Jemaa,جماعة واد الجمعة,commune,,3531,Taounate,3,Fès-Meknès,7825,7825,0,1698,2024
+35310921,Ras El Oued,جماعة راس الواد,commune,,3531,Taounate,3,Fès-Meknès,13299,13299,0,2995,2024
+35310923,Sidi M'hamed Ben Lahcen,جماعة سيدي امحمد بن لحسن,commune,,3531,Taounate,3,Fès-Meknès,16980,16980,0,3485,2024
+35310905,Ain Maatouf,جماعة عين معطوف,commune,,3531,Taounate,3,Fès-Meknès,8639,8638,1,2178,2024
+35310901,Ain Aicha,جماعة عين عائشة,commune,,3531,Taounate,3,Fès-Meknès,24723,24701,22,5192,2024
+35310917,Oulad Daoud,جماعة أولاد داود,commune,,3531,Taounate,3,Fès-Meknès,10800,10799,1,2391,2024
+35310907,Bouarouss,جماعة بوعروس,commune,,3531,Taounate,3,Fès-Meknès,16329,16329,0,3596,2024
+35310903,Ain Legdah,جماعة عين لكدح,commune,,3531,Taounate,3,Fès-Meknès,10598,10598,0,2601,2024
+35310915,Oulad Ayyad,جماعة أولاد عياد,commune,,3531,Taounate,3,Fès-Meknès,9763,9763,0,2186,2024
+35310911,Messassa,جماعة مساسة,commune,,3531,Taounate,3,Fès-Meknès,8195,8195,0,1750,2024
+35310919,Outabouabane,جماعة أوطا بوعبان,commune,,3531,Taounate,3,Fès-Meknès,8560,8560,0,1912,2024
+35610111,Taza,جماعة تازة,commune,,3561,Taza,3,Fès-Meknès,150763,150670,93,40727,2024
+35610107,Tahla,جماعة تاهلة,commune,,3561,Taza,3,Fès-Meknès,28612,28592,20,7619,2024
+35610101,Aknoul,جماعة أكنول,commune,,3561,Taza,3,Fès-Meknès,4410,4410,0,1208,2024
+35610105,Ouad Amlil,جماعة واد امليل,commune,,3561,Taza,3,Fès-Meknès,10929,10928,1,2544,2024
+35610303,Bourd,جماعة بورد,commune,,3561,Taza,3,Fès-Meknès,6996,6994,2,1770,2024
+35610301,Ajdir,جماعة أجدير,commune,,3561,Taza,3,Fès-Meknès,8640,8640,0,2288,2024
+35610305,Gzenaya Al Janoubia,جماعة اكزناية الجنوبية,commune,,3561,Taza,3,Fès-Meknès,8125,8125,0,2081,2024
+35610307,Jbarna,جماعة اجبارنة,commune,,3561,Taza,3,Fès-Meknès,2328,2328,0,640,2024
+35610309,Sidi Ali Bourakba,جماعة سيدي علي بورقبة,commune,,3561,Taza,3,Fès-Meknès,6280,6280,0,1698,2024
+35610311,Tizi Ouasli,جماعة تيزي وسلي,commune,,3561,Taza,3,Fès-Meknès,5436,5436,0,1490,2024
+35610901,Ait Saghrouchen,جماعة آيت سغروشن,commune,,3561,Taza,3,Fès-Meknès,15147,15147,0,4098,2024
+35610911,Tazarine,جماعة تازارين,commune,,3561,Taza,3,Fès-Meknès,2030,2030,0,576,2024
+35610903,Bouyablane,جماعة بويبلان,commune,,3561,Taza,3,Fès-Meknès,1667,1667,0,363,2024
+35610907,Matmata,جماعة مطماطة,commune,,3561,Taza,3,Fès-Meknès,11665,11665,0,2942,2024
+35610909,Smia,جماعة الصميعة,commune,,3561,Taza,3,Fès-Meknès,7385,7385,0,1893,2024
+35610913,Zrarda,جماعة الزراردة,commune,,3561,Taza,3,Fès-Meknès,9343,9343,0,2512,2024
+35611101,Bni Ftah,جماعة بني افتح,commune,,3561,Taza,3,Fès-Meknès,9632,9632,0,2363,2024
+35611115,Traiba,جماعة اترايبة,commune,,3561,Taza,3,Fès-Meknès,5773,5773,0,1494,2024
+35611111,Taifa,جماعة الطايفة,commune,,3561,Taza,3,Fès-Meknès,6000,6000,0,1527,2024
+35611107,Kaf El Ghar,جماعة كاف الغار,commune,,3561,Taza,3,Fès-Meknès,7060,7060,0,1846,2024
+35611109,Msila,جماعة امسيلة,commune,,3561,Taza,3,Fès-Meknès,7800,7799,1,1957,2024
+35611103,Brarha,جماعة برارحة,commune,,3561,Taza,3,Fès-Meknès,6625,6625,0,1462,2024
+35611105,El Gouzate,جماعة الكوزات,commune,,3561,Taza,3,Fès-Meknès,5942,5942,0,1462,2024
+35611113,Tainaste,جماعة تيناست,commune,,3561,Taza,3,Fès-Meknès,10411,10410,1,2532,2024
+35611301,Bab Boudir,جماعة باب بودر,commune,,3561,Taza,3,Fès-Meknès,4209,4209,0,1013,2024
+35611303,Bab Marzouka,جماعة باب مرزوقة,commune,,3561,Taza,3,Fès-Meknès,17323,17323,0,3995,2024
+35611307,Galdamane,جماعة كلدمان,commune,,3561,Taza,3,Fès-Meknès,21732,21731,1,4840,2024
+35611311,Meknassa Al Gharbia,جماعة مكناسة الغربية,commune,,3561,Taza,3,Fès-Meknès,3422,3422,0,832,2024
+35611309,Meknassa Acharqia,جماعة مكناسة الشرقية,commune,,3561,Taza,3,Fès-Meknès,5197,5197,0,1288,2024
+35611305,Bni Lent,جماعة بني لنث,commune,,3561,Taza,3,Fès-Meknès,10801,10801,0,2638,2024
+35611313,Oulad Chrif,جماعة أولاد الشريف,commune,,3561,Taza,3,Fès-Meknès,7882,7882,0,1819,2024
+35611315,Maghraoua,جماعة مغراوة,commune,,3561,Taza,3,Fès-Meknès,6775,6775,0,1664,2024
+35610709,Oulad Zbair,جماعة أولاد ازباير,commune,,3561,Taza,3,Fès-Meknès,17562,17559,3,3716,2024
+35610705,Bouhlou,جماعة بوحلو,commune,,3561,Taza,3,Fès-Meknès,8510,8505,5,2007,2024
+35610703,Bouchfaa,جماعة بوشفاعة,commune,,3561,Taza,3,Fès-Meknès,10093,10093,0,2396,2024
+35610707,Ghiata Al Gharbia,جماعة غياثة الغربية,commune,,3561,Taza,3,Fès-Meknès,22437,22437,0,4703,2024
+35610711,Rbaa El Fouki,جماعة الربع الفوقي,commune,,3561,Taza,3,Fès-Meknès,6156,6156,0,1352,2024
+35610701,Bni Frassen,جماعة بني فراسن,commune,,3561,Taza,3,Fès-Meknès,19873,19873,0,4668,2024
+4421010,Rabat,جماعة الرباط,commune,,4421,Rabat,4,Rabat-Salé-Kénitra,509916,495302,14614,156398,2024
+44210109,Yacoub El Mansour,مقاطعة يعقوب المنصور,arrondissement,4421010,4421,Rabat,4,Rabat-Salé-Kénitra,168391,166498,1893,47492,2024
+44210105,Hassan,مقاطعة حسان,arrondissement,4421010,4421,Rabat,4,Rabat-Salé-Kénitra,92454,90518,1936,32327,2024
+44210103,El Youssoufia,مقاطعة اليوسفية,arrondissement,4421010,4421,Rabat,4,Rabat-Salé-Kénitra,157587,154258,3329,45900,2024
+44210101,Agdal Riyad,مقاطعة أكدال الرياض,arrondissement,4421010,4421,Rabat,4,Rabat-Salé-Kénitra,70435,64551,5884,24248,2024
+44210106,Souissi,مقاطعة السويسي,arrondissement,4421010,4421,Rabat,4,Rabat-Salé-Kénitra,21049,19477,1572,6431,2024
+44210107,Touarga,جماعة التواركة,commune,,4421,Rabat,4,Rabat-Salé-Kénitra,5703,5703,0,785,2024
+4441010,Salé,جماعة سلا,commune,,4441,Salé,4,Rabat-Salé-Kénitra,945101,938475,6626,256144,2024
+44410109,Tabriquet,مقاطعة تابريكت,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,237385,234920,2465,65252,2024
+44410103,Bab Lamrissa,مقاطعة باب لمريسة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,167319,165739,1580,48307,2024
+44410105,Bettana,مقاطعة بطانة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,76233,75735,498,21404,2024
+44410107,yayda,مقاطعة العيايدة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,229838,228812,1026,57358,2024
+44410106,Hssaine,مقاطعة حصين,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,234326,233269,1057,63823,2024
+44410108,Sidi Bouknadel,جماعة سيدي أبي القنادل,commune,,4441,Salé,4,Rabat-Salé-Kénitra,43598,43550,48,10439,2024
+44410113,Ameur,جماعة عامر,commune,,4441,Salé,4,Rabat-Salé-Kénitra,75942,75896,46,18540,2024
+44410111,Shoul,جماعة السهول,commune,,4441,Salé,4,Rabat-Salé-Kénitra,24913,24863,50,5188,2024
+45010107,Témara,جماعة تمارة,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,297098,295206,1892,82146,2024
+45010103,Harhoura,جماعة الهرهورة,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,20950,20246,704,7021,2024
+45010105,Skhirate,جماعة الصخيرات,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,122705,122381,324,32031,2024
+45010101,Ain El Aouda,جماعة عين العودة,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,98502,98419,83,23899,2024
+45010109,Ain Attig,جماعة عين عتيق,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,73985,73616,369,21033,2024
+45010503,Mers El Kheir,جماعة مرس الخير,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,26544,26534,10,6106,2024
+45010505,Sabbah,جماعة صباح,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,15552,15540,12,3456,2024
+45010301,El Menzeh,جماعة المنزه,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,7168,6964,204,2162,2024
+45010303,Oumazza,جماعة أم عزة,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,4322,4318,4,1094,2024
+45010311,Sidi Yahya Zaer,جماعة سيدي يحيى زعير,commune,,4501,Skhirate-Témara,4,Rabat-Salé-Kénitra,116649,115820,829,29368,2024
+42810101,Kénitra,جماعة القنيطرة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,507736,505075,2661,138708,2024
+42810111,Souk El Arbaa,جماعة سوق الأربعاء,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,70894,70862,32,16401,2024
+42810105,Mehdya,جماعة مهدية,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,58558,58356,202,16071,2024
+42810113,Sidi Taibi,جماعة سيدي الطيبي,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,76227,76212,15,18599,2024
+42810301,Ameur Seflia,جماعة عامر السفلية,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,37935,37935,0,7486,2024
+42810311,Ouled Slama,جماعة أولاد سلامة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,23848,23845,3,4664,2024
+42810305,Haddada,جماعة الحدادة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,22652,22647,5,4694,2024
+42810507,Mnasra,جماعة المناصرة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,41434,41430,4,7731,2024
+42810503,Ben Mansour,جماعة بنمنصور,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,53545,53545,0,9027,2024
+42810511,Sidi Mohamed Benmansour,جماعة سيدي محمد بنمنصور,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,24703,24698,5,4303,2024
+42810509,Mograne,جماعة المكرن,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,36452,36442,10,6745,2024
+42810701,Arbaoua,جماعة عرباوة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,35077,35076,1,7545,2024
+42810707,Oued El Makhazine,جماعة وادي المخازن,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,6264,6264,0,1650,2024
+42810705,Kariat Ben Aouda,جماعة قرية بن عودة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,11238,11237,1,2273,2024
+42810703,Beni Malek,جماعة بني مالك,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,28711,28710,1,5378,2024
+42810909,Sidi Allal Tazi,جماعة سيدي علال التازي,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,22266,22265,1,4185,2024
+42810915,Souk Tlet El Gharb,جماعة سوق ثلاثاء الغرب,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,24190,24186,4,4832,2024
+42810901,Bahhara Ouled Ayad,جماعة بحارة أولاد عياد,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,38611,38608,3,7159,2024
+42810913,Sidi Mohamed Lahmar,جماعة سيدي محمد لحمر,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,52679,52676,3,9739,2024
+42811107,Moulay Bousselham,جماعة مولاي بوسلهام,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,32643,32619,24,7358,2024
+42811105,lla Mimouna,جماعة للا ميمونة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,35600,35586,14,7381,2024
+42811103,Chouafaa,جماعة الشوافع,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,21374,21373,1,3872,2024
+42811111,Sidi Boubker El Haj,جماعة سيدي بوبكر الحاج,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,21610,21609,1,4245,2024
+42910101,Khémisset,جماعة الخميسات,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,125834,125789,45,34344,2024
+42910103,Rommani,جماعة الرماني,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,11117,11116,1,3037,2024
+42910105,Tiflet,جماعة تيفلت,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,103850,103706,144,26927,2024
+42910117,Sidi Allal El Bahraoui,جماعة سيدي علال البحراوي,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,29147,29107,40,7438,2024
+42910301,Ait Mimoune,جماعة آيت ميمون,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,7065,7065,0,1915,2024
+42910303,Ait Ouribel,جماعة آيت أوريبل,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,9375,9372,3,2293,2024
+42910311,Majmaa Tolba,جماعة مجمع الطلبة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,15447,15445,2,3925,2024
+42910309,El Ganzra,جماعة الكنزرة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,13792,13790,2,3015,2024
+42910307,Ait Yadine,جماعة آيت يدين,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,21007,21007,0,5227,2024
+42910313,Sfassif,جماعة الصفاصيف,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,7071,7070,1,1807,2024
+42910305,Ait Siberne,جماعة آيت سيبرن,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,4676,4675,1,1211,2024
+42910315,Sidi Allal Lamsadder,جماعة سيدي علال المصدر,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,6875,6873,2,1882,2024
+42910317,Sidi El Rhandour,جماعة سيدي الغندور,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,7644,7644,0,2089,2024
+42910507,Houderrane,جماعة حودران,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,6049,6048,1,1859,2024
+42910509,Maaziz,جماعة المعازيز,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,10812,10811,1,3323,2024
+42910503,Ait Ikkou,جماعة آيت إيكو,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,8179,8179,0,2311,2024
+42910505,Bouqachmir,جماعة بوقشمير,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,2877,2877,0,784,2024
+42910501,Ait Ichou,جماعة آيت إيشو,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,1454,1454,0,368,2024
+42910511,Oulmes,جماعة اولماس,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,19579,19576,3,5562,2024
+42910513,Tiddas,جماعة تيداس,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,9013,9013,0,2795,2024
+42910705,Brachoua,جماعة البراشوة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,11851,11849,2,2941,2024
+42910715,My Driss Aghbal,جماعة مولاي ادريس أغبال,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,4583,4583,0,1133,2024
+42910709,Jemaat Moul Blad,جماعة جمعة مول البلاد,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,5051,5051,0,1363,2024
+42910711,ghoualem,جماعة الغوالم,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,12051,12049,2,2889,2024
+42910713,Marchouch,جماعة مرشوش,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,13017,12992,25,2604,2024
+42910701,Ain Sbit,جماعة عين السبيت,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,10425,10424,1,2538,2024
+42910707,Ezzhiliga,جماعة الزحيلكة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,14788,14788,0,3676,2024
+42910911,M'qam Tolba,جماعة مقام الطلبة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,15070,15070,0,3268,2024
+42910913,Sidi Abderrazak,جماعة سيدي عبد الرزاق,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,14021,14019,2,3671,2024
+42910907,Ait Malek,جماعة آيت مالك,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,3809,3806,3,927,2024
+42910919,Ait Ali Ou Lahcen,جماعة آيت علي أولحسن,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,5139,5136,3,1186,2024
+42910902,Ain Johra-Sidi Boukhalkhal,جماعة عين الجوهرة-سيدي بوخلخال,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,16644,16639,5,4050,2024
+42910903,Ait Belkacem,جماعة آيت بلقاسم,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,4396,4396,0,1124,2024
+42910909,Khemis Sidi Yahya,جماعة خميس سيدي يحيى,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,6837,6837,0,1819,2024
+42910905,Ait Bouyahia El Hajjama,جماعة آيت بويحيى الحجامة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,4491,4489,2,1215,2024
+44810111,Sidi Kacem,جماعة سيدي قاسم,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,75037,75007,30,20288,2024
+44810107,Mechraa Bel Ksiri,جماعة مشرع بلقصيري,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,32615,32598,17,8166,2024
+44810103,Had Kourt,جماعة أحد كورت,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,8554,8554,0,2111,2024
+44810105,Jorf El Melha,جماعة جرف الملحة,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,31976,31963,13,7448,2024
+44810101,Dar Gueddari,جماعة دار الكداري,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7826,7825,1,1728,2024
+44810303,Bni Oual,جماعة بني وال,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,6623,6623,0,1618,2024
+44810301,Ain Dfali,جماعة عين الدفالي,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,23018,23017,1,5659,2024
+44810309,Moulay Abdelkader,جماعة مولاي عبد القادر,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7740,7738,2,1720,2024
+44810317,Sidi Azzouz,جماعة سيدي عزوز,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,14484,14483,1,3188,2024
+44810313,Sidi Ahmed Benaissa,جماعة سيدي احمد بنعيسى,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7685,7685,0,1649,2024
+44810315,Sidi Ameur Al Hadi,جماعة سيدي اعمر الحاضي,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,11703,11703,0,2352,2024
+44810707,mrabih,جماعة لمرابيح,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,20154,20153,1,4592,2024
+44810721,Taoughilt,جماعة توغيلت,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,15013,15013,0,3309,2024
+44810705,Khnichet,جماعة الخنيشات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,26246,26242,4,6193,2024
+44810711,Oulad Nouel,جماعة أولاد نوال,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,11578,11578,0,2670,2024
+44810719,Sidi M'hamed Chelh,جماعة سيدي امحمد الشلح,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7977,7973,4,1780,2024
+44811111,Sidi Al Kamel,جماعة سيدي الكامل,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,34016,34015,1,6472,2024
+44811105,Rmilat,جماعة ارميلات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,19117,19117,0,3572,2024
+44811103,Dar Laaslouji,جماعة دار العسلوجي,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,36072,36071,1,7170,2024
+44810507,Nouirate,جماعة انويرات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,26833,26831,2,5603,2024
+44810501,Al Haouafate,جماعة الحوافات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,18528,18527,1,3961,2024
+44810509,Sefsaf,جماعة صفصاف,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,28106,28106,0,5201,2024
+44810901,Bab Tiouka,جماعة باب تيوكا,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7626,7626,0,1647,2024
+44810913,Zirara,جماعة زيرارة,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,16829,16825,4,3928,2024
+44810905,Chbanate,جماعة اشبانات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,10303,10303,0,2246,2024
+44810911,Zaggota,جماعة زكوطة,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,10245,10245,0,2159,2024
+44810907,Selfat,جماعة سلفات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,10366,10366,0,2127,2024
+44810903,Bir Taleb,جماعة بير الطالب,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,11843,11843,0,2556,2024
+44810909,Tekna,جماعة ثكنة,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7396,7396,0,1425,2024
+44910107,Sidi Slimane,جماعة سيدي سليمان,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,95114,95082,32,24198,2024
+44910109,Sidi Yahia El Gharb,جماعة سيدي يحيى الغرب,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,39946,39935,11,8666,2024
+44910503,Boumaiz,جماعة بومعيز,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,22693,22692,1,5153,2024
+44910505,Dar Bel Amri,جماعة دار بلعامري,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,32873,32869,4,6780,2024
+44910501,Azghar,جماعة أزغار,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,11707,11707,0,2329,2024
+44910511,Ouled Ben Hammadi,جماعة أولاد بن حمادي,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,13491,13491,0,2896,2024
+44910509,M'saada,جماعة المساعدة,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,22399,22399,0,4584,2024
+44910513,Ouled H'cine,جماعة أولاد احسين,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,33227,33226,1,7208,2024
+44910315,Sfafaa,جماعة الصفافعة,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,24744,24744,0,4827,2024
+44910307,Kceibya,جماعة القصيبية,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,33007,33006,1,6099,2024
+44910317,Ameur Chamalia,جماعة عامر الشمالية,commune,,4491,Sidi Slimane,4,Rabat-Salé-Kénitra,21998,21995,3,3842,2024
+50910101,Béni Mellal,جماعة بني ملال,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,209594,209105,489,56987,2024
+50910107,Kasba Tadla,جماعة قصبة تادلة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,48172,48105,67,13030,2024
+50910113,Zaouiat Cheikh,جماعة زاوية الشيخ,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,25088,25084,4,7304,2024
+50910103,El Ksiba,جماعة القصيبة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,19964,19954,10,5922,2024
+50910303,Ouled Gnaou,جماعة أولاد كناو,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,13366,13366,0,3199,2024
+50910305,Ouled M'barek,جماعة أولاد امبارك,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,21636,21633,3,5228,2024
+50910301,Foum Oudi,جماعة فم أودي,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,16256,16251,5,3810,2024
+50910307,Ouled Yaich,جماعة أولاد إيعيش,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,25785,25780,5,6189,2024
+50910309,Sidi Jaber,جماعة سيدي جابر,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,20455,20451,4,4306,2024
+50910311,Foum El Anceur,جماعة فم العنصر,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,24232,24230,2,5809,2024
+50910711,Naour,جماعة ناوور,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,5389,5389,0,1357,2024
+50910707,Dir El Ksiba,جماعة دير القصيبة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,25851,25849,2,6528,2024
+50910715,Tanougha,جماعة تانوغة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,13773,13773,0,3376,2024
+50910713,Taghzirt,جماعة تاكزيرت,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,20023,20018,5,5346,2024
+50910703,Ait Oum El Bekht,جماعة آيت أم البخت,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,7863,7863,0,2072,2024
+50910501,Aghbala,جماعة اغبالة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,13373,13372,1,3622,2024
+50910517,Tizi N'isly,جماعة تيزي نيسلي,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,12547,12547,0,2956,2024
+50910505,Boutferda,جماعة بوتفردة,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,7952,7952,0,1581,2024
+50911101,Guettaya,جماعة كطاية,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,13153,13152,1,3135,2024
+50911107,Semguet,جماعة سمكت,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,8167,8167,0,1996,2024
+50911103,Ouled Youssef,جماعة أولاد يوسف,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,14247,14247,0,3290,2024
+50911105,Ouled Said Loued,جماعة أولاد سعيد الواد,commune,,5091,Béni Mellal,5,Béni Mellal-Khénifra,13441,13441,0,3354,2024
+50810101,Azilal,جماعة أزيلال,commune,,5081,Azilal,5,Béni Mellal-Khénifra,48138,48122,16,11375,2024
+50810103,Demnate,جماعة دمنات,commune,,5081,Azilal,5,Béni Mellal-Khénifra,33635,33623,12,7903,2024
+50810307,Ait M'hamed,جماعة آيت امحمد,commune,,5081,Azilal,5,Béni Mellal-Khénifra,23531,23530,1,4183,2024
+50810303,Ait Abbas,جماعة آيت عباس,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13548,13548,0,2235,2024
+50810309,Tabant,جماعة تبانت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,16401,16399,2,2910,2024
+50810305,Ait Bou Oulli,جماعة آيت بواولي,commune,,5081,Azilal,5,Béni Mellal-Khénifra,11992,11992,0,1866,2024
+50810301,Agoudi N'lkhair,جماعة أكودي نلخير,commune,,5081,Azilal,5,Béni Mellal-Khénifra,11964,11963,1,2228,2024
+50810311,Tamda Noumercid,جماعة تامدة نومرصيد,commune,,5081,Azilal,5,Béni Mellal-Khénifra,12959,12959,0,2454,2024
+50810313,Zaouiat Ahansal,جماعة زاوية أحنصال,commune,,5081,Azilal,5,Béni Mellal-Khénifra,11260,11260,0,2159,2024
+50810521,Tisqi,جماعة تسقي,commune,,5081,Azilal,5,Béni Mellal-Khénifra,5734,5734,0,1283,2024
+50810519,Taounza,جماعة تاونزة,commune,,5081,Azilal,5,Béni Mellal-Khénifra,10254,10254,0,2407,2024
+50810511,Moulay Aissa Ben Driss,جماعة مولاي عيسى بن ادريس,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13409,13409,0,3099,2024
+50810507,Bzou,جماعة بزو,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13602,13601,1,3563,2024
+50810513,Rfala,جماعة ارفالة,commune,,5081,Azilal,5,Béni Mellal-Khénifra,9352,9351,1,2187,2024
+50810501,Ait Taguella,جماعة آيت تكلا,commune,,5081,Azilal,5,Béni Mellal-Khénifra,8662,8656,6,1956,2024
+50810517,Tanant,جماعة تنانت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,10891,10889,2,2466,2024
+50810509,Foum Jemaa,جماعة فم الجمعة,commune,,5081,Azilal,5,Béni Mellal-Khénifra,9373,9373,0,2310,2024
+50810515,Tabia,جماعة تابية,commune,,5081,Azilal,5,Béni Mellal-Khénifra,7354,7354,0,1639,2024
+50810505,Bni Hassane,جماعة بني حسان,commune,,5081,Azilal,5,Béni Mellal-Khénifra,12390,12389,1,2687,2024
+50811513,Ouaoula,جماعة واولى,commune,,5081,Azilal,5,Béni Mellal-Khénifra,26410,26410,0,4758,2024
+50811503,Ait Majden,جماعة آيت ماجدن,commune,,5081,Azilal,5,Béni Mellal-Khénifra,18538,18538,0,3851,2024
+50811521,Tifni,جماعة تفني,commune,,5081,Azilal,5,Béni Mellal-Khénifra,10906,10906,0,2299,2024
+50811511,Imlil,جماعة امليل,commune,,5081,Azilal,5,Béni Mellal-Khénifra,11175,11174,1,2608,2024
+50811515,Sidi Boulkhalf,جماعة سيدي بولخلف,commune,,5081,Azilal,5,Béni Mellal-Khénifra,16229,16229,0,3028,2024
+50811501,Ait Blal,جماعة آيت ابلال,commune,,5081,Azilal,5,Béni Mellal-Khénifra,7840,7840,0,1334,2024
+50811305,Ait Oumdis,جماعة آيت أومديس,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13908,13908,0,2449,2024
+50811307,Ait Tamlil,جماعة آيت تمليل,commune,,5081,Azilal,5,Béni Mellal-Khénifra,18091,18091,0,3246,2024
+50811309,Anzou,جماعة انزو,commune,,5081,Azilal,5,Béni Mellal-Khénifra,16554,16554,0,3262,2024
+50811319,Tidili Fetouaka,جماعة تدلي فطواكة,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13661,13661,0,2835,2024
+50811317,Sidi Yacoub,جماعة سيدي يعقوب,commune,,5081,Azilal,5,Béni Mellal-Khénifra,18868,18868,0,3549,2024
+50810909,Anergui,جماعة انركي,commune,,5081,Azilal,5,Béni Mellal-Khénifra,3976,3976,0,911,2024
+50810911,Bin El Ouidane,جماعة بين الويدان,commune,,5081,Azilal,5,Béni Mellal-Khénifra,4605,4597,8,1098,2024
+50810913,Isseksi,جماعة اسكسي,commune,,5081,Azilal,5,Béni Mellal-Khénifra,1464,1464,0,369,2024
+50810915,Ouaouizeght,جماعة واويزغت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,13402,13402,0,3487,2024
+50810921,Tiffert N'ait Hamza,جماعة تيفرت نايت حمزة,commune,,5081,Azilal,5,Béni Mellal-Khénifra,3784,3784,0,879,2024
+50810907,Ait Ouqabli,جماعة آيت أو قبلي,commune,,5081,Azilal,5,Béni Mellal-Khénifra,3405,3405,0,875,2024
+50810919,Tagleft,جماعة تاكلفت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,16412,16411,1,3844,2024
+50810917,Tabaroucht,جماعة تبروشت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,3877,3877,0,803,2024
+50810903,Ait Mazigh,جماعة آيت مزيغ,commune,,5081,Azilal,5,Béni Mellal-Khénifra,2765,2764,1,613,2024
+50810923,Tilougguite,جماعة تيلوكيت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,11592,11592,0,2455,2024
+50811101,Afourar,جماعة أفورار,commune,,5081,Azilal,5,Béni Mellal-Khénifra,20215,20210,5,5050,2024
+50811125,Timoulilt,جماعة تيموليلت,commune,,5081,Azilal,5,Béni Mellal-Khénifra,6852,6851,1,1732,2024
+50811105,Ait Ouaarda,جماعة آيت وعرضى,commune,,5081,Azilal,5,Béni Mellal-Khénifra,1459,1459,0,279,2024
+50811103,Bni A'yat,جماعة بني عياط,commune,,5081,Azilal,5,Béni Mellal-Khénifra,23675,23674,1,5318,2024
+52550105,Fquih Ben Salah,جماعة الفقيه بن صالح,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,97380,97329,51,25065,2024
+52550111,Souk Sebt Ouled Nemma,جماعة سوق السبت أولاد النمة,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,60293,60282,11,14168,2024
+52550109,Ouled Ayad,جماعة أولاد عياد,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,24564,24561,3,5853,2024
+52550513,Sidi Hammadi,جماعة سيدي حمادي,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,12981,12979,2,3083,2024
+52550505,Ouled Bourahmoune,جماعة أولاد بورحمون,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,14583,14582,1,3292,2024
+52550511,Sidi Aissa Ben Ali,جماعة سيدي عيسى بن علي,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,24503,24498,5,5558,2024
+52550509,Ouled Zmam,جماعة أولاد زمام,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,30039,30037,2,6547,2024
+52550911,Krifate,جماعة كريفات,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,28601,28601,0,6576,2024
+52550909,Hel Merbaa,جماعة أهل مربع,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,9692,9690,2,2414,2024
+52550901,Khalfia,جماعة خلفية,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,13766,13766,0,3279,2024
+52550907,Bradia,جماعة برادية,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,37064,37061,3,8836,2024
+52550903,Bni Chegdale,جماعة بني شكدال,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,10413,10413,0,2355,2024
+52550905,Bni Oukil,جماعة بني وكيل,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,14097,14097,0,3158,2024
+52551101,Dar Ould Zidouh,جماعة دار ولد زيدوح,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,30114,30113,1,6663,2024
+52551103,Had Boumoussa,جماعة أحد بوموسى,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,41154,41153,1,8985,2024
+52551107,Ouled Nacer,جماعة أولاد ناصر,commune,,5255,Fquih Ben Salah,5,Béni Mellal-Khénifra,26733,26731,2,5836,2024
+53010101,Khenifra,جماعة خنيفرة,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,123738,123686,52,34147,2024
+53010105,M'rirt,جماعة مريرت,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,46285,46273,12,13282,2024
+53010309,Ouaoumana,جماعة واو مانة,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,8850,8850,0,2483,2024
+53010301,Ait Ishaq,جماعة آيت إسحاق,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,17847,17843,4,4975,2024
+53010305,El Kbab,جماعة القباب,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,14580,14575,5,3880,2024
+53010311,Sidi Yahya Ou Saad,جماعة سيدي يحيى أوساعد,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,6911,6911,0,1737,2024
+53010313,Tighassaline,جماعة تيغسالين,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,15788,15786,2,4399,2024
+53010303,Ait Saadelli,جماعة آيت سعدلي,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,2629,2629,0,634,2024
+53010307,Kerrouchen,جماعة كروشن,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,6796,6795,1,1736,2024
+53010521,Sidi Amar,جماعة سيدي عمرو,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,1625,1625,0,468,2024
+53010525,Sidi Lamine,جماعة سيدي لامين,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,16501,16501,0,4279,2024
+53010505,El Borj,جماعة البرج,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,3266,3266,0,844,2024
+53010513,Moha Ou Hammou Zayani,جماعة موحى أوحمو الزياني,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,10444,10442,2,2763,2024
+53010501,Aguelmam Azegza,جماعة أكلمام أزكزا,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,6781,6781,0,1716,2024
+53010511,Lehri,جماعة لهري,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,8669,8668,1,2113,2024
+53010723,Sidi Hcine,جماعة سيدي حسين,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,2510,2510,0,576,2024
+53010703,Aguelmous,جماعة أكلموس,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,36560,36557,3,9374,2024
+53010709,Had Bouhssoussen,جماعة أحد بوحسوسن,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,7303,7303,0,1879,2024
+53010715,Moulay Bouazza,جماعة مولاي بوعزة,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,7621,7620,1,2223,2024
+53010719,Sebt Ait Rahou,جماعة سبت آيت رحو,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,8018,8018,0,2125,2024
+53010707,El Hammam,جماعة الحمام,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,9697,9697,0,2567,2024
+53010717,Oum Rabia,جماعة أم الربيع,commune,,5301,Khénifra,5,Béni Mellal-Khénifra,7821,7820,1,1959,2024
+53110107,Khouribga,جماعة خريبكة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,195931,195562,369,49840,2024
+53110109,Oued Zem,جماعة وادي زم,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,93776,93751,25,24423,2024
+53110101,Bejaad,جماعة أبي الجعد,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,47209,47201,8,13154,2024
+53110103,Boujniba,جماعة بوجنيبة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,14722,14721,1,3755,2024
+53110105,Hattane,جماعة حطان,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,9727,9722,5,2471,2024
+53110313,Rouached,جماعة الرواشد,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,3353,3353,0,680,2024
+53110309,Chougrane,جماعة الشكران,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5591,5591,0,1357,2024
+53110315,Tachraft,جماعة تشرافت,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,3082,3082,0,834,2024
+53110301,Ain Kaicher,جماعة عين قيشر,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,3900,3900,0,1036,2024
+53110303,Bni Bataou,جماعة بني بتاو,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,4191,4191,0,1040,2024
+53110307,Boukhrisse,جماعة بوخريص,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,4323,4323,0,1059,2024
+53110305,Bni Zrantel,جماعة بني زرنتل,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5533,5533,0,1367,2024
+53110311,Oulad Gouaouch,جماعة أولاد كواوش,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2474,2474,0,661,2024
+53110503,Bni Ykhlef,جماعة بني يخلف,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8928,8928,0,2134,2024
+53110507,gfaf,جماعة لكفاف,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8560,8556,4,2143,2024
+53110505,Boulanouare,جماعة بولنوار,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,15043,15041,2,3799,2024
+53110501,Bir Mezoui,جماعة بئر مزوي,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5617,5616,1,1404,2024
+53110509,El Foqra,جماعة الفقراء,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2965,2965,0,715,2024
+53110511,M'fassis,جماعة المفاسيس,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,4937,4936,1,1192,2024
+53110513,Oulad Abdoune,جماعة أولاد عبدون,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,15860,15850,10,3548,2024
+53110515,Oulad Azzouz,جماعة أولاد عزوز,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8983,8983,0,1989,2024
+53110701,Ait Ammar,جماعة آيت عمار,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,3392,3392,0,872,2024
+53110719,Oulad Ftata,جماعة أولاد فتاتة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2552,2552,0,633,2024
+53110709,gnadiz,جماعة لكناديز,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6905,6905,0,1608,2024
+53110715,Oulad Boughadi,جماعة أولاد بوغادي,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8147,8147,0,1991,2024
+53110703,Bni Smir,جماعة بني سمير,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6725,6718,7,1180,2024
+53110707,Kasbat Troch,جماعة قصبة الطرش,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8612,8612,0,1973,2024
+53110711,Maadna,جماعة المعادنة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5595,5595,0,1302,2024
+53110717,Oulad Fennane,جماعة أولاد فنان,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6912,6912,0,1605,2024
+53110705,Braksa,جماعة البراكسة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6948,6948,0,1654,2024
+53110713,Oulad Aissa,جماعة أولاد عيسى,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,4652,4652,0,1081,2024
+6141010,Casablanca,جماعة الدار البيضاء,commune,,6141,Casablanca,6,Casablanca-Settat,3215935,3169978,45957,909228,2024
+61410100,Casablanca-Anfa,عمالة مقاطعات الدار البيضاء-أنفا,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,344165,332266,11899,120499,2024
+61410101,Anfa,مقاطعة أنفا,arrondissement,61410100,6141,Casablanca,6,Casablanca-Settat,66202,63580,2622,22331,2024
+61410103,Maârif,مقاطعة المعاريف,arrondissement,61410100,6141,Casablanca,6,Casablanca-Settat,139669,134151,5518,51113,2024
+61410107,Sidi Belyout,مقاطعة سيدي بليوط,arrondissement,61410100,6141,Casablanca,6,Casablanca-Settat,138294,134535,3759,47055,2024
+61410110,Al-Fida-Mers-Sultan,عمالة مقاطعات الفداء-مرس السلطان,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,224072,222416,1656,66502,2024
+61410111,Al-Fida,مقاطعة الفداء,arrondissement,61410110,6141,Casablanca,6,Casablanca-Settat,125933,125652,281,35993,2024
+61410113,Mers-Sultan,مقاطعة مرس السلطان,arrondissement,61410110,6141,Casablanca,6,Casablanca-Settat,98139,96764,1375,30509,2024
+61410120,Aïn-Sebaâ-Hay Mohammadi,عمالة مقاطعات عين السبع-الحي المحمدي,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,364835,360525,4310,101604,2024
+61410125,Hay-Mohammadi,مقاطعة الحي المحمدي,arrondissement,61410120,6141,Casablanca,6,Casablanca-Settat,104232,104131,101,28469,2024
+61410123,Asoukhour Assawda,مقاطعة الصخور السوداء,arrondissement,61410120,6141,Casablanca,6,Casablanca-Settat,104775,102953,1822,32260,2024
+61410121,Aïn-Sebaâ,مقاطعة عين السبع,arrondissement,61410120,6141,Casablanca,6,Casablanca-Settat,155828,153441,2387,40875,2024
+61410130,Hay-Hassani,عمالة مقاطعة الحي الحسني,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,537509,517080,20429,157634,2024
+61410131,Hay-Hassani,مقاطعة الحي الحسني,arrondissement,61410130,6141,Casablanca,6,Casablanca-Settat,537509,517080,20429,157634,2024
+61410140,Aïn-Chock,عمالة مقاطعة عين الشق,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,374707,368349,6358,102598,2024
+61410141,Aïn-Chock,مقاطعة عين الشق,arrondissement,61410140,6141,Casablanca,6,Casablanca-Settat,374707,368349,6358,102598,2024
+61410150,Sidi Bernoussi,عمالة مقاطعات سيدي البرنوصي,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,706362,705507,855,184646,2024
+61410151,Sidi Bernoussi,مقاطعة سيدي البرنوصي,arrondissement,61410150,6141,Casablanca,6,Casablanca-Settat,154919,154758,161,42626,2024
+61410153,Sidi Moumen,مقاطعة سيدي مومن,arrondissement,61410150,6141,Casablanca,6,Casablanca-Settat,551443,550749,694,142020,2024
+61410160,Ben M'sick,عمالة مقاطعات ابن مسيك,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,207252,207186,66,56209,2024
+61410161,Ben-M'sick,مقاطعة ابن مسيك,arrondissement,61410160,6141,Casablanca,6,Casablanca-Settat,105612,105578,34,29445,2024
+61410163,Sbata,مقاطعة سباتة,arrondissement,61410160,6141,Casablanca,6,Casablanca-Settat,101640,101608,32,26764,2024
+61410170,Moulay Rachid,عمالة مقاطعات مولاي رشيد,prefecture_arrondissements,6141010,6141,Casablanca,6,Casablanca-Settat,457033,456649,384,119536,2024
+61410171,Moulay Rachid,مقاطعة مولاي رشيد,arrondissement,61410170,6141,Casablanca,6,Casablanca-Settat,245139,244865,274,63294,2024
+61410173,Sidi Othmane,مقاطعة سيدي عثمان,arrondissement,61410170,6141,Casablanca,6,Casablanca-Settat,211894,211784,110,56242,2024
+61410181,Méchouar de Casablanca,جماعة مشور الدار البيضاء,commune,,6141,Casablanca,6,Casablanca-Settat,2101,2094,7,601,2024
+63710101,Mohammadia,جماعة المحمدية,commune,,6371,Mohammadia,6,Casablanca-Settat,194358,191843,2515,54738,2024
+63710103,Ain Harrouda,جماعة عين حرودة,commune,,6371,Mohammadia,6,Casablanca-Settat,60804,60484,320,15533,2024
+63710105,Bni Yakhlef,جماعة بني يخلف,commune,,6371,Mohammadia,6,Casablanca-Settat,117653,117440,213,31669,2024
+63710107,Ech-challalate,جماعة الشلالات,commune,,6371,Mohammadia,6,Casablanca-Settat,98015,97975,40,24562,2024
+63710305,Sidi Moussa Ben Ali,جماعة سيدي موسى بن علي,commune,,6371,Mohammadia,6,Casablanca-Settat,12973,12965,8,3149,2024
+63710307,Sidi Moussa El Majdoub,جماعة سيدي موسى المجذوب,commune,,6371,Mohammadia,6,Casablanca-Settat,30254,30244,10,7614,2024
+61810103,El Jadida,جماعة الجديدة,commune,,6181,El Jadida,6,Casablanca-Settat,237464,236414,1050,67491,2024
+61810101,Azemmour,جماعة أزمور,commune,,6181,El Jadida,6,Casablanca-Settat,42098,42078,20,11546,2024
+61810105,Lbir Jdid,جماعة لبير الجديد,commune,,6181,El Jadida,6,Casablanca-Settat,30247,30220,27,7435,2024
+61810307,mharza Essahel,جماعة لمهارزة الساحل,commune,,6181,El Jadida,6,Casablanca-Settat,20929,20903,26,4645,2024
+61810305,ghdira,جماعة لغديرة,commune,,6181,El Jadida,6,Casablanca-Settat,26192,26183,9,5709,2024
+61810311,Sidi Ali Ben Hamdouche,جماعة سيدي علي بن حمدوش,commune,,6181,El Jadida,6,Casablanca-Settat,38169,38160,9,8795,2024
+61810301,Chtouka,جماعة شتوكة,commune,,6181,El Jadida,6,Casablanca-Settat,38025,38021,4,7746,2024
+61810703,Haouzia,جماعة حوزية,commune,,6181,El Jadida,6,Casablanca-Settat,35777,35735,42,8000,2024
+61810709,Oulad Rahmoune,جماعة أولاد رحمون,commune,,6181,El Jadida,6,Casablanca-Settat,33380,33332,48,6585,2024
+61810501,My Abdellah,جماعة مولاي عبد الله,commune,,6181,El Jadida,6,Casablanca-Settat,103993,103812,181,26214,2024
+61810507,Ouled Hcine,جماعة أولاد احسين,commune,,6181,El Jadida,6,Casablanca-Settat,36018,36014,4,7501,2024
+61810511,Sidi M'hamed Akhdim,جماعة سيدي امحمد اخديم,commune,,6181,El Jadida,6,Casablanca-Settat,11038,11038,0,2481,2024
+61810505,Ouled Ghanem,جماعة أولاد غانم,commune,,6181,El Jadida,6,Casablanca-Settat,27895,27894,1,5907,2024
+61810509,Sidi Abed,جماعة سيدي عابد,commune,,6181,El Jadida,6,Casablanca-Settat,25935,25926,9,5736,2024
+61810503,Oulad Aissa,جماعة أولاد عيسى,commune,,6181,El Jadida,6,Casablanca-Settat,25367,25367,0,5302,2024
+61810911,Oulad Sidi Ali Ben Youssef,جماعة أولاد سيدي علي بن يوسف,commune,,6181,El Jadida,6,Casablanca-Settat,9641,9640,1,2057,2024
+61810913,Ouled Frej,جماعة أولاد فرج,commune,,6181,El Jadida,6,Casablanca-Settat,20176,20125,51,4900,2024
+61810923,Zaouiat Lakouacem,جماعة زاوية لقواسم,commune,,6181,El Jadida,6,Casablanca-Settat,11490,11472,18,2541,2024
+61810917,Si Hsaien Ben Abderrahmane,جماعة سي احساين بن عبد الرحمان,commune,,6181,El Jadida,6,Casablanca-Settat,6014,6010,4,1422,2024
+61810903,Chaibate,جماعة شعيبات,commune,,6181,El Jadida,6,Casablanca-Settat,9821,9821,0,2302,2024
+61810909,Oulad Hamdane,جماعة أولاد حمدان,commune,,6181,El Jadida,6,Casablanca-Settat,12130,12130,0,2714,2024
+61810905,Mettouh,جماعة متوح,commune,,6181,El Jadida,6,Casablanca-Settat,26075,26074,1,5838,2024
+61810901,Boulaouane,جماعة بولعوان,commune,,6181,El Jadida,6,Casablanca-Settat,14740,14740,0,3256,2024
+61810907,Mogress,جماعة مكرس,commune,,6181,El Jadida,6,Casablanca-Settat,16277,16277,0,3317,2024
+61810919,Sidi Smail,جماعة سيدي اسماعيل,commune,,6181,El Jadida,6,Casablanca-Settat,32694,32671,23,7419,2024
+61810915,Sebt Saiss,جماعة سبت سايس,commune,,6181,El Jadida,6,Casablanca-Settat,11052,11052,0,2441,2024
+61810921,Zaouiat Saiss,جماعة زاوية سايس,commune,,6181,El Jadida,6,Casablanca-Settat,11730,11726,4,2378,2024
+63850103,Nouaceur,جماعة النواصر,commune,,6385,Nouaceur,6,Casablanca-Settat,36326,36198,128,9008,2024
+63850101,Bouskoura,جماعة بوسكورة,commune,,6385,Nouaceur,6,Casablanca-Settat,200359,198489,1870,55578,2024
+63850102,Dar Bouazza,جماعة دار بوعزة,commune,,6385,Nouaceur,6,Casablanca-Settat,302970,298218,4752,82747,2024
+63850107,Oulad Azzouz,جماعة أولاد عزوز,commune,,6385,Nouaceur,6,Casablanca-Settat,81048,80760,288,22682,2024
+63850105,Ouled Salah,جماعة أولاد صالح,commune,,6385,Nouaceur,6,Casablanca-Settat,51621,51470,151,13524,2024
+63550105,Tit Mellil,جماعة تيط مليل,commune,,6355,Médiouna,6,Casablanca-Settat,56019,55955,64,13927,2024
+63550103,Mediouna,جماعة مديونة,commune,,6355,Médiouna,6,Casablanca-Settat,29972,29949,23,7627,2024
+63550101,hraouyine,جماعة لهراويين,commune,,6355,Médiouna,6,Casablanca-Settat,87977,87928,49,23054,2024
+63550109,Sidi Hajjaj Oued Hassar,جماعة سيدي حجاج واد حصار,commune,,6355,Médiouna,6,Casablanca-Settat,76362,76281,81,19027,2024
+63550107,Almajjatia Oulad Taleb,جماعة المجاطية أولاد الطالب,commune,,6355,Médiouna,6,Casablanca-Settat,95457,95394,63,24555,2024
+61110101,Benslimane,جماعة بنسليمان,commune,,6111,Benslimane,6,Casablanca-Settat,67317,67226,91,17028,2024
+61110103,Bouznika,جماعة بوزنيقة,commune,,6111,Benslimane,6,Casablanca-Settat,55722,55482,240,15160,2024
+61110105,El Mansouria,جماعة المنصورية,commune,,6111,Benslimane,6,Casablanca-Settat,29139,28780,359,8360,2024
+61110305,Fdalate,جماعة فضالات,commune,,6111,Benslimane,6,Casablanca-Settat,12700,12687,13,3109,2024
+61110315,Oulad Yahya Louta,جماعة أولاد يحيى لوطا,commune,,6111,Benslimane,6,Casablanca-Settat,9612,9611,1,2201,2024
+61110311,Moualine El Oued,جماعة موالين الواد,commune,,6111,Benslimane,6,Casablanca-Settat,9117,9117,0,2164,2024
+61110301,Ahlaf,جماعة أحلاف,commune,,6111,Benslimane,6,Casablanca-Settat,12116,12116,0,2742,2024
+61110317,Rdadna Oulad Malek,جماعة الردادنة أولاد مالك,commune,,6111,Benslimane,6,Casablanca-Settat,4170,4161,9,1018,2024
+61110307,Mellila,جماعة مليلة,commune,,6111,Benslimane,6,Casablanca-Settat,15692,15692,0,3620,2024
+61110313,Oulad Ali Toualaa,جماعة أولاد علي الطوالع,commune,,6111,Benslimane,6,Casablanca-Settat,5475,5475,0,1180,2024
+61110319,Ziaida,جماعة الزيايدة,commune,,6111,Benslimane,6,Casablanca-Settat,14092,14087,5,3108,2024
+61110505,Charrate,جماعة شراط,commune,,6111,Benslimane,6,Casablanca-Settat,11266,11246,20,2580,2024
+61110504,Sidi Bettache,جماعة سيدي بطاش,commune,,6111,Benslimane,6,Casablanca-Settat,7595,7595,0,1759,2024
+61110501,Bir Ennasr,جماعة بئر النصر,commune,,6111,Benslimane,6,Casablanca-Settat,4256,4256,0,857,2024
+61110503,Ain Tizgha,جماعة عين تيزغة,commune,,6111,Benslimane,6,Casablanca-Settat,21248,21237,11,4467,2024
+61170103,Berrechid,جماعة برشيد,commune,,6117,Berrechid,6,Casablanca-Settat,168687,168466,221,44011,2024
+61170107,El Gara,جماعة الكارة,commune,,6117,Berrechid,6,Casablanca-Settat,20467,20465,2,5381,2024
+61170111,Oulad Abbou,جماعة أولاد عبو,commune,,6117,Berrechid,6,Casablanca-Settat,10894,10893,1,2522,2024
+61170113,Sidi Rahal Chatai,جماعة سيدي رحال الشاطئ,commune,,6117,Berrechid,6,Casablanca-Settat,34431,34394,37,9604,2024
+61170109,Had Soualem,جماعة حد السوالم,commune,,6117,Berrechid,6,Casablanca-Settat,74762,74609,153,19130,2024
+61170105,Deroua,جماعة الدروة,commune,,6117,Berrechid,6,Casablanca-Settat,96619,96097,522,25918,2024
+61170513,hsasna,جماعة لحساسنة,commune,,6117,Berrechid,6,Casablanca-Settat,10854,10851,3,2278,2024
+61170529,Sidi El Mekki,جماعة سيدي المكي,commune,,6117,Berrechid,6,Casablanca-Settat,9476,9472,4,2306,2024
+61170535,Zaouiat Sidi Ben Hamdoun,جماعة زاوية سيدي بنحمدون,commune,,6117,Berrechid,6,Casablanca-Settat,9315,9314,1,2083,2024
+61170501,Ben Maachou,جماعة بن معاشو,commune,,6117,Berrechid,6,Casablanca-Settat,8338,8335,3,2014,2024
+61170527,Sidi Abdelkhaleq,جماعة سيدي عبد الخالق,commune,,6117,Berrechid,6,Casablanca-Settat,6141,6141,0,1174,2024
+61170511,ghnimyine,جماعة لغنيميين,commune,,6117,Berrechid,6,Casablanca-Settat,18081,18079,2,3626,2024
+61170925,Sahel Oulad H'riz,جماعة الساحل أولاد احريز,commune,,6117,Berrechid,6,Casablanca-Settat,43776,43738,38,9788,2024
+61170933,Soualem Trifiya,جماعة السوالم الطريفية,commune,,6117,Berrechid,6,Casablanca-Settat,45285,45254,31,12093,2024
+61170820,Oulad Ziyane,جماعة أولاد زيان,commune,,6117,Berrechid,6,Casablanca-Settat,20004,19997,7,4530,2024
+61170809,Kasbat Ben Mchich,جماعة قصبة بن مشيش,commune,,6117,Berrechid,6,Casablanca-Settat,15374,15371,3,3140,2024
+61170807,Jaqma,جماعة جاقمة,commune,,6117,Berrechid,6,Casablanca-Settat,10733,10730,3,2405,2024
+61170817,mbarkiyne,جماعة لمباركيين,commune,,6117,Berrechid,6,Casablanca-Settat,8863,8862,1,2105,2024
+61170823,Riah,جماعة رياح,commune,,6117,Berrechid,6,Casablanca-Settat,8421,8419,2,1976,2024
+61170805,Foqra Oulad Aameur,جماعة الفقرا أولاد عمرو,commune,,6117,Berrechid,6,Casablanca-Settat,6093,6090,3,1540,2024
+61170819,Ouled Cebbah,جماعة أولاد صباح,commune,,6117,Berrechid,6,Casablanca-Settat,7489,7488,1,1808,2024
+61170821,Ouled Zidane,جماعة أولاد زيدان,commune,,6117,Berrechid,6,Casablanca-Settat,6554,6553,1,1525,2024
+64610115,Settat,جماعة سطات,commune,,6461,Settat,6,Casablanca-Settat,171556,170744,812,45185,2024
+64610101,Ben Ahmed,جماعة بن احمد,commune,,6461,Settat,6,Casablanca-Settat,33469,33436,33,8161,2024
+64610109,Loulad,جماعة لولاد,commune,,6461,Settat,6,Casablanca-Settat,5772,5771,1,1350,2024
+64610113,Oulad M'rah,جماعة أولاد مراح,commune,,6461,Settat,6,Casablanca-Settat,8027,8017,10,1927,2024
+64610105,El Borouj,جماعة البروج,commune,,6461,Settat,6,Casablanca-Settat,19438,19377,61,4457,2024
+64611115,N'khila,جماعة انخيلة,commune,,6461,Settat,6,Casablanca-Settat,12787,12787,0,2653,2024
+64611107,khzazra,جماعة لخزازرة,commune,,6461,Settat,6,Casablanca-Settat,7455,7455,0,1629,2024
+64611113,M'garto,جماعة مكارطو,commune,,6461,Settat,6,Casablanca-Settat,7508,7508,0,1764,2024
+64611131,Sidi Dahbi,جماعة سيدي الذهبي,commune,,6461,Settat,6,Casablanca-Settat,8972,8972,0,1996,2024
+64611123,Ouled M'hamed,جماعة أولاد امحمد,commune,,6461,Settat,6,Casablanca-Settat,9081,9081,0,2091,2024
+64611102,Ain Dorbane-Lahlaf,جماعة عين الضربان-لحلاف,commune,,6461,Settat,6,Casablanca-Settat,9151,9145,6,1765,2024
+64611103,Bouguargouh,جماعة بوكركوح,commune,,6461,Settat,6,Casablanca-Settat,9718,9717,1,2017,2024
+64611129,Sidi Abdelkrim,جماعة سيدي عبد الكريم,commune,,6461,Settat,6,Casablanca-Settat,13759,13759,0,2839,2024
+64611309,Mniaa,جماعة منيع,commune,,6461,Settat,6,Casablanca-Settat,11088,11088,0,2281,2024
+64611333,Sidi Hajjaj,جماعة سيدي حجاج,commune,,6461,Settat,6,Casablanca-Settat,22360,22360,0,4566,2024
+64611321,Oulad Fares,جماعة أولاد فارس,commune,,6461,Settat,6,Casablanca-Settat,12096,12096,0,2537,2024
+64611311,Mrizigue,جماعة مريزيك,commune,,6461,Settat,6,Casablanca-Settat,7926,7926,0,1738,2024
+64611327,Sgamna,جماعة السكامنة,commune,,6461,Settat,6,Casablanca-Settat,9427,9427,0,1916,2024
+64611319,Oulad Chbana,جماعة أولاد شبانة,commune,,6461,Settat,6,Casablanca-Settat,9513,9513,0,1964,2024
+64611317,Oued Naanaa,جماعة واد النعناع,commune,,6461,Settat,6,Casablanca-Settat,7075,7074,1,1506,2024
+64611325,Ras El Ain Chaouia,جماعة رأس العين الشاوية,commune,,6461,Settat,6,Casablanca-Settat,14244,14244,0,3134,2024
+64610715,Oulad Fares El Halla,جماعة أولاد فارس الحلة,commune,,6461,Settat,6,Casablanca-Settat,2521,2521,0,572,2024
+64610713,Oulad Bouali Nouaja,جماعة أولاد بوعلي النواجة,commune,,6461,Settat,6,Casablanca-Settat,5393,5393,0,1160,2024
+64610709,Meskoura,جماعة مسكورة,commune,,6461,Settat,6,Casablanca-Settat,6159,6159,0,1186,2024
+64610711,Oulad Amer,جماعة أولاد عامر,commune,,6461,Settat,6,Casablanca-Settat,5871,5871,0,1104,2024
+64610707,qraqra,جماعة لقراقرة,commune,,6461,Settat,6,Casablanca-Settat,10493,10489,4,2073,2024
+64610703,Bni Khloug,جماعة بني خلوك,commune,,6461,Settat,6,Casablanca-Settat,12092,12092,0,2646,2024
+64610721,Sidi Boumehdi,جماعة سيدي بومهدي,commune,,6461,Settat,6,Casablanca-Settat,4150,4150,0,837,2024
+64610719,Sidi Ahmed El Khadir,جماعة سيدي احمد الخدير,commune,,6461,Settat,6,Casablanca-Settat,9731,9731,0,1773,2024
+64610701,Ain Blal,جماعة عين بلال,commune,,6461,Settat,6,Casablanca-Settat,3992,3992,0,886,2024
+64610717,Oulad Freiha,جماعة أولاد افريحة,commune,,6461,Settat,6,Casablanca-Settat,11410,11410,0,2313,2024
+64610705,Dar Chaffai,جماعة دار الشافعي,commune,,6461,Settat,6,Casablanca-Settat,17411,17411,0,3639,2024
+64611525,Sidi El Aidi,جماعة سيدي العايدي,commune,,6461,Settat,6,Casablanca-Settat,14165,14154,11,3062,2024
+64611514,Mzamza Janoubia,جماعة مزامزة الجنوبية,commune,,6461,Settat,6,Casablanca-Settat,22419,22401,18,4360,2024
+64611509,Khemisset Chaouia,جماعة اخميسات الشاوية,commune,,6461,Settat,6,Casablanca-Settat,5104,5104,0,1182,2024
+64611519,Oulad Said,جماعة أولاد سعيد,commune,,6461,Settat,6,Casablanca-Settat,8745,8742,3,2027,2024
+64611511,houaza,جماعة لحوازة,commune,,6461,Settat,6,Casablanca-Settat,7018,7018,0,1515,2024
+64611515,Mzoura,جماعة امزورة,commune,,6461,Settat,6,Casablanca-Settat,8426,8426,0,2090,2024
+64611505,Gdana,جماعة كدانة,commune,,6461,Settat,6,Casablanca-Settat,8462,8461,1,1906,2024
+64611707,Guisser,جماعة كيسر,commune,,6461,Settat,6,Casablanca-Settat,12189,12188,1,2835,2024
+64611723,Rima,جماعة ريما,commune,,6461,Settat,6,Casablanca-Settat,8203,8203,0,1827,2024
+64611721,Oulad Sghir,جماعة أولاد الصغير,commune,,6461,Settat,6,Casablanca-Settat,13153,13153,0,2748,2024
+64611703,Bni Yagrine,جماعة بني يكرين,commune,,6461,Settat,6,Casablanca-Settat,13099,13097,2,2361,2024
+64611731,Toualet,جماعة الثوالث,commune,,6461,Settat,6,Casablanca-Settat,11822,11822,0,2317,2024
+64611713,Machraa Ben Abbou,جماعة مشرع بن عبو,commune,,6461,Settat,6,Casablanca-Settat,9331,9331,0,2106,2024
+64611727,Sidi Mohammed Ben Rahal,جماعة سيدي محمد بن رحال,commune,,6461,Settat,6,Casablanca-Settat,10511,10511,0,2223,2024
+64670107,Sidi Bennour,جماعة سيدي بنور,commune,,6467,Sidi Bennour,6,Casablanca-Settat,56201,56166,35,13912,2024
+64670109,Zmamra,جماعة زمامرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,13993,13986,7,3413,2024
+64670105,Loualidia,جماعة الوليدية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,21742,21728,14,5048,2024
+64670723,Lmechrek,جماعة لمشرك,commune,,6467,Sidi Bennour,6,Casablanca-Settat,15770,15770,0,3450,2024
+64670733,Oulad Si Bouhya,جماعة أولاد سي بوحيى,commune,,6467,Sidi Bennour,6,Casablanca-Settat,18535,18535,0,3850,2024
+64670721,atatra,جماعة لعطاطرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,18928,18925,3,4040,2024
+64670705,Bouhmame,جماعة بوحمام,commune,,6467,Sidi Bennour,6,Casablanca-Settat,23637,23637,0,4993,2024
+64670707,Jabria,جماعة جابرية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,21071,21071,0,4503,2024
+64670727,M'tal,جماعة امطل,commune,,6467,Sidi Bennour,6,Casablanca-Settat,8773,8773,0,2161,2024
+64670317,amria,جماعة لعامرية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9957,9957,0,2181,2024
+64670301,Bni Hilal,جماعة بني هلال,commune,,6467,Sidi Bennour,6,Casablanca-Settat,16767,16767,0,4000,2024
+64670303,Bni Tsiriss,جماعة بني تسيريس,commune,,6467,Sidi Bennour,6,Casablanca-Settat,12794,12794,0,2850,2024
+64670319,aounate,جماعة لعونات,commune,,6467,Sidi Bennour,6,Casablanca-Settat,17486,17486,0,4191,2024
+64670325,Metrane,جماعة مطران,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9201,9201,0,2127,2024
+64670331,Oulad Boussaken,جماعة أولاد بوساكن,commune,,6467,Sidi Bennour,6,Casablanca-Settat,5962,5962,0,1367,2024
+64670309,Khmis Ksiba,جماعة خميس القصيبة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,5249,5249,0,1104,2024
+64670511,Koudiat Bni Dghough,جماعة كدية بني دغوغ,commune,,6467,Sidi Bennour,6,Casablanca-Settat,15550,15550,0,3289,2024
+64670535,Tamda,جماعة تامدة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9043,9042,1,2076,2024
+64670529,Oulad Amrane,جماعة أولاد عمران,commune,,6467,Sidi Bennour,6,Casablanca-Settat,12059,12043,16,2650,2024
+64670513,Kridid,جماعة كرديد,commune,,6467,Sidi Bennour,6,Casablanca-Settat,14259,14259,0,3054,2024
+64670515,agagcha,جماعة لعكاكشة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,14059,14059,0,3220,2024
+64671103,Lgharbia,جماعة الغربية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,22622,22621,1,4891,2024
+64671107,Oulad Sbaita,جماعة أولاد سبيطة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,25231,25231,0,5526,2024
+64671101,ghnadra,جماعة الغنادرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,34680,34679,1,7654,2024
+64671109,Saniat Berguig,جماعة سانية بركيك,commune,,6467,Sidi Bennour,6,Casablanca-Settat,28361,28361,0,6447,2024
+7351010,Marrakech,جماعة مراكش,commune,,7351,Marrakech,7,Marrakech-Safi,1002697,993499,9198,268925,2024
+73510107,Marrakech-Médina,مقاطعة مراكش المدينة,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,81103,80861,242,21660,2024
+73510109,Ménara,مقاطعة المنارة,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,522259,520454,1805,135189,2024
+73510105,Gueliz,مقاطعة جيليز,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,219863,213648,6215,68658,2024
+73510111,Sidi Youssef Ben Ali,مقاطعة سيدي يوسف بن علي,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,107966,107914,52,25887,2024
+73510103,Annakhil,مقاطعة النخيل,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,71506,70622,884,17531,2024
+73510101,Méchouar-Kasba,جماعة مشور– القصبة,commune,,7351,Marrakech,7,Marrakech-Safi,12116,11780,336,3345,2024
+73510113,Tassoultante,جماعة تسلطانت,commune,,7351,Marrakech,7,Marrakech-Safi,106013,105539,474,26168,2024
+73510505,Loudaya,جماعة الاوداية,commune,,7351,Marrakech,7,Marrakech-Safi,41761,41688,73,9083,2024
+73510503,Ait Imour,جماعة آيت إيمور,commune,,7351,Marrakech,7,Marrakech-Safi,14603,14599,4,3358,2024
+73510501,Agafay,جماعة أكفاي,commune,,7351,Marrakech,7,Marrakech-Safi,17771,17763,8,4213,2024
+73510509,Sid Zouine,جماعة سيد الزوين,commune,,7351,Marrakech,7,Marrakech-Safi,17130,17127,3,4132,2024
+73510711,Souihla,جماعة السويهلة,commune,,7351,Marrakech,7,Marrakech-Safi,32506,32496,10,7246,2024
+73510707,Saada,جماعة سعادة,commune,,7351,Marrakech,7,Marrakech-Safi,91903,91745,158,21819,2024
+73510303,Harbil,جماعة حربيل,commune,,7351,Marrakech,7,Marrakech-Safi,105790,105689,101,24609,2024
+73510305,M'nabha,جماعة المنابهة,commune,,7351,Marrakech,7,Marrakech-Safi,13565,13565,0,2900,2024
+73510311,Ouled Dlim,جماعة أولاد دليم,commune,,7351,Marrakech,7,Marrakech-Safi,14468,14468,0,2978,2024
+73510207,Ouahat Sidi Brahim,جماعة واحة سيدي ابراهيم,commune,,7351,Marrakech,7,Marrakech-Safi,36493,36362,131,8393,2024
+73510201,Al Ouidane,جماعة الويدان,commune,,7351,Marrakech,7,Marrakech-Safi,37450,37170,280,8887,2024
+73510209,Oulad Hassoune,جماعة أولاد حسون,commune,,7351,Marrakech,7,Marrakech-Safi,27314,27214,100,6333,2024
+71610101,Chichaoua,جماعة شيشاوة,commune,,7161,Chichaoua,7,Marrakech-Safi,38452,38317,135,9127,2024
+71610103,Imintanoute,جماعة امنتانوت,commune,,7161,Chichaoua,7,Marrakech-Safi,25049,25047,2,6367,2024
+71610303,Ait Hadi,جماعة آيت هادي,commune,,7161,Chichaoua,7,Marrakech-Safi,8847,8847,0,2189,2024
+71610313,Sidi Bouzid Arragragui,جماعة سيدي بوزيد الركراكي,commune,,7161,Chichaoua,7,Marrakech-Safi,8622,8621,1,2152,2024
+71610305,mzoudia,جماعة لمزوضية,commune,,7161,Chichaoua,7,Marrakech-Safi,27004,27002,2,5960,2024
+71610307,Oulad Moumna,جماعة أولاد مومنة,commune,,7161,Chichaoua,7,Marrakech-Safi,7092,7092,0,1708,2024
+71610311,Sid L'mokhtar,جماعة سيدي المختار,commune,,7161,Chichaoua,7,Marrakech-Safi,27083,27082,1,6764,2024
+71610301,Ahdil,جماعة اهديل,commune,,7161,Chichaoua,7,Marrakech-Safi,11130,11130,0,2290,2024
+71610315,Sidi M'hamed Dalil,جماعة سيدي امحمد دليل,commune,,7161,Chichaoua,7,Marrakech-Safi,5619,5619,0,1338,2024
+71610309,Saidate,جماعة السعيدات,commune,,7161,Chichaoua,7,Marrakech-Safi,6354,6353,1,1602,2024
+71610511,Nfifa,جماعة نفيفة,commune,,7161,Chichaoua,7,Marrakech-Safi,6282,6282,0,1643,2024
+71610513,Ouad L'bour,جماعة واد البور,commune,,7161,Chichaoua,7,Marrakech-Safi,4918,4918,0,1352,2024
+71610501,Afalla Issen,جماعة أفلا إيسن,commune,,7161,Chichaoua,7,Marrakech-Safi,7221,7221,0,1928,2024
+71610517,Timezgadiouine,جماعة تمزكدوين,commune,,7161,Chichaoua,7,Marrakech-Safi,6780,6779,1,1770,2024
+71610507,Irohalen,جماعة إروهالن,commune,,7161,Chichaoua,7,Marrakech-Safi,5031,5031,0,1261,2024
+71610503,Ain Tazitounte,جماعة عين تزيتونت,commune,,7161,Chichaoua,7,Marrakech-Safi,4651,4651,0,1166,2024
+71610515,Sidi Ghanem,جماعة سيدي غانم,commune,,7161,Chichaoua,7,Marrakech-Safi,8397,8397,0,2073,2024
+71610505,Ait Haddou Youssef,جماعة آيت حدو يوسف,commune,,7161,Chichaoua,7,Marrakech-Safi,5174,5174,0,1022,2024
+71610509,lla Aaziza,جماعة للا عزيزة,commune,,7161,Chichaoua,7,Marrakech-Safi,7534,7534,0,1656,2024
+71610903,Bouabout Amdlane,جماعة بوابوض امدلان,commune,,7161,Chichaoua,7,Marrakech-Safi,6405,6405,0,1633,2024
+71610909,Rahhala,جماعة رحالة,commune,,7161,Chichaoua,7,Marrakech-Safi,4859,4859,0,1344,2024
+71610901,Bouabout,جماعة بوابوض,commune,,7161,Chichaoua,7,Marrakech-Safi,9825,9825,0,2510,2024
+71610907,Kouzemt,جماعة كوزمت,commune,,7161,Chichaoua,7,Marrakech-Safi,3371,3371,0,927,2024
+71610915,Timlilt,جماعة تمليلت,commune,,7161,Chichaoua,7,Marrakech-Safi,5582,5582,0,1504,2024
+71610905,Ichamraren,جماعة اشمرارن,commune,,7161,Chichaoua,7,Marrakech-Safi,5707,5707,0,1537,2024
+71610911,Sidi Abdelmoumen,جماعة سيدي عبد المومن,commune,,7161,Chichaoua,7,Marrakech-Safi,7055,7055,0,2063,2024
+71610913,Taouloukoult,جماعة تاولوكلت,commune,,7161,Chichaoua,7,Marrakech-Safi,9362,9362,0,2436,2024
+71610707,Gmassa,جماعة كماسة,commune,,7161,Chichaoua,7,Marrakech-Safi,10675,10674,1,2660,2024
+71610711,Majjat,جماعة مجاط,commune,,7161,Chichaoua,7,Marrakech-Safi,14708,14706,2,3557,2024
+71610705,Douirane,جماعة ادويران,commune,,7161,Chichaoua,7,Marrakech-Safi,17256,17256,0,3993,2024
+71610715,Zaouia Annahlia,جماعة الزاوية النحلية,commune,,7161,Chichaoua,7,Marrakech-Safi,11722,11721,1,2490,2024
+71610713,M'zouda,جماعة امزوضة,commune,,7161,Chichaoua,7,Marrakech-Safi,25342,25342,0,6177,2024
+71610703,Assif El Mal,جماعة أسيف المال,commune,,7161,Chichaoua,7,Marrakech-Safi,8002,8002,0,2024,2024
+71610701,Adassil,جماعة اداسيل,commune,,7161,Chichaoua,7,Marrakech-Safi,7078,7078,0,1702,2024
+71610709,Imindounit,جماعة إمندونيت,commune,,7161,Chichaoua,7,Marrakech-Safi,10890,10890,0,2337,2024
+70410101,Ait Ourir,جماعة آيت أورير,commune,,7041,Al Haouz,7,Marrakech-Safi,56954,56941,13,13312,2024
+70410103,Amizmiz,جماعة أمزميز,commune,,7041,Al Haouz,7,Marrakech-Safi,13840,13827,13,3664,2024
+70410109,Tahannaout,جماعة تحناوت,commune,,7041,Al Haouz,7,Marrakech-Safi,16236,16225,11,3847,2024
+70410309,Ait Sidi Daoud,جماعة آيت سيدي داود,commune,,7041,Al Haouz,7,Marrakech-Safi,21010,21008,2,4846,2024
+70410305,Ait Faska,جماعة آيت فاسكا,commune,,7041,Al Haouz,7,Marrakech-Safi,33076,33067,9,7528,2024
+70410315,Sidi Abdellah Ghiat,جماعة سيدي عبد الله غيات,commune,,7041,Al Haouz,7,Marrakech-Safi,43237,43177,60,10274,2024
+70410319,Tamazouzte,جماعة تمازوزت,commune,,7041,Al Haouz,7,Marrakech-Safi,16886,16875,11,3824,2024
+70410313,Iguerferouane,جماعة اكرفروان,commune,,7041,Al Haouz,7,Marrakech-Safi,12432,12432,0,2559,2024
+70410311,Ghmate,جماعة اغمات,commune,,7041,Al Haouz,7,Marrakech-Safi,28674,28635,39,6526,2024
+70410323,Tidili Mesfioua,جماعة تديلي مسفيوة,commune,,7041,Al Haouz,7,Marrakech-Safi,20283,20283,0,4611,2024
+70411117,Tamaguert,جماعة تمكرت,commune,,7041,Al Haouz,7,Marrakech-Safi,10022,9999,23,2313,2024
+70411127,Touama,جماعة التوامة,commune,,7041,Al Haouz,7,Marrakech-Safi,11401,11374,27,2761,2024
+70411129,Zerkten,جماعة زرقطن,commune,,7041,Al Haouz,7,Marrakech-Safi,18335,18335,0,3833,2024
+70411125,Tighedouine,جماعة تغدوين,commune,,7041,Al Haouz,7,Marrakech-Safi,21161,21161,0,4152,2024
+70411103,Ait Aadel,جماعة آيت عادل,commune,,7041,Al Haouz,7,Marrakech-Safi,8724,8724,0,1603,2024
+70411107,Ait Hkim-Ait Yzid,جماعة آيت احكيم-آيت ازيد,commune,,7041,Al Haouz,7,Marrakech-Safi,8104,8104,0,1517,2024
+70411101,Abadou,جماعة أبادو,commune,,7041,Al Haouz,7,Marrakech-Safi,10484,10484,0,2157,2024
+70411121,Tazart,جماعة تزارت,commune,,7041,Al Haouz,7,Marrakech-Safi,14584,14581,3,3144,2024
+70410703,Asni,جماعة اسني,commune,,7041,Al Haouz,7,Marrakech-Safi,22637,22636,1,4966,2024
+70410705,Ighil,جماعة اغيل,commune,,7041,Al Haouz,7,Marrakech-Safi,4666,4666,0,1069,2024
+70410701,Aghbar,جماعة اغبار,commune,,7041,Al Haouz,7,Marrakech-Safi,3447,3447,0,852,2024
+70410713,Talat N'yaaqoub,جماعة ثلاث نيعقوب,commune,,7041,Al Haouz,7,Marrakech-Safi,7153,7153,0,1954,2024
+70410707,Ijoukak,جماعة اجوكاك,commune,,7041,Al Haouz,7,Marrakech-Safi,5633,5633,0,1415,2024
+70410709,Imgdal,جماعة امكدال,commune,,7041,Al Haouz,7,Marrakech-Safi,4782,4782,0,1336,2024
+70410711,Ouirgane,جماعة ويركان,commune,,7041,Al Haouz,7,Marrakech-Safi,7687,7680,7,1830,2024
+70410501,Amghras,جماعة أمغراس,commune,,7041,Al Haouz,7,Marrakech-Safi,5966,5965,1,1492,2024
+70410505,Anougal,جماعة انكال,commune,,7041,Al Haouz,7,Marrakech-Safi,4006,4006,0,1016,2024
+70410507,Azgour,جماعة ازكور,commune,,7041,Al Haouz,7,Marrakech-Safi,6208,6208,0,1597,2024
+70410519,Tizguine,جماعة تزكين,commune,,7041,Al Haouz,7,Marrakech-Safi,5185,5183,2,1433,2024
+70410509,Dar Jamaa,جماعة دار الجامع,commune,,7041,Al Haouz,7,Marrakech-Safi,6184,6184,0,1549,2024
+70410517,Sidi Badhaj,جماعة سيدي بدهاج,commune,,7041,Al Haouz,7,Marrakech-Safi,5835,5833,2,1449,2024
+70410515,Oulad Mtaa,جماعة أولاد امطاع,commune,,7041,Al Haouz,7,Marrakech-Safi,6915,6884,31,1722,2024
+70410511,lla Takarkoust,جماعة للا تكركوست,commune,,7041,Al Haouz,7,Marrakech-Safi,8419,8411,8,2097,2024
+70410513,Ouazguita,جماعة وزكيتة,commune,,7041,Al Haouz,7,Marrakech-Safi,5270,5269,1,1254,2024
+70410905,Ourika,جماعة اوريكة,commune,,7041,Al Haouz,7,Marrakech-Safi,50558,50537,21,11574,2024
+70410907,Sti Fadma,جماعة ستي فاضمة,commune,,7041,Al Haouz,7,Marrakech-Safi,24159,24154,5,5162,2024
+70410903,Oukaimden,جماعة اوكايمدن,commune,,7041,Al Haouz,7,Marrakech-Safi,4790,4790,0,932,2024
+70410913,Aghouatim,جماعة اغواطيم,commune,,7041,Al Haouz,7,Marrakech-Safi,36258,36152,106,8256,2024
+70410901,Moulay Brahim,جماعة مولاي ابراهيم,commune,,7041,Al Haouz,7,Marrakech-Safi,11331,11331,0,2634,2024
+70410911,Tameslohte,جماعة تمصلوحت,commune,,7041,Al Haouz,7,Marrakech-Safi,40283,40035,248,9911,2024
+71910103,Kelâat Sraghna,جماعة قلعة السراغنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,106418,106276,142,26083,2024
+71910105,attaouia,جماعة العطاوية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,38405,38378,27,8610,2024
+71910107,Sidi Rahal,جماعة سيدي رحال,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10276,10275,1,2340,2024
+71910109,Tamallalt,جماعة تملالت,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,20528,20515,13,4591,2024
+71910523,Oulad Aarrad,جماعة أولاد عراض,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6065,6065,0,1455,2024
+71910505,Choara,جماعة الشعراء,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,12249,12249,0,2569,2024
+71910516,attaouia Ech-Chaibia,جماعة العطاوية الشعيبية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,5910,5910,0,1295,2024
+71910507,Dzouz,جماعة ادزوز,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,11527,11526,1,2530,2024
+71910509,Fraita,جماعة فرايطة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10721,10721,0,2543,2024
+71910515,atamna,جماعة العثامنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9318,9318,0,2086,2024
+71910521,Ouargui,جماعة واركي,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10788,10787,1,2395,2024
+71910503,Bouya Omar,جماعة بوي عمر,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,14701,14700,1,3344,2024
+71910901,Assahrij,جماعة الصهريج,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,16313,16311,2,3425,2024
+71910929,Sour El Aaz,جماعة سور العز,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,3755,3755,0,856,2024
+71910925,Oulad Khallouf,جماعة أولاد خلوف,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9172,9172,0,1908,2024
+71910917,Louad Lakhdar,جماعة الواد لخضر,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9125,9121,4,2121,2024
+71910919,M'zem Sanhaja,جماعة مزم صنهاجة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10946,10946,0,2164,2024
+71910927,Sidi Aissa Ben Slimane,جماعة سيدي عيسى بن سليمان,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,19164,19164,0,4236,2024
+71910731,Zemrane,جماعة زمران,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,14995,14994,1,3189,2024
+71910733,Zemrane Charqia,جماعة زمران الشرقية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,29569,29567,2,6284,2024
+71910713,Jouala,جماعة الجوالة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10283,10283,0,2274,2024
+71910711,Jbiel,جماعة اجبيل,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10593,10593,0,2350,2024
+71911129,Oulad Sbih,جماعة أولاد صبيح,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6513,6513,0,1533,2024
+71911111,Hiadna,جماعة الهيادنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,12870,12870,0,2482,2024
+71911133,Oulad Zarrad,جماعة أولاد زراد,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,13243,13243,0,2765,2024
+71911121,Oulad Cherki,جماعة أولاد الشرقي,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,7185,7185,0,1485,2024
+71911107,El Marbouh,جماعة المربوح,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9468,9468,0,2104,2024
+71911115,Mayate,جماعة ميات,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,11443,11443,0,2404,2024
+71911141,Znada,جماعة ازنادة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,7230,7230,0,1689,2024
+71911131,Oulad Yaacoub,جماعة أولاد يعكوب,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6791,6791,0,1547,2024
+71911123,Oulad El Garne,جماعة أولاد الكرن,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,7728,7727,1,1672,2024
+71911113,Lounasda,جماعة لوناسدة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10866,10866,0,2248,2024
+71911305,El Aamria,جماعة العامرية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,8625,8625,0,1891,2024
+71911335,Sidi El Hattab,جماعة سيدي الحطاب,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9638,9638,0,1919,2024
+71911337,Sidi Moussa,جماعة سيدي موسى,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,8600,8600,0,1773,2024
+71911327,Oulad Msabbel,جماعة أولاد امسبل,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6216,6216,0,1243,2024
+71911325,Oulad Massaoud,جماعة أولاد مسعود,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,4188,4188,0,1039,2024
+71911303,Eddachra,جماعة الدشرة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6939,6939,0,1642,2024
+71911317,Oulad Aamer,جماعة أولاد عمرو,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6996,6996,0,1451,2024
+71911319,Oulad Bouali Loued,جماعة أولاد بوعلي الواد,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6302,6300,2,1433,2024
+71911309,Errafiaya,جماعة الرافعية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,4903,4903,0,1098,2024
+71911339,Taouzint,جماعة توزينت,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,5217,5217,0,1214,2024
+71911301,Chtaiba,جماعة الشطيبة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,8491,8491,0,1881,2024
+72110105,Essaouira,جماعة الصويرة,commune,,7211,Essaouira,7,Marrakech-Safi,82962,82094,868,24719,2024
+72110103,El Hanchane,جماعة الحنشان,commune,,7211,Essaouira,7,Marrakech-Safi,5319,5317,2,1360,2024
+72110107,Talmest,جماعة تالمست,commune,,7211,Essaouira,7,Marrakech-Safi,4638,4635,3,1322,2024
+72110101,Ait Daoud,جماعة آيت داوود,commune,,7211,Essaouira,7,Marrakech-Safi,3653,3653,0,974,2024
+72110109,Tamanar,جماعة تمنار,commune,,7211,Essaouira,7,Marrakech-Safi,11617,11617,0,2934,2024
+72110305,Had Dra,جماعة حد الدرا,commune,,7211,Essaouira,7,Marrakech-Safi,9435,9415,20,2432,2024
+72110349,Takate,جماعة تكاط,commune,,7211,Essaouira,7,Marrakech-Safi,9993,9991,2,2545,2024
+72110331,Ounagha,جماعة أوناغة,commune,,7211,Essaouira,7,Marrakech-Safi,13310,13219,91,3618,2024
+72110321,Moulay Bouzarqtoune,جماعة مولاي بوزرقطون,commune,,7211,Essaouira,7,Marrakech-Safi,5608,5590,18,1422,2024
+72110303,Aquermoud,جماعة أقرمود,commune,,7211,Essaouira,7,Marrakech-Safi,15981,15969,12,3994,2024
+72110341,Sidi Ishaq,جماعة سيدي إسحاق,commune,,7211,Essaouira,7,Marrakech-Safi,10055,10054,1,2434,2024
+72110337,Sidi Ali El Korati,جماعة سيدي علي الكراتي,commune,,7211,Essaouira,7,Marrakech-Safi,6099,6099,0,1557,2024
+72110351,Zaouiat Ben Hmida,جماعة زاوية بن احميدة,commune,,7211,Essaouira,7,Marrakech-Safi,7317,7312,5,1811,2024
+72110325,M'khalif,جماعة المخاليف,commune,,7211,Essaouira,7,Marrakech-Safi,5062,5062,0,1301,2024
+72110333,Sidi Abdeljalil,جماعة سيدي عبد الجليل,commune,,7211,Essaouira,7,Marrakech-Safi,6056,6056,0,1685,2024
+72110343,Sidi Laaroussi,جماعة سيدي لعروسي,commune,,7211,Essaouira,7,Marrakech-Safi,10604,10604,0,2512,2024
+72110929,Oulad M'rabet,جماعة أولاد امرابط,commune,,7211,Essaouira,7,Marrakech-Safi,3951,3951,0,936,2024
+72110947,Tafetachte,جماعة تفتاشت,commune,,7211,Essaouira,7,Marrakech-Safi,7342,7342,0,1850,2024
+72110915,Mejji,جماعة مجي,commune,,7211,Essaouira,7,Marrakech-Safi,6479,6479,0,1497,2024
+72110907,Kechoula,جماعة كشولة,commune,,7211,Essaouira,7,Marrakech-Safi,5934,5934,0,1389,2024
+72110923,Mzilate,جماعة المزيلات,commune,,7211,Essaouira,7,Marrakech-Safi,3573,3573,0,853,2024
+72110945,Sidi M'hamed Ou Marzouq,جماعة سيدي امحمد أومرزوق,commune,,7211,Essaouira,7,Marrakech-Safi,4306,4306,0,963,2024
+72110927,M'ramer,جماعة امرامر,commune,,7211,Essaouira,7,Marrakech-Safi,6488,6488,0,1557,2024
+72110939,Sidi Boulaalam,جماعة سيدي بولعلام,commune,,7211,Essaouira,7,Marrakech-Safi,7681,7681,0,1801,2024
+72110935,Sidi Aissa Regragui,جماعة سيدي عيسى الركراكي,commune,,7211,Essaouira,7,Marrakech-Safi,7567,7567,0,1800,2024
+72110917,Meskala,جماعة مسكالة,commune,,7211,Essaouira,7,Marrakech-Safi,4378,4378,0,1065,2024
+72110919,Mouarid,جماعة المواريد,commune,,7211,Essaouira,7,Marrakech-Safi,5320,5320,0,1263,2024
+72110909,Korimate,جماعة الكريمات,commune,,7211,Essaouira,7,Marrakech-Safi,9526,9525,1,2316,2024
+72110913,hsinate,جماعة لحسينات,commune,,7211,Essaouira,7,Marrakech-Safi,4932,4931,1,1262,2024
+72110901,Ait Said,جماعة آيت سعيد,commune,,7211,Essaouira,7,Marrakech-Safi,6027,6022,5,1557,2024
+72110911,gdadra,جماعة لكدادرة,commune,,7211,Essaouira,7,Marrakech-Safi,6699,6697,2,1701,2024
+72110701,Adaghas,جماعة أدغاس,commune,,7211,Essaouira,7,Marrakech-Safi,1656,1656,0,432,2024
+72110709,Assais,جماعة أسايس,commune,,7211,Essaouira,7,Marrakech-Safi,4442,4442,0,1207,2024
+72110713,Bouzemmour,جماعة بوزمور,commune,,7211,Essaouira,7,Marrakech-Safi,3940,3940,0,1015,2024
+72110703,Aglif,جماعة اكليف,commune,,7211,Essaouira,7,Marrakech-Safi,6499,6499,0,1712,2024
+72110745,Takoucht,جماعة تاكوشت,commune,,7211,Essaouira,7,Marrakech-Safi,3209,3209,0,919,2024
+72110731,Sidi Ghaneme,جماعة سيدي غانم,commune,,7211,Essaouira,7,Marrakech-Safi,4161,4161,0,943,2024
+72110715,Ezzaouite,جماعة الزاويت,commune,,7211,Essaouira,7,Marrakech-Safi,5818,5817,1,1470,2024
+72110743,Tahelouante,جماعة تهلوانت,commune,,7211,Essaouira,7,Marrakech-Safi,2910,2910,0,757,2024
+72110711,Bizdad,جماعة بيزضاض,commune,,7211,Essaouira,7,Marrakech-Safi,7077,7077,0,1742,2024
+72110537,Sidi Kaouki,جماعة سيدي كاوكي,commune,,7211,Essaouira,7,Marrakech-Safi,4877,4753,124,1482,2024
+72110505,Aguerd,جماعة اكرض,commune,,7211,Essaouira,7,Marrakech-Safi,5370,5275,95,1453,2024
+72110535,Sidi H'mad Ou Hamed,جماعة سيدي احمد أوحامد,commune,,7211,Essaouira,7,Marrakech-Safi,3548,3544,4,985,2024
+72110549,Tidzi,جماعة تدزي,commune,,7211,Essaouira,7,Marrakech-Safi,3770,3769,1,984,2024
+72110529,Sidi El Jazouli,جماعة سيدي الجزولي,commune,,7211,Essaouira,7,Marrakech-Safi,5554,5554,0,1447,2024
+72110525,Imi-N'tlit,جماعة إيمي نتليت,commune,,7211,Essaouira,7,Marrakech-Safi,7179,7179,0,1666,2024
+72110539,Smimou,جماعة سميمو,commune,,7211,Essaouira,7,Marrakech-Safi,8883,8882,1,2229,2024
+72110541,Tafedna,جماعة تفضنة,commune,,7211,Essaouira,7,Marrakech-Safi,4999,4996,3,1265,2024
+72110527,Sidi Ahmed Essayeh,جماعة سيدي احمد السايح,commune,,7211,Essaouira,7,Marrakech-Safi,5233,5226,7,1330,2024
+72110517,Ida Ou Aazza,جماعة إيدا وعزا,commune,,7211,Essaouira,7,Marrakech-Safi,7635,7635,0,1792,2024
+72110507,Ait Aissa Ihahane,جماعة آيت عيسى اححان,commune,,7211,Essaouira,7,Marrakech-Safi,2563,2563,0,768,2024
+72110523,Imgrade,جماعة إمكراد,commune,,7211,Essaouira,7,Marrakech-Safi,4817,4817,0,1243,2024
+72110547,Targante,جماعة تاركانت,commune,,7211,Essaouira,7,Marrakech-Safi,6392,6391,1,1542,2024
+72110551,Timzguida-Ouftas,جماعة تمزكدة أوفتاس,commune,,7211,Essaouira,7,Marrakech-Safi,4952,4952,0,1233,2024
+72110533,Sidi Hmad Ou M'barek,جماعة سيدي أحمد أومبارك,commune,,7211,Essaouira,7,Marrakech-Safi,4726,4726,0,1294,2024
+72110521,Ida Ou Kazzou,جماعة إيدا وكازو,commune,,7211,Essaouira,7,Marrakech-Safi,3511,3511,0,951,2024
+72110519,Ida Ou Guelloul,جماعة إيدا وكلول,commune,,7211,Essaouira,7,Marrakech-Safi,5086,5084,2,1311,2024
+74270101,Ben Guerir,جماعة ابن جرير,commune,,7427,Rehamna,7,Marrakech-Safi,114872,114563,309,27167,2024
+74270117,Sidi Bou Othmane,جماعة سيدي بوعثمان,commune,,7427,Rehamna,7,Marrakech-Safi,12490,12488,2,2821,2024
+74270707,Jaafra,جماعة الجعافرة,commune,,7427,Rehamna,7,Marrakech-Safi,10689,10689,0,2200,2024
+74270715,Sidi Abdellah,جماعة سيدي عبد الله,commune,,7427,Rehamna,7,Marrakech-Safi,9447,9447,0,2116,2024
+74270725,Skoura Lhadra,جماعة سكورة الحدرة,commune,,7427,Rehamna,7,Marrakech-Safi,7877,7877,0,1752,2024
+74270719,Sidi Ghanem,جماعة سيدي غانم,commune,,7427,Rehamna,7,Marrakech-Safi,8039,8039,0,1747,2024
+74270721,Sidi Mansour,جماعة سيدي منصور,commune,,7427,Rehamna,7,Marrakech-Safi,4766,4766,0,1022,2024
+74270723,Skhour Rhamna,جماعة صخور الرحامنة,commune,,7427,Rehamna,7,Marrakech-Safi,15565,15564,1,3681,2024
+74270717,Sidi Ali Labrahla,جماعة سيدي علي لبراحلة,commune,,7427,Rehamna,7,Marrakech-Safi,6718,6718,0,1422,2024
+74270713,Oulad Hassoune Hamri,جماعة أولاد حسون حمري,commune,,7427,Rehamna,7,Marrakech-Safi,7792,7792,0,1565,2024
+74270709,brikiyne,جماعة لبريكيين,commune,,7427,Rehamna,7,Marrakech-Safi,12185,12184,1,2433,2024
+74270711,Oulad Aamer Tizmarine,جماعة أولاد عامر تزمرين,commune,,7427,Rehamna,7,Marrakech-Safi,4533,4533,0,1025,2024
+74270701,Ait Hammou,جماعة آيت حمو,commune,,7427,Rehamna,7,Marrakech-Safi,7211,7211,0,1463,2024
+74270705,Bouchane,جماعة بوشان,commune,,7427,Rehamna,7,Marrakech-Safi,9610,9608,2,2109,2024
+74270703,Ait Taleb,جماعة آيت الطالب,commune,,7427,Rehamna,7,Marrakech-Safi,8075,8072,3,1669,2024
+74270903,Bourrous,جماعة بوروس,commune,,7427,Rehamna,7,Marrakech-Safi,6316,6314,2,1362,2024
+74270915,Sidi Boubker,جماعة سيدي بوبكر,commune,,7427,Rehamna,7,Marrakech-Safi,5728,5728,0,1207,2024
+74270906,Jbilate,جماعة الجبيلات,commune,,7427,Rehamna,7,Marrakech-Safi,11511,11506,5,2491,2024
+74270909,Nzalat Laadam,جماعة انزالت لعظم,commune,,7427,Rehamna,7,Marrakech-Safi,19635,19631,4,3460,2024
+74270907,mharra,جماعة لمحرة,commune,,7427,Rehamna,7,Marrakech-Safi,9476,9476,0,2056,2024
+74270911,Oulad Imloul,جماعة أولاد املول,commune,,7427,Rehamna,7,Marrakech-Safi,9659,9659,0,2224,2024
+74270901,Akarma,جماعة عكرمة,commune,,7427,Rehamna,7,Marrakech-Safi,4795,4795,0,899,2024
+74270919,Tlauh,جماعة الطلوح,commune,,7427,Rehamna,7,Marrakech-Safi,9596,9595,1,2001,2024
+74270905,Jaidate,جماعة الجعيدات,commune,,7427,Rehamna,7,Marrakech-Safi,13193,13187,6,2912,2024
+74270913,Ras Ain Rhamna,جماعة راس عين الرحامنة,commune,,7427,Rehamna,7,Marrakech-Safi,16330,16330,0,3362,2024
+74310103,Safi,جماعة آسفي,commune,,7431,Safi,7,Marrakech-Safi,323888,323564,324,85929,2024
+74310109,Jamaat Shaim,جماعة جمعة سحيم,commune,,7431,Safi,7,Marrakech-Safi,11865,11865,0,2915,2024
+74310111,Sebt Gzoula,جماعة سبت كزولة,commune,,7431,Safi,7,Marrakech-Safi,24600,24599,1,6002,2024
+74310309,mrasla,جماعة لمراسلة,commune,,7431,Safi,7,Marrakech-Safi,17997,17997,0,3933,2024
+74310315,Sidi Ettiji,جماعة سيدي التيجي,commune,,7431,Safi,7,Marrakech-Safi,17197,17197,0,3650,2024
+74310301,Bouguedra,جماعة بوكدرة,commune,,7431,Safi,7,Marrakech-Safi,15707,15707,0,3592,2024
+74310302,Chahda,جماعة شهدة,commune,,7431,Safi,7,Marrakech-Safi,10449,10447,2,2346,2024
+74310307,hdar,جماعة لحضر,commune,,7431,Safi,7,Marrakech-Safi,12809,12809,0,2974,2024
+74310305,bkhati,جماعة لبخاتي,commune,,7431,Safi,7,Marrakech-Safi,13731,13729,2,3052,2024
+74310311,msabih,جماعة لمصابح,commune,,7431,Safi,7,Marrakech-Safi,10443,10443,0,2404,2024
+74310303,El Gouraani,جماعة الكرعاني,commune,,7431,Safi,7,Marrakech-Safi,10859,10859,0,2446,2024
+74310313,Sidi Aissa,جماعة سيدي عيسى,commune,,7431,Safi,7,Marrakech-Safi,9528,9528,0,2241,2024
+74310909,Moul El Bergui,جماعة مول البركي,commune,,7431,Safi,7,Marrakech-Safi,18856,18847,9,3436,2024
+74310903,Dar Si Aissa,جماعة دار سي عيسى,commune,,7431,Safi,7,Marrakech-Safi,11949,11949,0,2623,2024
+74310915,Saadla,جماعة اصعادلا,commune,,7431,Safi,7,Marrakech-Safi,18134,18133,1,4040,2024
+74310901,Ayir,جماعة ايير,commune,,7431,Safi,7,Marrakech-Safi,30870,30866,4,6709,2024
+74310905,El Beddouza,جماعة البدوزة,commune,,7431,Safi,7,Marrakech-Safi,14278,14277,1,3132,2024
+74310907,Hrara,جماعة حرارة,commune,,7431,Safi,7,Marrakech-Safi,30025,30017,8,6676,2024
+74310705,Khatazakane,جماعة خط ازكان,commune,,7431,Safi,7,Marrakech-Safi,16691,16689,2,4000,2024
+74310713,Ouled Salmane,جماعة اولاد سلمان,commune,,7431,Safi,7,Marrakech-Safi,16457,16456,1,3889,2024
+74310711,Nagga,جماعة نكا,commune,,7431,Safi,7,Marrakech-Safi,21996,21996,0,4926,2024
+74310707,amamra,جماعة لعمامرة,commune,,7431,Safi,7,Marrakech-Safi,12025,12025,0,2706,2024
+74310703,El Ghiate,جماعة الغيات,commune,,7431,Safi,7,Marrakech-Safi,23109,23109,0,5300,2024
+74310709,maachate,جماعة لمعاشات,commune,,7431,Safi,7,Marrakech-Safi,15830,15813,17,3945,2024
+74310701,Atouabet,جماعة اتوابت,commune,,7431,Safi,7,Marrakech-Safi,10378,10378,0,2393,2024
+75850113,Youssoufia,جماعة اليوسفية,commune,,7585,Youssoufia,7,Marrakech-Safi,65669,65636,33,16415,2024
+75850107,Echemmaia,جماعة الشماعية,commune,,7585,Youssoufia,7,Marrakech-Safi,26547,26533,14,6023,2024
+75850511,Jnane Bouih,جماعة اجنان بويه,commune,,7585,Youssoufia,7,Marrakech-Safi,19755,19755,0,4163,2024
+75850509,Jdour,جماعة جذور,commune,,7585,Youssoufia,7,Marrakech-Safi,19390,19390,0,3897,2024
+75850517,Sidi Chiker,جماعة سيدي شيكر,commune,,7585,Youssoufia,7,Marrakech-Safi,20291,20291,0,4192,2024
+75850507,Ighoud,جماعة إيغود,commune,,7585,Youssoufia,7,Marrakech-Safi,22080,22080,0,4669,2024
+75850703,El Gantour,جماعة الكنتور,commune,,7585,Youssoufia,7,Marrakech-Safi,17270,17268,2,4192,2024
+75850705,Esbiaat,جماعة اسبيعات,commune,,7585,Youssoufia,7,Marrakech-Safi,14662,14661,1,3124,2024
+75850715,Ras El Ain,جماعة رأس العين,commune,,7585,Youssoufia,7,Marrakech-Safi,19089,19089,0,3752,2024
+75850701,Atiamim,جماعة اطياميم,commune,,7585,Youssoufia,7,Marrakech-Safi,6774,6774,0,1486,2024
+75850713,khoualqa,جماعة لخوالقة,commune,,7585,Youssoufia,7,Marrakech-Safi,14621,14621,0,3142,2024
+82010105,Errachidia,جماعة الرشيدية,commune,,8201,Errachidia,8,Drâa-Tafilalet,97687,97557,130,22944,2024
+82010101,Arfoud,جماعة أرفود,commune,,8201,Errachidia,8,Drâa-Tafilalet,28912,28904,8,6309,2024
+82010109,Goulmima,جماعة كلميمة,commune,,8201,Errachidia,8,Drâa-Tafilalet,14624,14620,4,3588,2024
+82010111,Jorf,جماعة الجرف,commune,,8201,Errachidia,8,Drâa-Tafilalet,11865,11865,0,2521,2024
+82010113,Moulay Ali Cherif,جماعة مولاي علي الشريف,commune,,8201,Errachidia,8,Drâa-Tafilalet,22082,22074,8,4481,2024
+82010103,Boudnib,جماعة بودنيب,commune,,8201,Errachidia,8,Drâa-Tafilalet,13411,13402,9,2878,2024
+82010115,Tinejdad,جماعة تنجداد,commune,,8201,Errachidia,8,Drâa-Tafilalet,9528,9502,26,2023,2024
+82010307,Es-Sifa,جماعة السيفا,commune,,8201,Errachidia,8,Drâa-Tafilalet,6531,6531,0,1130,2024
+82010303,Aarab Sebbah Ziz,جماعة عرب صباح زيز,commune,,8201,Errachidia,8,Drâa-Tafilalet,20538,20537,1,3771,2024
+82010301,Aarab Sebbah Gheris,جماعة اعرب صباح اغريس,commune,,8201,Errachidia,8,Drâa-Tafilalet,4758,4757,1,911,2024
+82010309,Fezna,جماعة فزنا,commune,,8201,Errachidia,8,Drâa-Tafilalet,4400,4400,0,846,2024
+82011101,Bni M'hamed-Sijelmassa,جماعة بني امحمد سجلماسة,commune,,8201,Errachidia,8,Drâa-Tafilalet,11925,11925,0,2361,2024
+82011103,Er-Rissani,جماعة الريصاني,commune,,8201,Errachidia,8,Drâa-Tafilalet,4353,4353,0,701,2024
+82011105,Es-Sfalat,جماعة السفلات,commune,,8201,Errachidia,8,Drâa-Tafilalet,8586,8586,0,1732,2024
+82011107,Et-Taous,جماعة الطاوس,commune,,8201,Errachidia,8,Drâa-Tafilalet,9360,9352,8,1897,2024
+82011109,Sidi Ali,جماعة سيدي علي,commune,,8201,Errachidia,8,Drâa-Tafilalet,1973,1973,0,336,2024
+82010701,Aoufous,جماعة أوفوس,commune,,8201,Errachidia,8,Drâa-Tafilalet,8888,8887,1,1938,2024
+82010705,Er-Rteb,جماعة الرتب,commune,,8201,Errachidia,8,Drâa-Tafilalet,12852,12851,1,2544,2024
+82010709,Oued Naam,جماعة وادي النعام,commune,,8201,Errachidia,8,Drâa-Tafilalet,5708,5708,0,1198,2024
+82010703,Chorfa M'daghra,جماعة شرفاء مدغرة,commune,,8201,Errachidia,8,Drâa-Tafilalet,18171,18167,4,3641,2024
+82010707,Lkheng,جماعة الخنك,commune,,8201,Errachidia,8,Drâa-Tafilalet,18381,18363,18,4011,2024
+82011309,Gheris Es-Soufli,جماعة اغريس السفلي,commune,,8201,Errachidia,8,Drâa-Tafilalet,6877,6877,0,1386,2024
+82011307,Gheris El Ouloui,جماعة اغريس العلوي,commune,,8201,Errachidia,8,Drâa-Tafilalet,12193,12193,0,2450,2024
+82011313,Tadighoust,جماعة تاديغوست,commune,,8201,Errachidia,8,Drâa-Tafilalet,6018,6014,4,1453,2024
+82011302,Amellagou,جماعة املاكو,commune,,8201,Errachidia,8,Drâa-Tafilalet,4711,4709,2,1060,2024
+82011501,Aghbalou-N'kerdous,جماعة اغبالو انكردوس,commune,,8201,Errachidia,8,Drâa-Tafilalet,10675,10675,0,1943,2024
+82011511,Melaab,جماعة ملعب,commune,,8201,Errachidia,8,Drâa-Tafilalet,17230,17226,4,3378,2024
+82011505,Ferkla Es-Soufla,جماعة فركلة السفلى,commune,,8201,Errachidia,8,Drâa-Tafilalet,11886,11854,32,2272,2024
+82011503,Ferkla El Oulia,جماعة فركلة العليا,commune,,8201,Errachidia,8,Drâa-Tafilalet,23449,23447,2,4404,2024
+84010107,Ouarzazate,جماعة ورزازات,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,79218,79128,90,18297,2024
+84010109,Taznakht,جماعة تازناخت,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,8268,8260,8,2010,2024
+84010303,Amerzgane,جماعة امرزكان,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,8765,8765,0,1985,2024
+84010301,Ait Zineb,جماعة آيت زينب,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,10530,10522,8,2334,2024
+84010315,Telouet,جماعة تلوات,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,12396,12395,1,2655,2024
+84010307,Ighrem N'ougdal,جماعة اغرم نوكدال,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,13727,13727,0,3026,2024
+84010317,Tidili,جماعة تيدلي,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,14841,14841,0,3089,2024
+84010305,Iznaguen,جماعة ازناكن,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,11953,11953,0,2666,2024
+84010311,Ouisselsate,جماعة وسلسات,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,12471,12471,0,2884,2024
+84010309,Khouzama,جماعة خزامة,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,7401,7401,0,1672,2024
+84010313,Siroua,جماعة سروا,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,8586,8586,0,2030,2024
+84010709,Tarmigt,جماعة ترميكت,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,46963,46932,31,10058,2024
+84010703,Idelsane,جماعة ادلسان,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,8680,8679,1,1840,2024
+84010707,Skoura Ahl El Oust,جماعة سكورة اهل الوسط,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,24053,24037,16,4879,2024
+84010711,Toundoute,جماعة توندوت,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,10177,10175,2,2028,2024
+84010705,Imi-N'oulaoune,جماعة إمي نولاون,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,19734,19731,3,3536,2024
+84010701,Ghassate,جماعة غسات,commune,,8401,Ouarzazate,8,Drâa-Tafilalet,7169,7157,12,1431,2024
+83630103,Midelt,جماعة ميدلت,commune,,8363,Midelt,8,Drâa-Tafilalet,62648,62545,103,16225,2024
+83630107,Er-Rich,جماعة الريش,commune,,8363,Midelt,8,Drâa-Tafilalet,28462,28456,6,6894,2024
+83630115,Boumia,جماعة بومية,commune,,8363,Midelt,8,Drâa-Tafilalet,21713,21700,13,5879,2024
+83630905,Guers Tiaallaline,جماعة كرس تعلالين,commune,,8363,Midelt,8,Drâa-Tafilalet,15019,15019,0,3106,2024
+83630909,M'zizel,جماعة امزيزل,commune,,8363,Midelt,8,Drâa-Tafilalet,7502,7502,0,1561,2024
+83630911,Sidi Aayad,جماعة سيدي عياد,commune,,8363,Midelt,8,Drâa-Tafilalet,11562,11560,2,2440,2024
+83630901,En-Nzala,جماعة النزالة,commune,,8363,Midelt,8,Drâa-Tafilalet,4873,4873,0,1012,2024
+83630913,Zaouiat Sidi Hamza,جماعة زاوية سيدي حمزة,commune,,8363,Midelt,8,Drâa-Tafilalet,5248,5248,0,934,2024
+83630907,Guir,جماعة كير,commune,,8363,Midelt,8,Drâa-Tafilalet,4363,4363,0,929,2024
+83630903,Gourrama,جماعة كرامة,commune,,8363,Midelt,8,Drâa-Tafilalet,15952,15951,1,3379,2024
+83631501,Ait Yahya,جماعة آيت يحيى,commune,,8363,Midelt,8,Drâa-Tafilalet,4293,4293,0,763,2024
+83631503,Amouguer,جماعة أموكر,commune,,8363,Midelt,8,Drâa-Tafilalet,4363,4363,0,888,2024
+83631507,Imilchil,جماعة إملشيل,commune,,8363,Midelt,8,Drâa-Tafilalet,9164,9154,10,2056,2024
+83631505,Bou-Azmou,جماعة بوازمو,commune,,8363,Midelt,8,Drâa-Tafilalet,10100,10100,0,2026,2024
+83631509,Outerbat,جماعة اوتربات,commune,,8363,Midelt,8,Drâa-Tafilalet,6763,6763,0,1372,2024
+83630719,Mibladen,جماعة ميبلادن,commune,,8363,Midelt,8,Drâa-Tafilalet,3052,3052,0,739,2024
+83630711,Amersid,جماعة أمرصيد,commune,,8363,Midelt,8,Drâa-Tafilalet,6023,6023,0,1356,2024
+83630709,Ait Izdeg,جماعة آيت ازدك,commune,,8363,Midelt,8,Drâa-Tafilalet,7794,7793,1,1642,2024
+83630705,Ait Ayach,جماعة آيت عياش,commune,,8363,Midelt,8,Drâa-Tafilalet,12932,12931,1,2773,2024
+83630707,Ait Ben Yacoub,جماعة آيت بن يعقوب,commune,,8363,Midelt,8,Drâa-Tafilalet,3743,3743,0,1044,2024
+83630717,Itzer,جماعة إيتزر,commune,,8363,Midelt,8,Drâa-Tafilalet,10513,10511,2,2946,2024
+83630729,Zaida,جماعة زايدة,commune,,8363,Midelt,8,Drâa-Tafilalet,14454,14452,2,3696,2024
+83630523,Tanourdi,جماعة تنوردي,commune,,8363,Midelt,8,Drâa-Tafilalet,2834,2834,0,621,2024
+83630525,Tizi N'ghachou,جماعة تيزي نغشو,commune,,8363,Midelt,8,Drâa-Tafilalet,2836,2835,1,627,2024
+83630501,Aghbalou,جماعة أغبالو,commune,,8363,Midelt,8,Drâa-Tafilalet,10296,10296,0,2606,2024
+83630521,Sidi Yahia Ou Youssef,جماعة سيدي يحيى أيوسف,commune,,8363,Midelt,8,Drâa-Tafilalet,4877,4877,0,1109,2024
+83631727,Tounfite,جماعة تونفيت,commune,,8363,Midelt,8,Drâa-Tafilalet,13424,13424,0,3301,2024
+83631703,Agoudim,جماعة أكديم,commune,,8363,Midelt,8,Drâa-Tafilalet,3826,3826,0,762,2024
+83631713,Anemzi,جماعة أنمزي,commune,,8363,Midelt,8,Drâa-Tafilalet,5140,5140,0,1022,2024
+85770111,Tinghir,جماعة تنغير,commune,,8577,Tinghir,8,Drâa-Tafilalet,44239,44220,19,9840,2024
+85770103,Boumalne-Dades,جماعة بومالن دادس,commune,,8577,Tinghir,8,Drâa-Tafilalet,12391,12389,2,2769,2024
+85770105,Kalâat M'gouna,جماعة قلعة مكونة,commune,,8577,Tinghir,8,Drâa-Tafilalet,17737,17731,6,3900,2024
+85770507,Ait Sedrate Jebel Soufla,جماعة آيت سدرات الجبل السفلى,commune,,8577,Tinghir,8,Drâa-Tafilalet,5228,5228,0,1099,2024
+85770505,Ait Sedrate Jbel El Oulia,جماعة آيت سدرات الجبل العليا,commune,,8577,Tinghir,8,Drâa-Tafilalet,4978,4976,2,904,2024
+85770513,Ait Youl,جماعة آيت يول,commune,,8577,Tinghir,8,Drâa-Tafilalet,4680,4680,0,842,2024
+85770517,Ikniouen,جماعة اكنيون,commune,,8577,Tinghir,8,Drâa-Tafilalet,17707,17707,0,2539,2024
+85770521,M'semrir,جماعة امسمرير,commune,,8577,Tinghir,8,Drâa-Tafilalet,8686,8686,0,1487,2024
+85770529,Tilmi,جماعة تلمي,commune,,8577,Tinghir,8,Drâa-Tafilalet,11691,11691,0,2049,2024
+85770909,Ait Sedrate Sahl Charkia,جماعة آيت سدرات السهل الشرقية,commune,,8577,Tinghir,8,Drâa-Tafilalet,15506,15506,0,2920,2024
+85770911,Ait Sedrate Sahl El-Gharbia,جماعة آيت سدرات السهل الغربية,commune,,8577,Tinghir,8,Drâa-Tafilalet,19985,19983,2,3988,2024
+85770903,Ait Ouassif,جماعة آيت واسيف,commune,,8577,Tinghir,8,Drâa-Tafilalet,8885,8882,3,1599,2024
+85770925,Souk Lakhmis Dades,جماعة سوق الخميس دادس,commune,,8577,Tinghir,8,Drâa-Tafilalet,16154,16151,3,3408,2024
+85770915,Ighil N'oumgoun,جماعة اغيل نومكون,commune,,8577,Tinghir,8,Drâa-Tafilalet,23218,23217,1,3734,2024
+85770719,Imider,جماعة اميضر,commune,,8577,Tinghir,8,Drâa-Tafilalet,4296,4296,0,763,2024
+85770723,Ouaklim,جماعة واكليم,commune,,8577,Tinghir,8,Drâa-Tafilalet,12050,12050,0,1976,2024
+85770731,Toudgha El Oulia,جماعة تودغى العليا,commune,,8577,Tinghir,8,Drâa-Tafilalet,5084,5083,1,1244,2024
+85770727,Taghzoute N'ait Atta,جماعة تغزوت نايت عطى,commune,,8577,Tinghir,8,Drâa-Tafilalet,15654,15654,0,3232,2024
+85770701,Ait El Farsi,جماعة آيت الفرسي,commune,,8577,Tinghir,8,Drâa-Tafilalet,5653,5653,0,1040,2024
+85770733,Toudgha Essoufla,جماعة تودغى السفلى,commune,,8577,Tinghir,8,Drâa-Tafilalet,13890,13888,2,2663,2024
+85770205,Alnif,جماعة النيف,commune,,8577,Tinghir,8,Drâa-Tafilalet,20978,20978,0,3578,2024
+85770221,M'ssici,جماعة مصيسي,commune,,8577,Tinghir,8,Drâa-Tafilalet,5455,5455,0,895,2024
+85770211,H'ssyia,جماعة حصيا,commune,,8577,Tinghir,8,Drâa-Tafilalet,11713,11713,0,1860,2024
+85770301,Ait Hani,جماعة آيت هاني,commune,,8577,Tinghir,8,Drâa-Tafilalet,11120,11120,0,2183,2024
+85770305,Assoul,جماعة اسول,commune,,8577,Tinghir,8,Drâa-Tafilalet,6827,6827,0,1611,2024
+85870113,Zagora,جماعة زاكورة,commune,,8587,Zagora,8,Drâa-Tafilalet,42294,42275,19,7898,2024
+85870101,Agdz,جماعة أكدز,commune,,8587,Zagora,8,Drâa-Tafilalet,11189,11169,20,2254,2024
+85870713,Bouzeroual,جماعة بوزروال,commune,,8587,Zagora,8,Drâa-Tafilalet,9972,9972,0,1385,2024
+85870745,Tinzouline,جماعة تنزولين,commune,,8587,Zagora,8,Drâa-Tafilalet,14652,14652,0,2109,2024
+85870709,Bleida,جماعة ابليدة,commune,,8587,Zagora,8,Drâa-Tafilalet,4309,4309,0,616,2024
+85870715,Errouha,جماعة الروحا,commune,,8587,Zagora,8,Drâa-Tafilalet,9521,9521,0,1432,2024
+85870743,Ternata,جماعة ترناتة,commune,,8587,Zagora,8,Drâa-Tafilalet,15911,15911,0,2266,2024
+85870711,Bni Zoli,جماعة بني زولي,commune,,8587,Zagora,8,Drâa-Tafilalet,16241,16241,0,2150,2024
+85870729,Taftechna,جماعة تافتشنا,commune,,8587,Zagora,8,Drâa-Tafilalet,4661,4659,2,714,2024
+85870935,Tamegroute,جماعة تامكروت,commune,,8587,Zagora,8,Drâa-Tafilalet,19207,19204,3,2771,2024
+85870917,Fezouata,جماعة فزواطة,commune,,8587,Zagora,8,Drâa-Tafilalet,8001,8000,1,1047,2024
+85870923,M'hamid El Ghizlane,جماعة امحاميد الغزلان,commune,,8587,Zagora,8,Drâa-Tafilalet,6664,6656,8,1234,2024
+85870933,Tagounite,جماعة تاكونيت,commune,,8587,Zagora,8,Drâa-Tafilalet,15122,15122,0,2603,2024
+85870919,Ktaoua,جماعة كتاوة,commune,,8587,Zagora,8,Drâa-Tafilalet,6157,6157,0,1204,2024
+85870337,Tamezmoute,جماعة تمزموط,commune,,8587,Zagora,8,Drâa-Tafilalet,10953,10951,2,1787,2024
+85870327,Oulad Yahia Lagraire,جماعة أولاد يحيى لكراير,commune,,8587,Zagora,8,Drâa-Tafilalet,10686,10686,0,1791,2024
+85870303,Afra,جماعة أفرا,commune,,8587,Zagora,8,Drâa-Tafilalet,7554,7554,0,1369,2024
+85870321,Mezguita,جماعة مزكيطة,commune,,8587,Zagora,8,Drâa-Tafilalet,7084,7083,1,1135,2024
+85870339,Tansifte,جماعة تنسيفت,commune,,8587,Zagora,8,Drâa-Tafilalet,11389,11386,3,2040,2024
+85870301,Afella N'dra,جماعة أفلاندرا,commune,,8587,Zagora,8,Drâa-Tafilalet,6657,6657,0,1149,2024
+85871131,Taghbalte,جماعة تغبالت,commune,,8587,Zagora,8,Drâa-Tafilalet,9176,9176,0,1328,2024
+85871105,Ait Boudaoud,جماعة آيت بوداود,commune,,8587,Zagora,8,Drâa-Tafilalet,4757,4757,0,779,2024
+85871141,Tazarine,جماعة تازارين,commune,,8587,Zagora,8,Drâa-Tafilalet,13895,13895,0,2254,2024
+85871125,N'kob,جماعة النقوب,commune,,8587,Zagora,8,Drâa-Tafilalet,7742,7739,3,1477,2024
+85871107,Ait Ouallal,جماعة آيت ولال,commune,,8587,Zagora,8,Drâa-Tafilalet,11751,11750,1,1827,2024
+90010101,Agadir,جماعة أكادير,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,504768,500869,3899,143553,2024
+90010501,Amskroud,جماعة امسكروض,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,9648,9648,0,2395,2024
+90010511,Idmine,جماعة اضمين,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,2715,2715,0,728,2024
+90010509,Drargua,جماعة الدراركة,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,107621,107350,271,25472,2024
+90010703,Aourir,جماعة أورير,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,46032,45777,255,11696,2024
+90010723,Taghazout,جماعة تغازوت,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,4861,4824,37,1393,2024
+90010705,Aqsri,جماعة اقصري,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,3333,3332,1,914,2024
+90010713,Imouzzer,جماعة إيموزار,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,4087,4087,0,1094,2024
+90010729,Tiqqi,جماعة تقي,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,6378,6378,0,1695,2024
+90010721,Tadrart,جماعة تدرارت,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,2899,2899,0,881,2024
+90010707,Aziar,جماعة ازيار,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,2053,2053,0,618,2024
+90010725,Tamri,جماعة تامري,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,19790,19770,20,4899,2024
+90010715,Imsouane,جماعة امسوان,commune,,9001,Agadir-Ida-Ou-Tanane,9,Souss-Massa,7246,7238,8,1910,2024
+92730115,Inezgane,جماعة إنزكان,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,137512,137299,213,34902,2024
+92730105,Ait Melloul,جماعة آيت ملول,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,210870,210413,457,53781,2024
+92730113,Dcheira El Jihadia,جماعة الدشيرة الجهادية,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,113041,112975,66,30582,2024
+92730117,Lqliaa,جماعة لقليعة,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,107133,105887,1246,25615,2024
+92730527,Temsia,جماعة تمسية,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,52663,52613,50,12689,2024
+92730519,Oulad Dahou,جماعة أولاد دحو,commune,,9273,Inezgane-Aït Melloul,9,Souss-Massa,15697,15694,3,3982,2024
+91630103,Ait Baha,جماعة آيت باها,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,6007,6006,1,1611,2024
+91630111,Biougra,جماعة بيوكرى,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,50626,50569,57,13774,2024
+91630101,Ait Amira,جماعة آيت عميرة,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,113236,108658,4578,30592,2024
+91630127,Sidi Bibi,جماعة سيدي بيبي,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,72929,72232,697,18972,2024
+91630305,Ait Mzal,جماعة آيت مزال,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,3305,3305,0,970,2024
+91630313,Hilala,جماعة هلالة,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,1858,1858,0,630,2024
+91630337,Tassegdelt,جماعة تسكدلت,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,4046,4045,1,1260,2024
+91630307,Ait Ouadrim,جماعة آيت وادريم,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,4976,4976,0,1455,2024
+91630325,Sidi Abdallah El Bouchouari,جماعة سيدي عبد الله البوشواري,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,6604,6604,0,1834,2024
+91630335,Targua-Ntouchka,جماعة تركا نتوشكا,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,3371,3371,0,1083,2024
+91630333,Tanalt,جماعة تنالت,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,2138,2138,0,766,2024
+91630309,Aouguenz,جماعة أوكنز,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,2941,2940,1,1050,2024
+91630315,Ida-Ougnidif,جماعة إدا وكنظيف,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,2095,2095,0,787,2024
+91630339,Tizi Ntakoucht,جماعة تيزي نتكوشت,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,1098,1098,0,417,2024
+91630717,Imi-Mqourn,جماعة إمي مقورن,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,10365,10365,0,2783,2024
+91630729,Sidi Boushab,جماعة سيدي بوالسحاب,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,8386,8386,0,2294,2024
+91630723,Oued Essafa,جماعة واد الصفاء,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,83442,83280,162,21290,2024
+91630511,Belfaâ,جماعة بلفاع,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,36774,36233,541,9935,2024
+91630519,Inchaden,جماعة انشادن,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,42724,42040,684,11959,2024
+91630521,Massa,جماعة ماسة,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,17946,17939,7,4994,2024
+91630531,Sidi Ouassay,جماعة سيدي وساي,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,10050,9981,69,2748,2024
+91630503,Ait Milk,جماعة آيت ميلك,commune,,9163,Chtouka-Aït Baha,9,Souss-Massa,8706,8706,0,2523,2024
+95410113,Taroudannt,جماعة تارودانت,commune,,9541,Taroudannt,9,Souss-Massa,83496,83385,111,21821,2024
+95410109,Oulad Teima,جماعة أولاد تايمة,commune,,9541,Taroudannt,9,Souss-Massa,100284,100170,114,24494,2024
+95410105,Irherm,جماعة إيغرم,commune,,9541,Taroudannt,9,Souss-Massa,4127,4127,0,1310,2024
+95410103,El Guerdane,جماعة الكردان,commune,,9541,Taroudannt,9,Souss-Massa,13747,13747,0,3292,2024
+95410101,Ait Iaaza,جماعة آيت إيعزة,commune,,9541,Taroudannt,9,Souss-Massa,17339,17331,8,4145,2024
+95410107,Oulad Berhil,جماعة أولاد برحيل,commune,,9541,Taroudannt,9,Souss-Massa,30330,30316,14,7068,2024
+95410111,Taliouine,جماعة تالوين,commune,,9541,Taroudannt,9,Souss-Massa,7040,7031,9,1753,2024
+95410102,Aoulouz,جماعة أولوز,commune,,9541,Taroudannt,9,Souss-Massa,21502,21500,2,4605,2024
+95410319,Sidi Mzal,جماعة سيدي مزال,commune,,9541,Taroudannt,9,Souss-Massa,1373,1373,0,497,2024
+95410303,Ait Abdallah,جماعة آيت عبد الله,commune,,9541,Taroudannt,9,Souss-Massa,1635,1635,0,643,2024
+95410329,Toufelaazt,جماعة توفلعزت,commune,,9541,Taroudannt,9,Souss-Massa,1061,1061,0,358,2024
+95410321,Tabia,جماعة تابيا,commune,,9541,Taroudannt,9,Souss-Massa,814,814,0,353,2024
+95410331,Toumliline,جماعة تومليلين,commune,,9541,Taroudannt,9,Souss-Massa,1463,1463,0,530,2024
+95410309,Imaouen,جماعة إيماون,commune,,9541,Taroudannt,9,Souss-Massa,1969,1969,0,623,2024
+95410325,Tindine,جماعة تندين,commune,,9541,Taroudannt,9,Souss-Massa,1853,1853,0,640,2024
+95410317,Sidi Boaal,جماعة سيدي بوعل,commune,,9541,Taroudannt,9,Souss-Massa,2180,2180,0,778,2024
+95410305,Amalou,جماعة أملو,commune,,9541,Taroudannt,9,Souss-Massa,2188,2188,0,668,2024
+95410323,Tataoute,جماعة تتاوت,commune,,9541,Taroudannt,9,Souss-Massa,3767,3767,0,1135,2024
+95410307,Azaghar N'irs,جماعة أزغارنيرس,commune,,9541,Taroudannt,9,Souss-Massa,4009,4009,0,1161,2024
+95410301,Adar,جماعة أضار,commune,,9541,Taroudannt,9,Souss-Massa,3043,3043,0,1058,2024
+95410311,Imi N'tayart,جماعة إمي نتيارت,commune,,9541,Taroudannt,9,Souss-Massa,973,973,0,379,2024
+95410327,Tisfane,جماعة تيسفان,commune,,9541,Taroudannt,9,Souss-Massa,1414,1414,0,478,2024
+95410313,Nihit,جماعة النحيت,commune,,9541,Taroudannt,9,Souss-Massa,1456,1456,0,516,2024
+95410315,Oualqadi,جماعة والقاضي,commune,,9541,Taroudannt,9,Souss-Massa,1477,1454,23,527,2024
+95410527,Sidi Boumoussa,جماعة سيدي بوموسى,commune,,9541,Taroudannt,9,Souss-Massa,23160,23156,4,5558,2024
+95410501,Ahl Ramel,جماعة أهل الرمل,commune,,9541,Taroudannt,9,Souss-Massa,7496,7495,1,1849,2024
+95410525,Sidi Ahmed Ou Amar,جماعة سيدي أحمد أو عمر,commune,,9541,Taroudannt,9,Souss-Massa,17914,17896,18,4134,2024
+95410517,gfifat,جماعة لكفيفات,commune,,9541,Taroudannt,9,Souss-Massa,19471,19470,1,4671,2024
+95410511,El Koudia El Beida,جماعة الكدية البيضاء,commune,,9541,Taroudannt,9,Souss-Massa,23666,23660,6,5582,2024
+95410519,khnafif,جماعة الخنافيف,commune,,9541,Taroudannt,9,Souss-Massa,10706,10706,0,2470,2024
+95410521,mhadi,جماعة لمهادي,commune,,9541,Taroudannt,9,Souss-Massa,11927,11926,1,2768,2024
+95410523,Machraa El Ain,جماعة مشرع العين,commune,,9541,Taroudannt,9,Souss-Massa,12243,12236,7,3021,2024
+95410505,Assads,جماعة أصادص,commune,,9541,Taroudannt,9,Souss-Massa,3592,3592,0,1058,2024
+95410533,Tidsi-Nissendalene,جماعة تدسي نسندالن,commune,,9541,Taroudannt,9,Souss-Massa,4395,4395,0,1295,2024
+95411103,Argana,جماعة أركانة,commune,,9541,Taroudannt,9,Souss-Massa,4123,4123,0,1023,2024
+95411107,Bigoudine,جماعة بيكودين,commune,,9541,Taroudannt,9,Souss-Massa,4174,4174,0,1056,2024
+95411133,Talmakante,جماعة تالماكانت,commune,,9541,Taroudannt,9,Souss-Massa,3336,3336,0,798,2024
+95411113,Imilmaiss,جماعة إميلمايس,commune,,9541,Taroudannt,9,Souss-Massa,4967,4967,0,1186,2024
+95411129,Sidi Moussa Lhamri,جماعة سيدي موسى الحمري,commune,,9541,Taroudannt,9,Souss-Massa,17673,17661,12,3814,2024
+95411109,Eddir,جماعة الدير,commune,,9541,Taroudannt,9,Souss-Massa,7781,7781,0,1732,2024
+95411115,Issen,جماعة إسن,commune,,9541,Taroudannt,9,Souss-Massa,13254,13173,81,3163,2024
+95411101,Ahmar Laglalcha,جماعة احمر لكلالشة,commune,,9541,Taroudannt,9,Souss-Massa,21659,21650,9,5069,2024
+95411131,mnizla,جماعة لمنيزلة,commune,,9541,Taroudannt,9,Souss-Massa,3427,3427,0,856,2024
+95411171,Zaouia Sidi Tahar,جماعة زاوية سيدي الطاهر,commune,,9541,Taroudannt,9,Souss-Massa,13479,13462,17,3148,2024
+95411119,Ida Ou Moumen,جماعة إدا ومومن,commune,,9541,Taroudannt,9,Souss-Massa,5833,5830,3,1432,2024
+95410955,Tamaloukte,جماعة تملوكت,commune,,9541,Taroudannt,9,Souss-Massa,4241,4239,2,1072,2024
+95410927,Imoulass,جماعة إيمولاس,commune,,9541,Taroudannt,9,Souss-Massa,6889,6889,0,1757,2024
+95410951,Tafraouten,جماعة تافراوتن,commune,,9541,Taroudannt,9,Souss-Massa,7026,7026,0,1622,2024
+95410905,Ait Makhlouf,جماعة آيت مخلوف,commune,,9541,Taroudannt,9,Souss-Massa,4135,4134,1,1035,2024
+95410945,Sidi Dahmane,جماعة سيدي دحمان,commune,,9541,Taroudannt,9,Souss-Massa,14878,14874,4,3423,2024
+95410915,Freija,جماعة افريجة,commune,,9541,Taroudannt,9,Souss-Massa,9005,9003,2,1998,2024
+95410963,Tiout,جماعة تيوت,commune,,9541,Taroudannt,9,Souss-Massa,3017,3017,0,824,2024
+95410941,Sidi Ahmed Ou Abdallah,جماعة سيدي احمد أو عبد الله,commune,,9541,Taroudannt,9,Souss-Massa,4038,4038,0,1023,2024
+95410903,Ait Igas,جماعة آيت اكاس,commune,,9541,Taroudannt,9,Souss-Massa,10378,10378,0,2195,2024
+95410957,Tazemmourt,جماعة تزمورت,commune,,9541,Taroudannt,9,Souss-Massa,6856,6856,0,1699,2024
+95410911,Bounrar,جماعة بونرار,commune,,9541,Taroudannt,9,Souss-Massa,4995,4995,0,1302,2024
+95410943,Sidi Borja,جماعة سيدي بورجا,commune,,9541,Taroudannt,9,Souss-Massa,10736,10734,2,2541,2024
+95410425,Igoudar Mnabha,جماعة إيكودار امنابها,commune,,9541,Taroudannt,9,Souss-Massa,10974,10974,0,2567,2024
+95410461,Tinzart,جماعة تنزرت,commune,,9541,Taroudannt,9,Souss-Massa,6127,6127,0,1391,2024
+95410429,mhara,جماعة لمهارة,commune,,9541,Taroudannt,9,Souss-Massa,11622,11617,5,2656,2024
+95410423,Igli,جماعة إكلي,commune,,9541,Taroudannt,9,Souss-Massa,13832,13832,0,3061,2024
+95410433,Oulad Aissa,جماعة أولاد عيسى,commune,,9541,Taroudannt,9,Souss-Massa,11732,11731,1,2636,2024
+95410417,Ida Ou Gailal,جماعة إدا وكيلال,commune,,9541,Taroudannt,9,Souss-Massa,6036,6036,0,1459,2024
+95410439,Sidi Abdellah Ou Said,جماعة سيدي عبد الله أو سعيد,commune,,9541,Taroudannt,9,Souss-Massa,3003,3003,0,788,2024
+95410453,Talgjount,جماعة تالكجونت,commune,,9541,Taroudannt,9,Souss-Massa,5234,5234,0,1280,2024
+95410467,Tizi N'test,جماعة تيزي نتاست,commune,,9541,Taroudannt,9,Souss-Massa,3588,3588,0,956,2024
+95410435,Ouneine,جماعة أوناين,commune,,9541,Taroudannt,9,Souss-Massa,7042,7042,0,1783,2024
+95410449,Tafingoult,جماعة تافنكولت,commune,,9541,Taroudannt,9,Souss-Massa,5670,5669,1,1442,2024
+95410447,Sidi Ouaaziz,جماعة سيدي واعزيز,commune,,9541,Taroudannt,9,Souss-Massa,9241,9241,0,2227,2024
+95410459,Tigouga,جماعة تكوكة,commune,,9541,Taroudannt,9,Souss-Massa,3867,3867,0,922,2024
+95410421,Ida-Ougoummad,جماعة إدا وكماض,commune,,9541,Taroudannt,9,Souss-Massa,7543,7543,0,1913,2024
+95410413,El Faid,جماعة الفيض,commune,,9541,Taroudannt,9,Souss-Massa,10559,10556,3,2616,2024
+95410409,Arazane,جماعة أرزن,commune,,9541,Taroudannt,9,Souss-Massa,7883,7883,0,1812,2024
+95410469,Toughmart,جماعة توغمرت,commune,,9541,Taroudannt,9,Souss-Massa,5035,5035,0,1497,2024
+95410765,Tisrasse,جماعة تيسراس,commune,,9541,Taroudannt,9,Souss-Massa,5608,5607,1,1371,2024
+95410737,Ouzioua,جماعة أوزيوة,commune,,9541,Taroudannt,9,Souss-Massa,8141,8141,0,1748,2024
+95410723,Toubkal,جماعة تبقال,commune,,9541,Taroudannt,9,Souss-Massa,8538,8538,0,1834,2024
+95410703,Ahl Tifnoute,جماعة أهل تفنوت,commune,,9541,Taroudannt,9,Souss-Massa,5196,5196,0,1114,2024
+95410713,Iguidi,جماعة إكيدي,commune,,9541,Taroudannt,9,Souss-Massa,7949,7949,0,1733,2024
+95410717,Taouyalte,جماعة تاويالت,commune,,9541,Taroudannt,9,Souss-Massa,7097,7097,0,1576,2024
+95410705,Askaouen,جماعة أسكاون,commune,,9541,Taroudannt,9,Souss-Massa,7046,7023,23,1553,2024
+95410719,Tassousfi,جماعة تسوسفي,commune,,9541,Taroudannt,9,Souss-Massa,5998,5998,0,1546,2024
+95410715,Sidi Hsaine,جماعة سيدي احساين,commune,,9541,Taroudannt,9,Souss-Massa,6716,6715,1,1675,2024
+95410707,Assaisse,جماعة أسايس,commune,,9541,Taroudannt,9,Souss-Massa,5934,5934,0,1590,2024
+95410701,Agadir Melloul,جماعة أكادير ملول,commune,,9541,Taroudannt,9,Souss-Massa,7518,7518,0,1697,2024
+95410709,Assaki,جماعة أساكي,commune,,9541,Taroudannt,9,Souss-Massa,8048,8048,0,1886,2024
+95410725,Zagmouzen,جماعة زاكموزن,commune,,9541,Taroudannt,9,Souss-Massa,7480,7478,2,1672,2024
+95410721,Tizgzaouine,جماعة تزكزاوين,commune,,9541,Taroudannt,9,Souss-Massa,4653,4653,0,1267,2024
+95410711,Azrar,جماعة أزرار,commune,,9541,Taroudannt,9,Souss-Massa,4242,4242,0,1067,2024
+95810107,Tiznit,جماعة تيزنيت,commune,,9581,Tiznit,9,Souss-Massa,86595,86501,94,23860,2024
+95810105,Tafraout,جماعة تافراوت,commune,,9581,Tiznit,9,Souss-Massa,6124,6111,13,1849,2024
+95810905,Ammelne,جماعة أملن,commune,,9581,Tiznit,9,Souss-Massa,2782,2782,0,1088,2024
+95810909,Tarsouat,جماعة تارسواط,commune,,9581,Tiznit,9,Souss-Massa,2001,2001,0,741,2024
+95810911,Tassrirt,جماعة تاسريرت,commune,,9581,Tiznit,9,Souss-Massa,1130,1130,0,464,2024
+95810901,Afella Ighir,جماعة أفلا إغير,commune,,9581,Tiznit,9,Souss-Massa,2446,2446,0,855,2024
+95810907,Irigh N'tahala,جماعة إريغ نتاهلة,commune,,9581,Tiznit,9,Souss-Massa,1417,1417,0,518,2024
+95810903,Ait Ouafqa,جماعة آيت وافقا,commune,,9581,Tiznit,9,Souss-Massa,3376,3376,0,1135,2024
+95810317,Tnine Aday,جماعة اثنين أداي,commune,,9581,Tiznit,9,Souss-Massa,1696,1696,0,539,2024
+95810311,Tafraout El Mouloud,جماعة تفراوت المولود,commune,,9581,Tiznit,9,Souss-Massa,2014,2014,0,710,2024
+95810303,Anzi,جماعة أنزي,commune,,9581,Tiznit,9,Souss-Massa,6199,6199,0,1793,2024
+95810313,Tighmi,جماعة تيغمي,commune,,9581,Tiznit,9,Souss-Massa,5492,5489,3,1551,2024
+95810301,Ait Issafen,جماعة آيت إسفن,commune,,9581,Tiznit,9,Souss-Massa,2497,2492,5,813,2024
+95810305,Arbaa Ait Ahmed,جماعة أربعاء آيت أحمد,commune,,9581,Tiznit,9,Souss-Massa,3918,3918,0,1210,2024
+95810315,Tizoughrane,جماعة تيزغران,commune,,9581,Tiznit,9,Souss-Massa,3725,3725,0,1231,2024
+95810307,Ida Ou Gougmar,جماعة إدا وكوكمار,commune,,9581,Tiznit,9,Souss-Massa,4250,4250,0,1327,2024
+95810309,Sidi Ahmed Ou Moussa,جماعة سيدي أحمد أوموسى,commune,,9581,Tiznit,9,Souss-Massa,3339,3339,0,910,2024
+95811101,Arbaa Rasmouka,جماعة أربعاء رسموكة,commune,,9581,Tiznit,9,Souss-Massa,4620,4618,2,1378,2024
+95811107,El Maader El Kabir,جماعة المعدر الكبير,commune,,9581,Tiznit,9,Souss-Massa,6009,6009,0,1797,2024
+95811111,Reggada,جماعة الركادة,commune,,9581,Tiznit,9,Souss-Massa,12521,12518,3,3458,2024
+95811109,Ouijjane,جماعة وجان,commune,,9581,Tiznit,9,Souss-Massa,4079,4079,0,1180,2024
+95811113,Sidi Bouabdelli,جماعة سيدي بو عبد اللي,commune,,9581,Tiznit,9,Souss-Massa,4610,4610,0,1290,2024
+95811105,Bounaamane,جماعة بونعمان,commune,,9581,Tiznit,9,Souss-Massa,8932,8932,0,2485,2024
+95811115,Tnine Aglou,جماعة اثنين أكلو,commune,,9581,Tiznit,9,Souss-Massa,9950,9923,27,2979,2024
+95811103,Arbaa Sahel,جماعة أربعاء الساحل,commune,,9581,Tiznit,9,Souss-Massa,8820,8792,28,2650,2024
+95510107,Tata,جماعة طاطا,commune,,9551,Tata,9,Souss-Massa,19544,19540,4,4218,2024
+95510101,Akka,جماعة أقا,commune,,9551,Tata,9,Souss-Massa,5575,5575,0,1337,2024
+95510103,Fam El Hisn,جماعة فم الحصن,commune,,9551,Tata,9,Souss-Massa,5908,5908,0,1294,2024
+95510105,Foum Zguid,جماعة فم زكيد,commune,,9551,Tata,9,Souss-Massa,8660,8658,2,1902,2024
+95510301,Ait Ouabelli,جماعة آيت وابلي,commune,,9551,Tata,9,Souss-Massa,2140,2139,1,617,2024
+95510307,Tizounine,جماعة تزونين,commune,,9551,Tata,9,Souss-Massa,2008,2008,0,521,2024
+95510303,Kasbat Sidi Abdellah Ben M'barek,جماعة قصبة سيدي عبد الله بن مبارك,commune,,9551,Tata,9,Souss-Massa,6840,6837,3,1335,2024
+95510305,Tamanarte,جماعة تمنارت,commune,,9551,Tata,9,Souss-Massa,4999,4999,0,1499,2024
+95510705,Oum El Guerdane,جماعة أم الكردان,commune,,9551,Tata,9,Souss-Massa,3143,3143,0,651,2024
+95510701,Adis,جماعة اديس,commune,,9551,Tata,9,Souss-Massa,6468,6465,3,1271,2024
+95510709,Tigzmerte,جماعة تكزميرت,commune,,9551,Tata,9,Souss-Massa,3600,3600,0,902,2024
+95510707,Tagmout,جماعة تكموت,commune,,9551,Tata,9,Souss-Massa,4300,4300,0,1219,2024
+95510711,Tizaghte,جماعة تزغت,commune,,9551,Tata,9,Souss-Massa,3356,3356,0,984,2024
+95510703,Issafen,جماعة إسافن,commune,,9551,Tata,9,Souss-Massa,3031,3031,0,975,2024
+95510501,Aguinane,جماعة أكينان,commune,,9551,Tata,9,Souss-Massa,2396,2396,0,620,2024
+95510507,Ibn Yacoub,جماعة إبن يعقوب,commune,,9551,Tata,9,Souss-Massa,2530,2530,0,660,2024
+95510503,Akka-Ighane,جماعة أقا إيغان,commune,,9551,Tata,9,Souss-Massa,6045,6045,0,1338,2024
+95510511,Tlite,جماعة تليت,commune,,9551,Tata,9,Souss-Massa,4166,4166,0,926,2024
+95510505,Allougoum,جماعة الوكوم,commune,,9551,Tata,9,Souss-Massa,8251,8251,0,1505,2024
+95510509,Tissint,جماعة تسينت,commune,,9551,Tata,9,Souss-Massa,8797,8797,0,1756,2024
+102610103,Guelmim,جماعة كلميم,commune,,10261,Guelmim,10,Guelmim-Oued Noun,126729,126537,192,30343,2024
+102610101,Bouizakarne,جماعة بويزكارن,commune,,10261,Guelmim,10,Guelmim-Oued Noun,18036,17944,92,4113,2024
+102610309,Tagante,جماعة تكانت,commune,,10261,Guelmim,10,Guelmim-Oued Noun,4455,4455,0,980,2024
+102610303,Ait Boufoulen,جماعة آيت بوفلن,commune,,10261,Guelmim,10,Guelmim-Oued Noun,941,941,0,222,2024
+102610307,Ifrane Atlas Saghir,جماعة إفران أطلس الصغير,commune,,10261,Guelmim,10,Guelmim-Oued Noun,10375,10350,25,2639,2024
+102610313,Timoulay,جماعة تيمولاي,commune,,10261,Guelmim,10,Guelmim-Oued Noun,4873,4871,2,1197,2024
+102610311,Taghjijt,جماعة تغجيجت,commune,,10261,Guelmim,10,Guelmim-Oued Noun,9059,9058,1,2332,2024
+102610305,Amtdi,جماعة أمطضي,commune,,10261,Guelmim,10,Guelmim-Oued Noun,1137,1137,0,298,2024
+102610301,Aday,جماعة أداي,commune,,10261,Guelmim,10,Guelmim-Oued Noun,2828,2828,0,783,2024
+102610503,Aferkat,جماعة افركط,commune,,10261,Guelmim,10,Guelmim-Oued Noun,978,978,0,221,2024
+102610505,Asrir,جماعة أسرير,commune,,10261,Guelmim,10,Guelmim-Oued Noun,3217,3189,28,759,2024
+102610521,Tiglit,جماعة تكليت,commune,,10261,Guelmim,10,Guelmim-Oued Noun,798,798,0,137,2024
+102610509,Fask,جماعة فاصك,commune,,10261,Guelmim,10,Guelmim-Oued Noun,3511,3509,2,862,2024
+102610707,Echatea El Abied,جماعة الشاطئ الأبيض,commune,,10261,Guelmim,10,Guelmim-Oued Noun,928,928,0,213,2024
+102610711,byar,جماعة لبيار,commune,,10261,Guelmim,10,Guelmim-Oued Noun,433,433,0,121,2024
+102610715,Rass Oumlil,جماعة راس أمليل,commune,,10261,Guelmim,10,Guelmim-Oued Noun,839,837,2,239,2024
+102610713,qsabi Tagoust,جماعة لقصابي تكوست,commune,,10261,Guelmim,10,Guelmim-Oued Noun,2592,2590,2,663,2024
+102610719,Targa Wassay,جماعة تركى وساي,commune,,10261,Guelmim,10,Guelmim-Oued Noun,635,634,1,161,2024
+102610717,Taliouine Assaka,جماعة تلوين أسكا,commune,,10261,Guelmim,10,Guelmim-Oued Noun,865,864,1,245,2024
+102610701,Abaynou,جماعة أباينو,commune,,10261,Guelmim,10,Guelmim-Oued Noun,3038,3038,0,722,2024
+100710101,Assa,جماعة آسا,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,15601,15597,4,3476,2024
+100710103,Zag,جماعة الزاك,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,4756,4756,0,1104,2024
+100710301,Aouint Lahna,جماعة عوينة لهنا,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,2588,2586,2,476,2024
+100710303,Aouint Yghomane,جماعة عوينة يغمان,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,3370,3370,0,677,2024
+100710305,Touizgui,جماعة تويزكي,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,6787,6786,1,177,2024
+100710503,bouirat,جماعة لبويرات,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,1057,1056,1,217,2024
+100710501,Al Mahbass,جماعة المحبس,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,19139,19138,1,170,2024
+105210101,Tan-Tan,جماعة طانطان,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,76134,76112,22,18797,2024
+105210103,El Ouatia,جماعة الوطية,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,14258,14243,15,3717,2024
+105210503,Ben Khlil,جماعة بن خليل,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,951,902,49,102,2024
+105210505,Chbika,جماعة الشبيكة,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,277,277,0,93,2024
+105210501,Abteh,جماعة أبطيح,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,651,651,0,142,2024
+105210301,Msied,جماعة لمسيد,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,1501,1501,0,268,2024
+105210303,Tilemzoun,جماعة تلمزون,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,747,747,0,189,2024
+104730103,Sidi Ifni,جماعة سيدي إفني,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,22696,22679,17,6387,2024
+104730101,khsas,جماعة الأخصاص,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,5603,5603,0,1474,2024
+104730107,Mirleft,جماعة مير اللفت,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,9828,9760,68,2767,2024
+104730505,Mesti,جماعة مستي,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2533,2533,0,731,2024
+104730503,Imi-N'fast,جماعة إمي نفاست,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,1962,1962,0,449,2024
+104730509,Sbouya,جماعة اسبويا,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2772,2772,0,703,2024
+104730515,Tnine Amellou,جماعة اثنين أملو,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3247,3247,0,831,2024
+104730511,Tangarfa,جماعة تنكرفا,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3895,3892,3,1021,2024
+104730501,Arbaa Ait Abdellah,جماعة أربعاء آيت عبد الله,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2671,2671,0,679,2024
+104730513,Tioughza,جماعة تيوغزة,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,10007,10007,0,2690,2024
+104730715,Sidi M'bark,جماعة سيدي امبارك,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,4898,4898,0,1324,2024
+104730713,Sidi H'saine Ou Ali,جماعة سيدي احساين أو علي,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,4769,4768,1,1321,2024
+104730701,Ait Erkha,جماعة آيت الرخا,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,4490,4490,0,1166,2024
+104730711,Sidi Abdellah Ou Belaid,جماعة سيدي عبد الله أو بلعيد,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3524,3523,1,938,2024
+104730717,Tighirt,جماعة تغيرت,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,5840,5840,0,1614,2024
+104730709,Sebt Ennabour,جماعة سبت النابور,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,6047,6047,0,1512,2024
+104730705,Boutrouch,جماعة بوطروش,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2693,2693,0,734,2024
+104730707,Ibdar,جماعة إبضر,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3323,3323,0,978,2024
+104730703,Anfeg,جماعة أنفك,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3803,3803,0,1220,2024
+113210103,âyoune,جماعة العيون,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,262791,261498,1293,64190,2024
+113210101,El Marsa,جماعة المرسى,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,28848,28509,339,8396,2024
+113210301,Boukraa,جماعة بوكراع,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,1171,1171,0,396,2024
+113210303,Dcheira,جماعة الدشيرة,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,901,895,6,371,2024
+113210305,Foum El Oued,جماعة فم الواد,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,1844,1823,21,513,2024
+111210101,Boujdour,جماعة بوجدور,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,57360,57329,31,13815,2024
+111210305,mssid,جماعة لمسيد,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,305,305,0,196,2024
+111210301,Gueltat Zemmour,جماعة كلتة زمور,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,6881,6875,6,33,2024
+111210303,Jraifia,جماعة جريفية,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,835,832,3,385,2024
+115370105,Tarfaya,جماعة طرفاية,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,11030,11026,4,2722,2024
+115370303,Daoura,جماعة الدورة,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,902,902,0,402,2024
+115370305,El Hagounia,جماعة الحكونية,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,561,561,0,129,2024
+115370501,Akhfennir,جماعة أخفنير,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,2841,2823,18,822,2024
+115370507,Tah,جماعة الطاح,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,894,894,0,253,2024
+112210101,Es-Semara,جماعة السمارة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,56607,56572,35,13730,2024
+112210305,Jdiriya,جماعة الجديرية,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,1792,1792,0,69,2024
+112210307,Sidi Ahmed Laaroussi,جماعة سيدي احمد لعروسي,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,438,432,6,130,2024
+112210301,Amgala,جماعة امكالة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,4102,4098,4,83,2024
+112210303,Haouza,جماعة حوزة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,5197,5191,6,78,2024
+112210309,Tifariti,جماعة تفاريتي,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,5728,5728,0,38,2024
+123910101,Dakhla,جماعة الداخلة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,165463,160092,5371,45401,2024
+123910901,El Argoub,جماعة العركوب,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,12182,11908,274,4177,2024
+123910903,Imlili,جماعة امليلي,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,3345,3302,43,1039,2024
+123910501,Bir Anzarane,جماعة بئر أنزران,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,2962,2950,12,925,2024
+123910503,Gleibat El Foula,جماعة اكليبات الفولة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,7155,7152,3,20,2024
+123910507,Oum Dreyga,جماعة ام دريكة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,3714,3714,0,10,2024
+123910505,Mijik*,جماعة ميجيك*,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,646,636,10,168,2024
+120660103,gouira*,جماعة الكويرة*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,3127,3127,0,734,2024
+120660503,Bir Gandouz,جماعة بئر كندوز,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,9183,9159,24,1122,2024
+120660305,Aousserd,جماعة أوسرد,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,3855,3786,69,106,2024
+120660303,Aghouinite*,جماعة اغوينيت*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,1006,998,8,263,2024
+120660309,Zoug*,جماعة الزوك*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,592,586,6,155,2024
+120660307,Tichla,جماعة تشلا,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,6735,6709,26,41,2024

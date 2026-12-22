@@ -14,7 +14,9 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
 3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate.
 
-**Not built yet (see the PRD milestones):** graph loading for tenders, commune/sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
+4. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
+
+**Not built yet (see the PRD milestones):** graph loading for tenders, sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
 The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
 
@@ -53,6 +55,10 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── ocr.py             # notice files → page text (pdf text layer, else Tesseract OCR)
 │   │   ├── extract.py         # page text → award facts per lot (LLM) + grounding checks; --report = PRD gate
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
+│   ├── seed/
+│   │   ├── communes.csv       # seed: HCP 2024 communes/arrondissements, code + names + province/region + population
+│   │   ├── build_communes.py  # HCP population-légale workbook -> communes.csv (source URL in the docstring)
+│   │   └── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)
@@ -80,6 +86,10 @@ cd Pipelines && uv run python -m tenders.ocr                    # text of stored
 cd Pipelines && uv run python -m tenders.extract                # award facts from that text (LLM under llm: in config/tenders.yaml)
 cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try another model; results are kept per model
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
+
+# Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
+cd Pipelines && uv run python -m seed.load
+cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   # only to regenerate communes.csv from HCP
 ```
 
 No scheduler exists yet; runs are manual.
@@ -109,7 +119,7 @@ LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and
 
 ## Storage
 
-- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 
@@ -124,11 +134,14 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
            gkg_record_id, gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count})
 (:Company {normalized_name, name, status: "candidate", first_seen, last_seen})
 (:Person {normalized_name, name, role})            # public business/government roles only
+(:Commune {id, name, name_ar, kind, province_code, province, region_code, region, verified: true, source})
+                                                   # seed; id = HCP code; kind = commune | prefecture_arrondissements | arrondissement
 
 (Feed)-[:PUBLISHED]->(Article)
 (Source)-[:PUBLISHED]->(Article)
 (Article)-[:MENTIONS {confidence, extracted_by: "llm" | "gdelt", extracted_at}]->(Company)
 (Article)-[:MENTIONS_PERSON {extracted_at}]->(Person)
+(Commune)-[:PART_OF]->(Commune)                    # arrondissement -> préfecture d'arrondissements -> city commune
 ```
 
 - RSS extraction picks up only articles published by a `:Feed` with no `analyzed_at`, so GDELT-only articles are never sent to the LLM. A URL seen by both pipelines is one `:Article`.

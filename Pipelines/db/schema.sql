@@ -78,6 +78,21 @@ CREATE TABLE IF NOT EXISTS tender_extractions (
     PRIMARY KEY (org_acronyme, ref_consultation, model, prompt_version)
 );
 
+-- Census figures per HCP geographic code (seed data, from seed/communes.csv via seed.load).
+-- Linked to the graph by code = (:Commune {id}).
+CREATE TABLE IF NOT EXISTS census_population (
+    code        text    NOT NULL,
+    census_year integer NOT NULL,
+    name        text    NOT NULL,
+    population  integer NOT NULL,
+    moroccans   integer,
+    foreigners  integer,
+    households  integer,
+    source      text    NOT NULL,
+    loaded_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (code, census_year)
+);
+
 CREATE OR REPLACE FUNCTION forbid_raw_update() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'table % is append-only', TG_TABLE_NAME;
@@ -96,3 +111,5 @@ CREATE OR REPLACE TRIGGER tender_document_text_append_only
     BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_extractions_append_only
     BEFORE UPDATE ON tender_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER census_population_append_only
+    BEFORE UPDATE ON census_population FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
