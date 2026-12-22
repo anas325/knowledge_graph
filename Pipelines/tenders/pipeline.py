@@ -108,6 +108,8 @@ def _fetch_one(portal, conn, card, have_docs: set, announce_type: int) -> int:
 def _classify(name: str, content: bytes, prefix: str = "") -> str:
     from pypdf import PdfReader
 
+    if name.lower().endswith(".docx") or content[:2] == b"PK" and b"word/document.xml" in content:
+        return f"{prefix}word .docx (text)"
     if not content.startswith(b"%PDF"):
         return f"{prefix}other (.{name.rsplit('.', 1)[-1].lower() if '.' in name else '?'})"
     try:
@@ -145,7 +147,7 @@ def report() -> None:
     with_doc = set()
     for org, ref, name, content in docs:
         with_doc.add((org, ref))
-        if zipfile.is_zipfile(io.BytesIO(content)):
+        if zipfile.is_zipfile(io.BytesIO(content)) and b"word/document.xml" not in content:
             with zipfile.ZipFile(io.BytesIO(content)) as z:
                 for member in z.namelist():
                     if not member.endswith("/"):

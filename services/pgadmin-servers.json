@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "knowledge_graph",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "knowledge_graph",
+      "Username": "kg",
+      "SSLMode": "prefer"
+    }
+  }
+}

@@ -20,6 +20,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # Local Postgres browser. Desktop mode (no login), so it only listens on 127.0.0.1.
+  # Same image as the user's other projects, so nothing new is downloaded.
+  pgadmin:
+    image: dpage/pgadmin4:8.14
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5051}:80"   # http://localhost:5051
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?set PGADMIN_DEFAULT_PASSWORD}  # required by the image; unused in desktop mode
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    volumes:
+      - ./pgadmin-servers.json:/pgadmin4/servers.json:ro
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
 volumes:
   falkordb_data:
   postgres_data:
+  pgadmin_data:

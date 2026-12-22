@@ -55,7 +55,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
-└── services/docker-compose.yml  # local FalkorDB + PostgreSQL
+└── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)
 ```
 
 ## Commands
@@ -63,7 +63,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 ```bash
 # Local FalkorDB + PostgreSQL (needs FALKORDB_PASSWORD and POSTGRES_PASSWORD in the environment or services/.env)
 # Postgres host port is POSTGRES_PORT in services/.env (default 5432; set e.g. 5433 if 5432 is taken, and match DATABASE_URL)
-cd services && docker compose up -d   # FalkorDB localhost:6379 (UI http://localhost:3000), Postgres localhost:${POSTGRES_PORT}
+cd services && docker compose up -d   # FalkorDB localhost:6379 (UI http://localhost:3000), Postgres localhost:${POSTGRES_PORT},
+                                      # pgAdmin http://localhost:5051 (desktop mode, no login, 127.0.0.1 only; needs PGADMIN_DEFAULT_PASSWORD in services/.env)
 
 # Live media pipeline (resumable; poll at least every 30 min, feeds keep only ~10 items)
 cd Pipelines && uv run python -m rss.pipeline

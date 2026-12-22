@@ -3,7 +3,8 @@ Read the text of stored tender documents into tender_document_text, one row per 
 
 - PDFs with a text layer: the text is extracted directly (engine "pdf-text").
 - Scanned PDFs and images: pages are rendered at OCR_DPI and read by Tesseract.
-- Zip archives: every PDF or image inside is handled the same way.
+- Word .docx: paragraph text (engine "docx-text").
+- Zip archives: every PDF, .docx or image inside is handled the same way.
 
 Tesseract must be installed (Windows: `winget install UB-Mannheim.TesseractOCR`).
 Language data for fra+ara lives in TESSDATA_PREFIX (default Pipelines/tessdata, gitignored):
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 from typing import Iterator
 
@@ -94,8 +96,30 @@ def pdf_images(content: bytes) -> Iterator[Image.Image]:
         pdf.close()
 
 
+def docx_text(content: bytes) -> str | None:
+    """Paragraph text of a Word .docx (a zip with word/document.xml), else None."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as z:
+            if "word/document.xml" not in z.namelist():
+                return None
+            root = ElementTree.fromstring(z.read("word/document.xml"))
+    except (zipfile.BadZipFile, ElementTree.ParseError):
+        return None
+    w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    lines = []
+    for para in root.iter(f"{w}p"):
+        line = "".join(t.text or "" for t in para.iter(f"{w}t")).strip()
+        if line:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def read_file(name: str, content: bytes, cmd: str, engine: str) -> Iterator[tuple[str, int, str, str]]:
     """Yield (member, page, engine, text). member is '' for the file itself."""
+    text = docx_text(content)
+    if text is not None:      # .docx is itself a zip: check it first
+        yield "", 1, "docx-text", text
+        return
     if zipfile.is_zipfile(io.BytesIO(content)):
         with zipfile.ZipFile(io.BytesIO(content)) as z:
             for member in z.namelist():
@@ -117,7 +141,7 @@ def read_file(name: str, content: bytes, cmd: str, engine: str) -> Iterator[tupl
         with Image.open(io.BytesIO(content)) as img:
             yield "", 1, engine, ocr_image(img, cmd)
         return
-    # Word files and other formats: not handled yet; reported as skipped.
+    # Other formats (.doc, .xls, ...): not handled; reported as skipped.
 
 
 def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None):
@@ -127,7 +151,7 @@ def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None):
         WHERE NOT EXISTS (
             SELECT 1 FROM tender_document_text t
             WHERE t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
-              AND t.engine IN (%s, 'pdf-text')
+              AND t.engine IN (%s, 'pdf-text', 'docx-text')
         )
         ORDER BY d.fetched_at
     """
