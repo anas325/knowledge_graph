@@ -15,3 +15,6 @@ backfill/data/
 
 # Tesseract language data (downloaded, not code)
 Pipelines/tessdata/
+
+# Notices exported for manual review (scraped data, not code)
+Pipelines/review/

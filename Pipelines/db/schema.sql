@@ -93,6 +93,13 @@ CREATE TABLE IF NOT EXISTS census_population (
     PRIMARY KEY (code, census_year)
 );
 
+-- The text to use for each page: a re-read upright page (engine '... rotN') wins over the
+-- sideways OCR of the same page; otherwise the newest row.
+CREATE OR REPLACE VIEW tender_document_text_best AS
+SELECT DISTINCT ON (org_acronyme, id_avis, member, page) *
+FROM tender_document_text
+ORDER BY org_acronyme, id_avis, member, page, (engine LIKE '% rot%') DESC, created_at DESC;
+
 CREATE OR REPLACE FUNCTION forbid_raw_update() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'table % is append-only', TG_TABLE_NAME;

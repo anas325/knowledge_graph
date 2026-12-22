@@ -1,5 +1,5 @@
 """
-Extract award facts from tender notice text (tender_document_text) with an LLM, then
+Extract award facts from tender notice text (tender_document_text_best: one text per page) with an LLM, then
 check every value against the text it came from.
 
 The LLM reads the OCR text and returns, per lot: winner, amount, bid-opening date.
@@ -46,7 +46,7 @@ from seed.match import match_commune
 from tenders.parser import parse_detail, parse_list_page
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "tenders.yaml"
-PROMPT_VERSION = "award-v4"   # bump when the prompt or the grounding rules change
+PROMPT_VERSION = "award-v5"   # bump when the prompt or the grounding rules change
 
 
 # --- LLM output schema -----------------------------------------------------------
@@ -113,16 +113,31 @@ def _fold(s: str) -> str:
 _NUM = re.compile(r"\d[\d .,\u00a0\u202f]*\d")
 
 
+def _split_run_together(tok: str) -> list[str]:
+    """OCR runs table cells together ("13/11/2026 327 240.00" -> "2026 327 240.00"). Space-grouped
+    thousands have 1-3 digits first and exactly 3 after, so a space after a group that breaks that
+    rule starts a new number: return the numbers after each such break."""
+    groups = tok.split(" ")
+    out, lead = [], 0
+    for i in range(1, len(groups)):
+        prev = re.sub(r"[.,]\d{2}$", "", groups[i - 1])
+        if not prev.isdigit() or (i - 1 == lead and len(prev) > 3) or (i - 1 > lead and len(prev) != 3):
+            out.append(" ".join(groups[i:]))
+            lead = i
+    return out
+
+
 def text_amounts(text: str) -> set[float]:
     """Every number in the text, read as Moroccan formats (thousands '.', ' '; decimals ',')."""
     out = set()
     for tok in _NUM.findall(text):
         t = tok.replace("\u00a0", " ").replace("\u202f", " ").strip()
-        m = re.fullmatch(r"(.*?)[,.](\d{2})", t)      # trailing 2-digit decimals
-        whole, dec = (m.group(1), m.group(2)) if m else (t, "00")
-        digits = re.sub(r"[ .,]", "", whole)
-        if digits.isdigit():
-            out.add(round(int(digits) + int(dec) / 100, 2))
+        for part in [t] + _split_run_together(t):
+            m = re.fullmatch(r"(.*?)[,.](\d{2})", part)      # trailing 2-digit decimals
+            whole, dec = (m.group(1), m.group(2)) if m else (part, "00")
+            digits = re.sub(r"[ .,]", "", whole)
+            if digits.isdigit():
+                out.add(round(int(digits) + int(dec) / 100, 2))
     return out
 
 
@@ -224,7 +239,7 @@ def _pending(conn, model: str, limit: int | None):
                string_agg(t.text, E'\n\n' ORDER BY d.id_avis, t.member, t.page) AS text
         FROM tender_notices_raw n
         JOIN tender_documents_raw d USING (org_acronyme, ref_consultation)
-        JOIN tender_document_text t ON t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
+        JOIN tender_document_text_best t ON t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
         WHERE NOT EXISTS (
             SELECT 1 FROM tender_extractions e
             WHERE e.org_acronyme = n.org_acronyme AND e.ref_consultation = n.ref_consultation
@@ -305,7 +320,7 @@ def gate_stats(model: str | None = None) -> dict:
         rows = conn.execute(
             """
             SELECT n.list_html, n.detail_html, e.result,
-                   (SELECT string_agg(t.text, E'\n\n') FROM tender_document_text t
+                   (SELECT string_agg(t.text, E'\n\n') FROM tender_document_text_best t
                     JOIN tender_documents_raw d ON d.org_acronyme = t.org_acronyme AND d.id_avis = t.id_avis
                     WHERE d.org_acronyme = n.org_acronyme AND d.ref_consultation = n.ref_consultation) AS text
             FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
