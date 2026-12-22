@@ -27,6 +27,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 ```
 .
 ├── docs/PRD.md                # product requirements: scope, rules, milestones
+├── docs/backlog/              # deferred fixes and open questions, one file per item
 ├── Pipelines/                 # uv-managed Python project (3.12)
 │   ├── config/rss_feeds.yaml  # feeds + LLM settings
 │   ├── config/gdelt.yaml      # GDELT base URL, lookback, Morocco filter
