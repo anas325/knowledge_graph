@@ -20,7 +20,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
 
-Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, no orchestrator or dashboards until a concrete need appears.
+Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, no orchestrator until a concrete need appears. The only dashboard is `monitor/`, a single read-only page with no dependencies beyond the pipelines' own.
 
 ## Directory Structure
 
@@ -61,6 +61,9 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── build_communes.py  # HCP population-légale workbook -> communes.csv (source URL in the docstring)
 │   │   ├── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
 │   │   └── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
+│   ├── monitor/
+│   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB)
+│   │   └── index.html         # the page: extraction progress/ETA, gate, tender funnel, table freshness, graph counts
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)
@@ -92,6 +95,9 @@ cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 ga
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
 cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   # only to regenerate communes.csv from HCP
+
+# Local monitor: what each pipeline wrote, freshness (stale after 48 h), extraction progress and gate
+cd Pipelines && uv run python -m monitor.server   # http://127.0.0.1:8765 (MONITOR_PORT to change)
 ```
 
 No scheduler exists yet; runs are manual.

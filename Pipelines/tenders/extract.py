@@ -298,7 +298,8 @@ def extract(limit: int | None, model: str | None = None) -> None:
 
 # --- PRD milestone-4 gate ------------------------------------------------------------
 
-def report(model: str | None = None) -> None:
+def gate_stats(model: str | None = None) -> dict:
+    """Milestone-4 gate figures for one model and the current prompt (used by --report and the monitor)."""
     model = _llm_cfg(model)["model"]
     with pg.connect() as conn:
         rows = conn.execute(
@@ -314,75 +315,79 @@ def report(model: str | None = None) -> None:
         ).fetchall()
         n_notices = conn.execute("SELECT count(*) FROM tender_notices_raw").fetchone()[0]
 
-    def pct(k, n):
-        return f"{k}/{n} ({100 * k / n:.0f}%)" if n else "0/0"
-
-    n = len(rows)
-    print(f"Announcements stored: {n_notices}; extracted: {n} ({model}, {PROMPT_VERSION})")
-    if not n:
-        return
-    award = constr = awarded = winner_ok = amount_ok = all_ok = loc_ok = loc_fine = usable = 0
-    casa_only = 0
-    delays = []
-    outcomes: dict[str, int] = {}
-    kinds: dict[str, int] = {}
-    other_province = commune_usable = 0
-    unmatched: list[str] = []
+    st = {"model": model, "prompt_version": PROMPT_VERSION, "notices": n_notices, "extracted": len(rows),
+          "award": 0, "construction": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "winner_amount_ok": 0,
+          "locality_ok": 0, "locality_fine": 0, "usable_named": 0, "casa_only": 0,
+          "communes": {"commune": 0, "province_only": 0, "unmatched": 0, "none": 0},
+          "commune_kinds": {}, "other_province": 0, "gate": 0, "unmatched_names": [], "delays": []}
     for list_html, detail_html, r, text in rows:
-        award += r["is_award_result"]
-        constr += r["is_construction_works"]
+        st["award"] += r["is_award_result"]
+        st["construction"] += r["is_construction_works"]
         lots = [l for l in r["lots"] if l["outcome"] == "awarded"]
         if not lots:
             continue
-        awarded += 1
+        st["awarded"] += 1
         w = all(l["winner_grounded"] for l in lots)
         a = all(l["amount_grounded"] for l in lots)
-        winner_ok += w
-        amount_ok += a
-        all_ok += w and a
-        loc_ok += r["locality_grounded"]
-        loc_fine += r.get("locality_below_province", False)
-        usable += w and a and r["locality_grounded"]
+        st["winner_ok"] += w
+        st["amount_ok"] += a
+        st["winner_amount_ok"] += w and a
+        st["locality_ok"] += r["locality_grounded"]
+        st["locality_fine"] += r.get("locality_below_province", False)
+        st["usable_named"] += w and a and r["locality_grounded"]
         card = parse_list_page(f"<div>{list_html}</div>")[0]
-        casa_only += card.places.strip().upper() == "CASABLANCA"
+        st["casa_only"] += card.places.strip().upper() == "CASABLANCA"
         # Only a place the notice actually names counts; an ungrounded one may be invented.
         m = match_commune(r.get("locality") if r["locality_grounded"] else None,
                           card.places.split(","), f"{card.objet}\n{text or ''}")
-        outcomes[m.outcome] = outcomes.get(m.outcome, 0) + 1
+        st["communes"][m.outcome] += 1
         if m.outcome == "commune":
-            kinds[m.kind] = kinds.get(m.kind, 0) + 1
-            other_province += "other province" in (m.how or "")
-            commune_usable += w and a
+            st["commune_kinds"][m.kind] = st["commune_kinds"].get(m.kind, 0) + 1
+            st["other_province"] += "other province" in (m.how or "")
+            st["gate"] += w and a
         elif m.outcome == "unmatched":
-            unmatched.append(r["locality"])
+            st["unmatched_names"].append(r["locality"])
         published = parse_detail(detail_html).published_at
         openings = [parse_day(l["opening_date"]) for l in lots if l["opening_grounded"]]
         if published and openings:
-            delays.append((published.date() - min(openings)).days)
+            st["delays"].append((published.date() - min(openings)).days)
+    return st
 
-    print(f"Text is an award result:            {pct(award, n)}")
-    print(f"Construction works (LLM judgement): {pct(constr, n)}")
+
+def report(model: str | None = None) -> None:
+    st = gate_stats(model)
+
+    def pct(k, n):
+        return f"{k}/{n} ({100 * k / n:.0f}%)" if n else "0/0"
+
+    n, awarded, c = st["extracted"], st["awarded"], st["communes"]
+    print(f"Announcements stored: {st['notices']}; extracted: {n} ({st['model']}, {st['prompt_version']})")
+    if not n:
+        return
+    print(f"Text is an award result:            {pct(st['award'], n)}")
+    print(f"Construction works (LLM judgement): {pct(st['construction'], n)}")
     print(f"At least one awarded lot:           {pct(awarded, n)}")
-    print(f"  of those, every winner grounded:  {pct(winner_ok, awarded)}")
-    print(f"  of those, every amount grounded:  {pct(amount_ok, awarded)}")
-    print(f"  winner + amount grounded:         {pct(all_ok, awarded)}")
-    print(f"  locality named and grounded:      {pct(loc_ok, awarded)}")
-    print(f"    more precise than the province: {pct(loc_fine, awarded)}")
-    print(f"  winner + amount + locality named: {pct(usable, awarded)}")
-    print(f"  (place is Casablanca prefecture, itself one commune: {pct(casa_only, awarded)})")
+    print(f"  of those, every winner grounded:  {pct(st['winner_ok'], awarded)}")
+    print(f"  of those, every amount grounded:  {pct(st['amount_ok'], awarded)}")
+    print(f"  winner + amount grounded:         {pct(st['winner_amount_ok'], awarded)}")
+    print(f"  locality named and grounded:      {pct(st['locality_ok'], awarded)}")
+    print(f"    more precise than the province: {pct(st['locality_fine'], awarded)}")
+    print(f"  winner + amount + locality named: {pct(st['usable_named'], awarded)}")
+    print(f"  (place is Casablanca prefecture, itself one commune: {pct(st['casa_only'], awarded)})")
     print("Commune matched to the HCP seed (seed/communes.csv), of notices with an awarded lot:")
-    print(f"  matched a seed commune:           {pct(outcomes.get('commune', 0), awarded)}   "
-          + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
-    if other_province:
-        print(f"    in another province of the region than the portal says: {other_province}")
-    print(f"  province only (no commune named): {pct(outcomes.get('province_only', 0), awarded)}")
-    print(f"  named but not in the seed:        {pct(outcomes.get('unmatched', 0), awarded)}"
-          + (f"   {sorted(set(unmatched))[:10]}" if unmatched else ""))
-    print(f"  no place named in the text:       {pct(outcomes.get('none', 0), awarded)}")
-    print(f"  winner + amount + seed commune:   {pct(commune_usable, awarded)}   (PRD gate: >= 80%)")
-    if delays:
-        print(f"Bid opening -> result online: {len(delays)} timed, median {statistics.median(delays):.0f} days, "
-              f"p90 {sorted(delays)[int(0.9 * (len(delays) - 1))]} days")
+    print(f"  matched a seed commune:           {pct(c['commune'], awarded)}   "
+          + ", ".join(f"{k} {v}" for k, v in sorted(st["commune_kinds"].items())))
+    if st["other_province"]:
+        print(f"    in another province of the region than the portal says: {st['other_province']}")
+    print(f"  province only (no commune named): {pct(c['province_only'], awarded)}")
+    print(f"  named but not in the seed:        {pct(c['unmatched'], awarded)}"
+          + (f"   {sorted(set(st['unmatched_names']))[:10]}" if st["unmatched_names"] else ""))
+    print(f"  no place named in the text:       {pct(c['none'], awarded)}")
+    print(f"  winner + amount + seed commune:   {pct(st['gate'], awarded)}   (PRD gate: >= 80%)")
+    d = st["delays"]
+    if d:
+        print(f"Bid opening -> result online: {len(d)} timed, median {statistics.median(d):.0f} days, "
+              f"p90 {sorted(d)[int(0.9 * (len(d) - 1))]} days")
 
 
 if __name__ == "__main__":

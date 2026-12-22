@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline monitor</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
+    --accent: #2f6f5e; --accent-soft: #d9ebe5; --warn: #a15c07; --warn-soft: #f6e7d2; --bad: #a3322a; --bad-soft: #f5dcd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9a9993; --line: #33332f;
+      --accent: #6cc3a6; --accent-soft: #23362f; --warn: #e3a556; --warn-soft: #3a2d1b; --bad: #ef8a80; --bad-soft: #3d2220;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; vertical-align: 1px; }
+  .dot.live { background: var(--accent); } .dot.err { background: var(--bad); }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+  .span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+  .span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; }
+  @media (max-width: 860px) { .span-7, .span-5, .span-8, .span-4 { grid-column: span 12; } }
+  .run-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .big { font-size: 30px; font-weight: 650; letter-spacing: -.01em; }
+  .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 12px 0 8px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+  .kv { display: flex; gap: 22px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .kv b { color: var(--ink); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .v { font-size: 22px; font-weight: 650; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  .tile.gate { border-color: var(--accent); background: var(--accent-soft); }
+  .tile.gate.below { border-color: var(--warn); background: var(--warn-soft); }
+  .funnel .row { display: grid; grid-template-columns: 130px 1fr 48px; gap: 10px; align-items: center; margin: 6px 0; }
+  .funnel .track { height: 16px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .funnel .track span { display: block; height: 100%; background: var(--accent); opacity: .85; }
+  .funnel .n { text-align: right; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .ok { background: var(--accent-soft); color: var(--accent); }
+  .warn { background: var(--warn-soft); color: var(--warn); }
+  .bad { background: var(--bad-soft); color: var(--bad); }
+  .muted { color: var(--muted); }
+  td.buyer { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .x { color: var(--bad); font-weight: 600; }
+  .err-box { background: var(--bad-soft); color: var(--bad); padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Pipeline monitor</h1>
+    <div class="meta"><span id="dot" class="dot"></span><span id="updated">connecting…</span></div>
+  </header>
+  <div id="error" class="err-box"></div>
+
+  <div class="grid">
+    <section class="card span-12">
+      <div class="run-head">
+        <h2>Tender extraction</h2>
+        <span class="meta" id="run-model"></span>
+      </div>
+      <div class="run-head">
+        <div><span class="big" id="run-count">–</span> <span class="muted" id="run-of"></span></div>
+        <span id="run-state"></span>
+      </div>
+      <div class="bar"><span id="run-bar" style="width:0"></span></div>
+      <div class="kv">
+        <span>Rate <b id="run-rate">–</b></span>
+        <span>Remaining <b id="run-pending">–</b></span>
+        <span>ETA <b id="run-eta">–</b></span>
+        <span>Last result <b id="run-last">–</b></span>
+      </div>
+    </section>
+
+    <section class="card span-7">
+      <h2>Milestone-4 gate <span class="muted" style="text-transform:none;letter-spacing:0">· notices with an awarded lot, refreshed each minute</span></h2>
+      <div class="tiles" id="gate"></div>
+    </section>
+
+    <section class="card span-5">
+      <h2>Tender funnel</h2>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="card span-12">
+      <h2>Latest extractions</h2>
+      <table>
+        <thead><tr><th>Reference</th><th>Buyer</th><th>Outcome</th><th>Winner</th><th class="num">Amount (MAD)</th><th>Place</th><th class="num">When</th></tr></thead>
+        <tbody id="latest"></tbody>
+      </table>
+    </section>
+
+    <section class="card span-8">
+      <h2>Sources and tables</h2>
+      <table>
+        <thead><tr><th>Data</th><th>Pipeline</th><th class="num">Rows</th><th class="num">Last hour</th><th class="num">24 h</th><th class="num">Last write</th><th></th></tr></thead>
+        <tbody id="tables"></tbody>
+      </table>
+    </section>
+
+    <section class="card span-4">
+      <h2>Graph nodes</h2>
+      <table><tbody id="graph"></tbody></table>
+      <h2 style="margin-top:18px">Extraction runs</h2>
+      <table><tbody id="runs"></tbody></table>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-US");
+const pct = (k, n) => n ? Math.round(100 * k / n) + "%" : "–";
+
+function ago(iso) {
+  if (!iso) return "never";
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return Math.max(0, Math.round(s)) + " s ago";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 172800) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " d ago";
+}
+
+function render(d) {
+  const t = d.tenders, f = t.funnel;
+  $("run-model").textContent = `${t.model} · ${t.prompt_version}`;
+  $("run-count").textContent = fmt(f.extracted);
+  $("run-of").textContent = `of ${fmt(f.with_text)} notices with text`;
+  $("run-bar").style.width = (f.with_text ? 100 * f.extracted / f.with_text : 0) + "%";
+  $("run-rate").textContent = t.rate_per_min ? t.rate_per_min.toFixed(1) + " / min" : "idle";
+  $("run-pending").textContent = fmt(t.pending);
+  $("run-eta").textContent = t.eta_min != null ? `~${t.eta_min} min` : (t.pending ? "stalled or not running" : "done");
+  $("run-last").textContent = ago(t.last_extraction);
+  const active = t.last_extraction && (Date.now() - new Date(t.last_extraction)) < 5 * 60e3;
+  $("run-state").innerHTML = t.pending === 0 ? '<span class="pill ok">complete</span>'
+    : active ? '<span class="pill ok">running</span>' : '<span class="pill warn">not running</span>';
+
+  const g = d.gate;
+  if (g && !g.error) {
+    const a = g.awarded, c = g.communes;
+    const tiles = [
+      ["Awarded notices", fmt(a), `of ${fmt(g.extracted)} extracted`],
+      ["Winner found", pct(g.winner_ok, a), `${g.winner_ok}/${a}`],
+      ["Amount found", pct(g.amount_ok, a), `${g.amount_ok}/${a}`],
+      ["Seed commune", pct(c.commune, a), `${c.commune}/${a} · ${c.province_only} province only`],
+    ];
+    const gateOk = a && g.gate / a >= 0.8;
+    $("gate").innerHTML = tiles.map(([l, v, s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${esc(s)}</div></div>`).join("")
+      + `<div class="tile gate ${gateOk ? "" : "below"}"><div class="l">Winner + amount + commune</div><div class="v">${pct(g.gate, a)}</div><div class="l">${g.gate}/${a} · target 80%</div></div>`;
+  } else {
+    $("gate").innerHTML = `<span class="muted">${esc(g?.error || "computing…")}</span>`;
+  }
+
+  const steps = [["Notices", f.notices], ["With a file", f.with_files], ["With text", f.with_text], ["Extracted", f.extracted]];
+  const max = Math.max(1, f.notices);
+  $("funnel").innerHTML = steps.map(([l, n]) =>
+    `<div class="row"><span>${l}</span><div class="track"><span style="width:${100 * n / max}%"></span></div><span class="n">${fmt(n)}</span></div>`).join("");
+
+  $("latest").innerHTML = t.latest.map(r => {
+    const lots = r.lots.length ? r.lots : [{outcome: "–"}];
+    const aw = lots.filter(l => l.outcome === "awarded");
+    const show = aw.length ? aw : [lots[0]];
+    const winner = show.map(l => l.winner ? esc(l.winner) + (l.winner_ok ? "" : ' <span class="x" title="not found in text">✕</span>') : '<span class="muted">–</span>').join("<br>");
+    const amount = show.map(l => l.amount != null ? fmt(l.amount) + (l.amount_ok ? "" : ' <span class="x" title="not found in text">✕</span>') : '<span class="muted">–</span>').join("<br>");
+    const outcome = aw.length ? `<span class="pill ok">awarded${aw.length > 1 ? " ×" + aw.length : ""}</span>` : `<span class="pill warn">${esc(lots[0].outcome)}</span>`;
+    return `<tr><td>${esc(r.ref)}</td><td class="muted buyer" title="${esc(r.buyer)}">${esc(r.buyer)}</td><td>${outcome}</td><td>${winner}</td><td class="num">${amount}</td><td>${esc(r.locality) || '<span class="muted">–</span>'}</td><td class="num muted">${ago(r.at)}</td></tr>`;
+  }).join("") || '<tr><td colspan="7" class="muted">No extractions yet</td></tr>';
+
+  $("tables").innerHTML = d.tables.map(r => {
+    if (r.error) return `<tr><td>${esc(r.label)}</td><td class="muted">${r.pipeline}</td><td colspan="5" class="muted">${esc(r.error)}</td></tr>`;
+    const age = r.last ? (Date.now() - new Date(r.last)) / 3600e3 : Infinity;
+    const flag = r.pipeline === "seed" ? "" : r.total === 0 ? '<span class="pill bad">empty</span>'
+      : age > d.stale_hours ? `<span class="pill warn" title="nothing new for over ${d.stale_hours} h">stale</span>`
+      : r.last_hour ? '<span class="pill ok">active</span>' : "";
+    return `<tr><td>${esc(r.label)}</td><td class="muted">${r.pipeline}</td><td class="num">${fmt(r.total)}</td><td class="num">${fmt(r.last_hour)}</td><td class="num">${fmt(r.last_24h)}</td><td class="num muted">${ago(r.last)}</td><td>${flag}</td></tr>`;
+  }).join("");
+
+  $("graph").innerHTML = d.graph.error ? `<tr><td class="muted">FalkorDB unreachable: ${esc(d.graph.error)}</td></tr>`
+    : d.graph.labels.map(l => `<tr><td>${esc(l.label)}</td><td class="num">${fmt(l.count)}</td></tr>`).join("") || '<tr><td class="muted">Empty graph</td></tr>';
+  $("runs").innerHTML = t.runs.map(r => `<tr><td>${esc(r.model)}<br><span class="muted">${esc(r.prompt_version)} · ${ago(r.last)}</span></td><td class="num">${fmt(r.count)}</td></tr>`).join("");
+}
+
+async function tick() {
+  try {
+    const res = await fetch("/api/status", {cache: "no-store"});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || res.statusText);
+    render(d);
+    $("error").style.display = "none";
+    $("dot").className = "dot live";
+    $("updated").textContent = "updated " + new Date().toLocaleTimeString();
+  } catch (e) {
+    $("error").textContent = "Could not read status: " + e.message;
+    $("error").style.display = "block";
+    $("dot").className = "dot err";
+  }
+}
+tick();
+setInterval(tick, 10000);
+</script>
+</body>
+</html>

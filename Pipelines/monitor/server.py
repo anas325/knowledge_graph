@@ -1,0 +1,158 @@
+"""Local pipeline monitor: one page that shows what each pipeline wrote and how fresh it is.
+
+Read-only. Serves http://127.0.0.1:8765 (MONITOR_PORT to change), bound to localhost only.
+The page polls /api/status every 10 s; the tender gate (heavier) is recomputed at most once a minute.
+
+Usage: uv run python -m monitor.server
+"""
+
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from db import pg
+from tenders.parser import parse_list_page
+
+PORT = int(os.getenv("MONITOR_PORT", "8765"))
+PAGE = Path(__file__).with_name("index.html")
+STALE_HOURS = 48   # PRD: alert when a source returns nothing for 24-48 hours
+
+# (label, table, timestamp column, pipeline)
+TABLES = [
+    ("RSS articles", "raw_articles", "fetched_at", "rss"),
+    ("GDELT files", "gdelt_files", "processed_at", "gdelt"),
+    ("GDELT rows", "gdelt_gkg_raw", "fetched_at", "gdelt"),
+    ("Tender notices", "tender_notices_raw", "fetched_at", "tenders"),
+    ("Notice files", "tender_documents_raw", "fetched_at", "tenders"),
+    ("OCR pages", "tender_document_text", "created_at", "tenders"),
+    ("Extractions", "tender_extractions", "created_at", "tenders"),
+    ("Census rows", "census_population", "loaded_at", "seed"),
+]
+
+_gate_cache: dict = {"at": 0.0, "data": None}
+
+
+def _iso(ts):
+    return ts.isoformat() if ts else None
+
+
+def tables(conn) -> list[dict]:
+    out = []
+    for label, table, col, pipeline in TABLES:
+        try:
+            total, last, h1, h24 = conn.execute(
+                f"SELECT count(*), max({col}), count(*) FILTER (WHERE {col} > now() - interval '1 hour'), "
+                f"count(*) FILTER (WHERE {col} > now() - interval '24 hours') FROM {table}").fetchone()
+        except Exception as e:   # table missing before a pipeline's first run
+            out.append({"label": label, "table": table, "pipeline": pipeline, "error": str(e).splitlines()[0]})
+            continue
+        out.append({"label": label, "table": table, "pipeline": pipeline, "total": total,
+                    "last": _iso(last), "last_hour": h1, "last_24h": h24})
+    return out
+
+
+def tenders(conn) -> dict:
+    from tenders.extract import PROMPT_VERSION, _llm_cfg
+    model = _llm_cfg(None)["model"]
+    q = lambda sql, *a: conn.execute(sql, a).fetchone()[0]
+    with_files = q("SELECT count(DISTINCT (org_acronyme, ref_consultation)) FROM tender_documents_raw")
+    with_text = q("""SELECT count(DISTINCT (d.org_acronyme, d.ref_consultation)) FROM tender_documents_raw d
+                     JOIN tender_document_text t ON t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis""")
+    extracted = q("SELECT count(*) FROM tender_extractions WHERE model = %s AND prompt_version = %s",
+                  model, PROMPT_VERSION)
+    recent = conn.execute(
+        """SELECT count(*) FILTER (WHERE created_at > now() - interval '10 minutes'), max(created_at)
+           FROM tender_extractions WHERE model = %s AND prompt_version = %s""", (model, PROMPT_VERSION)).fetchone()
+    latest = conn.execute(
+        """SELECT n.list_html, e.created_at, e.result
+           FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
+           WHERE e.model = %s AND e.prompt_version = %s
+           ORDER BY e.created_at DESC LIMIT 8""", (model, PROMPT_VERSION)).fetchall()
+    runs = conn.execute(
+        """SELECT model, prompt_version, count(*), max(created_at) FROM tender_extractions
+           GROUP BY 1, 2 ORDER BY max(created_at) DESC""").fetchall()
+    per_min = recent[0] / 10
+    pending = max(with_text - extracted, 0)
+    return {
+        "model": model, "prompt_version": PROMPT_VERSION,
+        "funnel": {"notices": q("SELECT count(*) FROM tender_notices_raw"), "with_files": with_files,
+                   "with_text": with_text, "extracted": extracted},
+        "rate_per_min": per_min, "pending": pending,
+        "eta_min": round(pending / per_min) if per_min and pending else None,
+        "last_extraction": _iso(recent[1]),
+        "latest": [{
+            "ref": card.reference, "buyer": card.buyer, "at": _iso(at), "locality": r.get("locality"),
+            "lots": [{"outcome": l["outcome"], "winner": l["winner"], "amount": l["amount_mad"],
+                      "winner_ok": l["winner_grounded"], "amount_ok": l["amount_grounded"]} for l in r["lots"]],
+        } for list_html, at, r in latest for card in [parse_list_page(f"<div>{list_html}</div>")[0]]],
+        "runs": [{"model": m, "prompt_version": p, "count": c, "last": _iso(t)} for m, p, c, t in runs],
+    }
+
+
+def gate() -> dict | None:
+    if time.time() - _gate_cache["at"] > 60:
+        from tenders.extract import gate_stats
+        st = gate_stats()
+        st.pop("delays", None)
+        _gate_cache.update(at=time.time(), data=st)
+    return _gate_cache["data"]
+
+
+def graph() -> dict:
+    try:
+        from db.db import get_graph
+        res = get_graph().query("MATCH (n) RETURN labels(n)[0] AS label, count(n) ORDER BY count(n) DESC")
+        return {"labels": [{"label": l, "count": c} for l, c in res.result_set]}
+    except Exception as e:
+        return {"error": str(e).splitlines()[0]}
+
+
+def status() -> dict:
+    with pg.connect() as conn:
+        out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
+               "tables": tables(conn), "tenders": tenders(conn)}
+    try:
+        out["gate"] = gate()
+    except Exception as e:
+        out["gate"] = {"error": str(e).splitlines()[0]}
+    out["graph"] = graph()
+    return out
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/":
+            self._send(200, "text/html; charset=utf-8", PAGE.read_bytes())
+        elif self.path == "/api/status":
+            try:
+                body, code = json.dumps(status(), default=str).encode(), 200
+            except Exception as e:
+                body, code = json.dumps({"error": str(e)}).encode(), 500
+            self._send(code, "application/json", body)
+        else:
+            self._send(404, "text/plain", b"not found")
+
+    def _send(self, code, ctype, body):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):   # keep stdout quiet; errors still raise
+        pass
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"Pipeline monitor on http://127.0.0.1:{PORT} (Ctrl+C to stop)")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
