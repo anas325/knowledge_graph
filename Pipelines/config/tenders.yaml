@@ -30,3 +30,4 @@ llm:
   model: gemma4:e4b
   request_timeout: 300
   max_text_chars: 12000      # notice text sent per call (first pages first)
+  reasoning_effort: none     # thinking off: 4x faster on gemma4:e4b, no better answers in tests
