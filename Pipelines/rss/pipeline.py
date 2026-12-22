@@ -8,8 +8,10 @@ Moroccan media RSS pipeline entry point.
 Usage:
     cd Pipelines
     uv run python -m rss.pipeline
+    uv run python -m rss.pipeline --no-extract   # fetch and store only, no LLM
 """
 
+import argparse
 import os
 import time
 from pathlib import Path
@@ -35,7 +37,7 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-def main() -> None:
+def main(extract: bool = True) -> None:
     config = load_config()
     llm_cfg = config.get("llm", {})
     inter_article_delay: float = llm_cfg.get("inter_article_delay", 0)
@@ -65,6 +67,9 @@ def main() -> None:
         print(f"  {inserted} new raw articles stored, {len(articles)} articles upserted in the graph.\n")
 
         # --- Phase 2: extraction ---
+        if not extract:
+            print("Extraction skipped (--no-extract). Done.")
+            return
         print("Phase 2 — Running LLM extraction...")
         to_analyze = get_unanalyzed_articles(graph)
         texts = load_full_texts(conn, [a.url for a in to_analyze])
@@ -91,7 +96,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    missing = [v for v in ("OPENROUTER_API_KEY", "FALKORDB_PASSWORD", "DATABASE_URL") if not os.getenv(v)]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-extract", action="store_true", help="fetch and store only; skip the LLM step")
+    args = ap.parse_args()
+    required = ["FALKORDB_PASSWORD", "DATABASE_URL"] + ([] if args.no_extract else ["OPENROUTER_API_KEY"])
+    missing = [v for v in required if not os.getenv(v)]
     if missing:
         raise SystemExit(f"Missing environment variables: {', '.join(missing)}")
-    main()
+    main(extract=not args.no_extract)

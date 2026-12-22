@@ -1,0 +1,32 @@
+# National tender portal (marchespublics.gov.ma) scraper.
+# The portal is open daily 07:30-midnight (Morocco time); outside those hours it returns 503.
+base_url: https://www.marchespublics.gov.ma/index.php
+user_agent: "Morocco-KG-Bot/1.0 (research; polite crawl)"
+delay_seconds: 3           # pause before every request
+request_timeout: 60
+page_size: 50              # portal allows 10, 20 or 50
+
+search:
+  announce_type: 4         # 4 = Annonce de résultat définitif (2 info, 5 extrait de PV, 6 rapport d'achèvement)
+  category: 1              # 1 = Travaux, 2 = Fournitures, 3 = Services
+  # No date filter: the portal ignores the form's dates for announcements and lists every
+  # result still on display (newest first). The report shows the actual date range.
+  # Lieu d'exécution: portal geo IDs (level N2 = province/prefecture), Casablanca-Settat region.
+  places:
+    6540: CASABLANCA
+    6549: MOHAMMADIA
+    6550: EL JADIDA
+    6551: NOUACEUR
+    6552: MEDIOUNA
+    6553: BENSLIMANE
+    6554: BERRECHID
+    6555: SETTAT
+    6556: SIDI BENNOUR
+
+# Field extraction from notice text (tenders/extract.py). Any OpenAI-compatible endpoint;
+# api key from OPENROUTER_API_KEY if set (Ollama ignores it).
+llm:
+  base_url: http://localhost:11434/v1
+  model: gemma4:e4b
+  request_timeout: 300
+  max_text_chars: 12000      # notice text sent per call (first pages first)

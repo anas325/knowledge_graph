@@ -12,3 +12,6 @@ wheels/
 
 # Harvested archives
 backfill/data/
+
+# Tesseract language data (downloaded, not code)
+Pipelines/tessdata/

@@ -12,8 +12,9 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
+3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. Pulling winner, amount and dates out of that text is not built yet.
 
-**Not built yet (see the PRD milestones):** tender portal pipeline, commune/sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
+**Not built yet (see the PRD milestones):** field extraction from tender notice text and graph loading for tenders, commune/sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
 The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
 
@@ -27,6 +28,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 ├── Pipelines/                 # uv-managed Python project (3.12)
 │   ├── config/rss_feeds.yaml  # feeds + LLM settings
 │   ├── config/gdelt.yaml      # GDELT base URL, lookback, Morocco filter
+│   ├── config/tenders.yaml    # tender portal: politeness, search filters, place IDs
 │   ├── common/names.py        # normalize_name(): shared entity key for all pipelines
 │   ├── db/
 │   │   ├── db.py              # FalkorDB client + unique-constraint helper
@@ -44,6 +46,12 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── fetcher.py         # 15-min file timestamps + download
 │   │   ├── parser.py          # GKG row parser + Morocco filter
 │   │   └── loader.py          # raw rows + file state (PostgreSQL), graph writes
+│   ├── tenders/
+│   │   ├── pipeline.py        # entry point: search → detail pages → notice files → raw store; --report
+│   │   ├── portal.py          # HTTP client: PRADO postback search/paging, detail + file GETs
+│   │   ├── parser.py          # result cards + detail pages (re-runnable on stored HTML)
+│   │   ├── ocr.py             # notice files → page text (pdf text layer, else Tesseract OCR)
+│   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL
@@ -53,13 +61,20 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 
 ```bash
 # Local FalkorDB + PostgreSQL (needs FALKORDB_PASSWORD and POSTGRES_PASSWORD in the environment or services/.env)
-cd services && docker compose up -d   # FalkorDB localhost:6379 (UI http://localhost:3000), Postgres localhost:5432
+# Postgres host port is POSTGRES_PORT in services/.env (default 5432; set e.g. 5433 if 5432 is taken, and match DATABASE_URL)
+cd services && docker compose up -d   # FalkorDB localhost:6379 (UI http://localhost:3000), Postgres localhost:${POSTGRES_PORT}
 
 # Live media pipeline (resumable; poll at least every 30 min, feeds keep only ~10 items)
 cd Pipelines && uv run python -m rss.pipeline
+cd Pipelines && uv run python -m rss.pipeline --no-extract   # fetch + store only, no LLM key needed
 
 # Live GDELT pipeline (resumable; --lookback-hours N to catch up)
 cd Pipelines && uv run python -m gdelt.pipeline
+
+# Tender portal (resumable; portal open 07:30-midnight Morocco time; 3 s between requests)
+cd Pipelines && uv run python -m tenders.pipeline --limit 200   # newest results first; --limit 0 = all on display
+cd Pipelines && uv run python -m tenders.pipeline --report      # what the stored sample contains
+cd Pipelines && uv run python -m tenders.ocr                    # text of stored notices (needs Tesseract)
 ```
 
 No scheduler exists yet; runs are manual.
@@ -75,14 +90,16 @@ Set in `Pipelines/.env` (never commit):
 | `FALKORDB_PASSWORD`  | Required                                                             |
 | `FALKORDB_GRAPH`     | Graph name, defaults to `knowledge_graph`                            |
 | `FALKORDB_SSL`       | `true` for managed instances that require TLS                        |
-| `DATABASE_URL`       | Required. Local: `postgresql://kg:<POSTGRES_PASSWORD>@localhost:5432/knowledge_graph` |
+| `DATABASE_URL`       | Required. Local: `postgresql://kg:<POSTGRES_PASSWORD>@localhost:<POSTGRES_PORT>/knowledge_graph` |
 | `OPENROUTER_API_KEY` | Required by the RSS pipeline startup check                           |
+| `TESSERACT_CMD`      | Optional path to tesseract; default PATH, then `C:\Program Files\Tesseract-OCR` |
+| `TESSDATA_PREFIX`    | Optional; defaults to `Pipelines/tessdata` (gitignored: fra, ara, eng, osd from tessdata_fast) |
 
 The LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml`. It currently points at a local Ollama endpoint; switch `base_url` to OpenRouter or another OpenAI-compatible API for cloud runs.
 
 ## Storage
 
-- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as does `tender_document_text` (page text per document, zip member and engine; derived, but append-only so every value traces to the engine that produced it). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 
@@ -127,7 +144,7 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 Nothing is deployed yet; design choices should keep these paths open:
 
 - **Config via environment only.** All endpoints and credentials come from env vars (12-factor). Do not hardcode hosts or read local-only paths; `services/` credentials come from `FALKORDB_PASSWORD` and `POSTGRES_PASSWORD`, never literals.
-- **FalkorDB:** FalkorDB Cloud or a container (single instance, persistent volume at `/var/lib/falkordb/data`). Set the `FALKORDB_*` variables and `FALKORDB_SSL=true`. Several jobs may write at once; all writes are idempotent MERGEs. FalkorDB implements a subset of Cypher, so test new queries against it, not against Neo4j docs.
+- **FalkorDB:** FalkorDB Cloud or a container (single instance, persistent volume at `/var/lib/falkordb/data`). Set the `FALKORDB_*` variables and `FALKORDB_SSL=true`. Several jobs may write at once; all writes are idempotent MERGEs. FalkorDB implements a subset of Cypher, so test new queries against it, not against Neo4j docs (for example, `exists()` does not accept a pattern; match the pattern instead).
 - **PostgreSQL:** any managed Postgres (14+, for `CREATE OR REPLACE TRIGGER`); set `DATABASE_URL`.
 - **Compute:** pipelines are stateless, resumable batch jobs, so they fit scheduled container jobs (Cloud Run Jobs, ECS/Fargate scheduled tasks, Kubernetes CronJob). `Pipelines/Dockerfile` is the deployable image. Do not add a long-running orchestrator unless job dependencies justify it.
 - **MCP server:** the PRD starts local (Claude Code). Claude on the web needs an online server with authentication; that is an open question in the PRD.

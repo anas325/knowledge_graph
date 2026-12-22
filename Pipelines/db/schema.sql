@@ -29,6 +29,55 @@ CREATE TABLE IF NOT EXISTS gdelt_files (
     processed_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Tender portal (marchespublics.gov.ma). One row per announcement, keyed like the portal.
+CREATE TABLE IF NOT EXISTS tender_notices_raw (
+    org_acronyme     text NOT NULL,         -- portal organisation code, e.g. g3h
+    ref_consultation text NOT NULL,         -- portal announcement id, e.g. 1065938
+    announce_type    integer NOT NULL,      -- search filter used (4 = résultat définitif)
+    list_html        text NOT NULL,         -- the search-result card, as served
+    detail_html      text NOT NULL,         -- the detail page, as served
+    fetched_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, ref_consultation)
+);
+
+-- Files attached to an announcement (result notices are usually PDFs, often scanned).
+CREATE TABLE IF NOT EXISTS tender_documents_raw (
+    org_acronyme     text NOT NULL,
+    ref_consultation text NOT NULL,
+    id_avis          text NOT NULL,
+    file_name        text,
+    content          bytea NOT NULL,
+    sha256           text NOT NULL,
+    fetched_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, id_avis)
+);
+CREATE INDEX IF NOT EXISTS tender_documents_raw_notice_idx
+    ON tender_documents_raw (org_acronyme, ref_consultation);
+
+-- Text read from tender documents, one row per page. Derived, but kept append-only so a
+-- result can always be traced to the engine and settings that produced it.
+CREATE TABLE IF NOT EXISTS tender_document_text (
+    org_acronyme text    NOT NULL,
+    id_avis      text    NOT NULL,          -- tender_documents_raw row
+    member       text    NOT NULL DEFAULT '', -- file inside a zip, '' for the document itself
+    page         integer NOT NULL,          -- 1-based
+    engine       text    NOT NULL,          -- e.g. "tesseract 5.4.0 fra+ara 300dpi" or "pdf-text"
+    text         text    NOT NULL,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, id_avis, member, page, engine)
+);
+
+-- Award facts extracted from notice text by an LLM, with per-value grounding flags.
+CREATE TABLE IF NOT EXISTS tender_extractions (
+    org_acronyme     text  NOT NULL,
+    ref_consultation text  NOT NULL,
+    model            text  NOT NULL,
+    prompt_version   text  NOT NULL,
+    result           jsonb NOT NULL,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, ref_consultation, model, prompt_version)
+);
+
 CREATE OR REPLACE FUNCTION forbid_raw_update() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'table % is append-only', TG_TABLE_NAME;
@@ -39,3 +88,11 @@ CREATE OR REPLACE TRIGGER raw_articles_append_only
     BEFORE UPDATE ON raw_articles FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER gdelt_gkg_raw_append_only
     BEFORE UPDATE ON gdelt_gkg_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_notices_raw_append_only
+    BEFORE UPDATE ON tender_notices_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_documents_raw_append_only
+    BEFORE UPDATE ON tender_documents_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_document_text_append_only
+    BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_extractions_append_only
+    BEFORE UPDATE ON tender_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();

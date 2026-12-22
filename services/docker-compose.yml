@@ -12,7 +12,7 @@ services:
   postgres:
     image: postgres:17
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"   # host port; set POSTGRES_PORT if 5432 is taken
     environment:
       POSTGRES_DB: knowledge_graph
       POSTGRES_USER: kg
