@@ -46,7 +46,7 @@ from seed.match import match_commune
 from tenders.parser import parse_detail, parse_list_page
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "tenders.yaml"
-PROMPT_VERSION = "award-v7"   # bump when the prompt or the grounding rules change
+PROMPT_VERSION = "award-v8"   # bump when the prompt, the grounding rules or the OCR text change
 
 
 # --- LLM output schema -----------------------------------------------------------

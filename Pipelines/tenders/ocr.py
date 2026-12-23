@@ -1,7 +1,7 @@
 """
 Read the text of stored tender documents into tender_document_text, one row per page.
 
-- PDFs with a text layer: the text is extracted directly (engine "pdf-text cells"), except pages
+- PDFs with a text layer: the text is extracted directly (engine "pdf-text cells v2"), except pages
   that are a full-page image: there the layer is the scanner's own poor OCR, so they are read as scans.
 - Scanned PDFs and images: pages are rendered at OCR_DPI and read by Tesseract. Tesseract's
   orientation detection (osd) runs first; a page scanned sideways or upside down is turned
@@ -51,7 +51,7 @@ from tenders.tables import table_text
 OCR_LANGS = "fra+ara"
 OCR_DPI = 300
 CELL_LANGS = "fra"        # table cells: names, dates and numbers in Latin script
-PDF_ENGINE = "pdf-text cells"
+PDF_ENGINE = "pdf-text cells v2"   # v2: disputed amounts are read again (tables.py)
 MIN_TEXT_CHARS = 200     # below this a PDF page set counts as scanned
 SCAN_IMAGE_SHARE = 0.6   # a page with one image covering more than this is a scan
 WORKERS = max(1, min(4, (os.cpu_count() or 2) // 2))   # documents read at once
@@ -77,7 +77,7 @@ def tessdata_dir() -> str:
 def engine_label(cmd: str) -> str:
     out = subprocess.run([cmd, "--version"], capture_output=True, text=True).stdout
     m = re.search(r"(\d+\.\d+\.\d+)", out)   # "tesseract v5.4.0.20240606" -> "5.4.0"
-    return f"tesseract {m.group(1) if m else '?'} {OCR_LANGS} {OCR_DPI}dpi cells"
+    return f"tesseract {m.group(1) if m else '?'} {OCR_LANGS} {OCR_DPI}dpi cells v2"
 
 
 def _png(img: Image.Image) -> bytes:
@@ -126,7 +126,7 @@ def ocr_page(img: Image.Image, cmd: str, engine: str) -> tuple[str, str]:
 
 def with_tables(img: Image.Image, text: str, cmd: str) -> str:
     """Page text preceded by its ruled tables, read cell by cell."""
-    rows = table_text(img, lambda cell: ocr_image(cell, cmd, CELL_LANGS, psm=6))
+    rows = table_text(img, lambda cell: ocr_image(cell, cmd, CELL_LANGS, psm=6), text)
     return f"{rows}\n\n{text}" if rows else text
 
 

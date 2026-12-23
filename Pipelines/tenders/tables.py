@@ -24,6 +24,7 @@ MAX_CELL_PAGE_SHARE = 0.25    # larger boxes are page frames, not cells
 MAX_CELLS = 120               # more than this is noise or a bill of quantities, not an award table
 ROW_TOLERANCE = 30            # cells whose tops differ by less are on the same row
 MAX_SKEW_DEG = 6
+REREAD_SCALE = 0.75           # Tesseract can misread a digit at one size and not at another
 
 Cell = tuple[int, int, int, int]   # x, y, width, height
 
@@ -93,14 +94,38 @@ def _labels(cell: Cell, header: list[tuple[Cell, str]]) -> str:
     return " + ".join(over)
 
 
-def table_text(img: Image.Image, read_cell: Callable[[Image.Image], str]) -> str:
-    """Labelled rows of the ruled tables on an upright page, or '' when no grid is found."""
+_AMOUNT = re.compile(r"\d[\d .,]*\d")
+
+
+def _amounts_in(cell: str, page_text: str) -> bool:
+    """True if every amount in the cell (5 digits or more) also appears in the whole-page text."""
+    page = re.sub(r"(?<=\d)[ .,]+(?=\d)", "", page_text)
+    amounts = [re.sub(r"\D", "", a) for a in _AMOUNT.findall(cell)]
+    return all(a in page for a in amounts if len(a) >= 5)
+
+
+def table_text(img: Image.Image, read_cell: Callable[[Image.Image], str], page_text: str = "") -> str:
+    """Labelled rows of the ruled tables on an upright page, or '' when no grid is found.
+
+    A cell whose amount is not in page_text (the whole-page reading) is read again at a smaller size;
+    that reading is used only if the whole page confirms it, so two readings of three must agree.
+    """
     gray = _deskew(np.array(img.convert("L")))
     page = Image.fromarray(gray)
 
     def read(cells: list[Cell]) -> list[str]:
-        return [" ".join(read_cell(page.crop((x + 3, y + 3, x + w - 3, y + h - 3))).split())
-                for x, y, w, h in cells]
+        texts = []
+        for x, y, w, h in cells:
+            crop = page.crop((x + 3, y + 3, x + w - 3, y + h - 3))
+            text = " ".join(read_cell(crop).split())
+            if page_text and not _amounts_in(text, page_text):
+                smaller = crop.resize((int(crop.width * REREAD_SCALE), int(crop.height * REREAD_SCALE)),
+                                      Image.Resampling.LANCZOS)
+                again = " ".join(read_cell(smaller).split())
+                if _AMOUNT.search(again) and _amounts_in(again, page_text):
+                    text = again
+            texts.append(text)
+        return texts
 
     # Clean lines, then faint or broken ones. The pass that closes more cells is tried first; the
     # other is the fallback, because the faint pass can also pick up noise.

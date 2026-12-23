@@ -193,7 +193,7 @@ def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], t
     # Portal places are sometimes wrong: look in the rest of the region before giving up.
     regions = {r["region_code"] for r in rows}
     cands, how = _lookup(key, [r for r in _rows() if r["region_code"] in regions])
-    if cands:
+    if cands and how != "fuzzy":   # "Ouled Ziane" (Casablanca bus station) is not "Ouled Zidane" (Berrechid)
         return _pick(cands, f"{how}, other province ({cands[0]['province']})")
 
     if key in _AREAS or key in {place_key(r["region"]) for r in _rows()}:
@@ -305,7 +305,8 @@ def match_commune(locality: str | None, provinces: list[str], text: str = "", bu
             m = Match(named.outcome, named.code, named.name, named.kind, f"commune named in text ({named.how})")
         elif own:
             m = Match(own.outcome, own.code, own.name, own.kind, f"buyer is the commune ({own.how})")
-    if m.outcome in ("none", "unmatched"):
+    # A region ("Casablanca-Settat") or a place outside it (the buyer's head office) is no better than none.
+    if m.outcome in ("none", "unmatched", "region", "outside_region"):
         m = _province_in_text(text, wanted, by_province) or _portal_place(objet, wanted, by_province) or m
     return m
 
