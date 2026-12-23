@@ -159,11 +159,11 @@ function render(d) {
       ["Awarded notices", fmt(a), `of ${fmt(g.extracted)} extracted`],
       ["Winner found", pct(g.winner_ok, a), `${g.winner_ok}/${a}`],
       ["Amount found", pct(g.amount_ok, a), `${g.amount_ok}/${a}`],
-      ["Seed commune", pct(c.commune, a), `${c.commune}/${a} · ${c.province_only} province only`],
+      ["Seed commune", pct(c.commune, a), `${c.commune}/${a} · ${c.province_only} province level`],
     ];
     const gateOk = a && g.gate / a >= 0.8;
     $("gate").innerHTML = tiles.map(([l, v, s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${esc(s)}</div></div>`).join("")
-      + `<div class="tile gate ${gateOk ? "" : "below"}"><div class="l">Winner + amount + commune</div><div class="v">${pct(g.gate, a)}</div><div class="l">${g.gate}/${a} · target 80%</div></div>`;
+      + `<div class="tile gate ${gateOk ? "" : "below"}"><div class="l">Winner + amount + commune or province</div><div class="v">${pct(g.gate, a)}</div><div class="l">${g.gate}/${a} · target 80%</div></div>`;
   } else {
     $("gate").innerHTML = `<span class="muted">${esc(g?.error || "computing…")}</span>`;
   }

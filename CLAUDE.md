@@ -12,7 +12,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
-3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate, matching each extracted locality to a seed commune with `seed/match.py`.
+3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`.
 
 4. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
 
@@ -61,7 +61,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── build_communes.py  # HCP population-légale workbook -> communes.csv (source URL in the docstring)
 │   │   ├── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
 │   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
-│   │   └── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
+│   │   ├── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
+│   │   └── facility_aliases.csv  # hand-checked facilities (stadium, logistics centre...) -> commune, each with a source
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB)
 │   │   └── index.html         # the page: extraction progress/ETA, gate, tender funnel, table freshness, graph counts

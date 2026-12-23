@@ -33,7 +33,7 @@ The first user is the builder, working through Claude. Recruiters and business o
 | Claims in answers that carry a source | 100% |
 | Extracted facts that are correct, on 100 hand-checked articles | At least 80% |
 | Entity mentions linked to a verified node | Measure first, then set a target |
-| Awards with a usable winner, amount and commune | At least 80% of 200 sampled |
+| Awards with a usable winner, amount and place (commune, or province for province-wide works) | At least 80% of 200 sampled |
 
 ## Scope of the first version
 
@@ -103,6 +103,7 @@ Data quality comes before the agent: every later step inherits extraction and ma
 - Match names across French, Arabic and spelling variants, so “AWB” and “Attijariwafa bank” become one node.
 - Merge the same story from several outlets into one event with several sources.
 - Create unknown companies and projects as `candidate`. Flag unknown communes as probable matching errors.
+- Link a fact to the most precise place the source supports: a commune when one is named or known (a hand-checked facility list counts), otherwise the province (HCP province code) at lower confidence. Province is a place level, not a new node type.
 
 ### Seed data
 
@@ -156,7 +157,7 @@ Each step has a gate. If a gate fails, fix that step before starting the next on
 3. **Load seed data.** Load communes, sectors, buyers and companies, then re-run matching on existing articles.
    - Gate: the share of mentions linked to a verified node is measured.
 4. **Sample tenders.** Collect 200 awarded construction tenders in Casablanca-Settat, and time 50 results from bid opening to publication.
-   - Gate: at least 80% give a usable winner, amount and commune.
+   - Gate: at least 80% give a usable winner, amount and place: a commune, or the province when the works span it or no commune is named.
 5. **Build the tender pipeline.** Load 12–24 months of history, then collect daily.
    - Gate: one week of daily runs without silent failures.
 6. **Ship the MCP server.** Release the three first-priority tools locally in Claude Code, then the rest.

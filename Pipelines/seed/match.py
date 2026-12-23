@@ -4,9 +4,11 @@ Matching is restricted to the provinces the document is about (for tenders, the 
 of execution), so homonyms elsewhere in Morocco never match. Outcomes:
 
 - "commune":        matched a commune, préfecture d'arrondissements or arrondissement
-- "province_only":  the name is the province itself (its same-name town is not assumed, unless
-                    the province is a single commune, the buyer is the town's commune, or the
-                    text says "commune de X" / "ville de X")
+- "province_only":  the province itself (code = HCP province code, kind "province"): the place
+                    named is the province (its same-name town is not assumed, unless the province
+                    is a single commune, the buyer is the town's commune, or the text says
+                    "commune de X" / "ville de X"), or no place was given but the text says
+                    "Province de X". Counts toward the milestone-4 gate (PRD), at lower precision.
 - "multi_place":    several places (a road "Casablanca-Daourat-El Jadida", a list of communes)
 - "region":         a region, old region or area above province level ("Doukkala", "Casablanca-Settat")
 - "outside_region": a province or commune outside the document's region ("Rabat" for a Settat tender)
@@ -15,7 +17,9 @@ of execution), so homonyms elsewhere in Morocco never match. Outcomes:
 
 Names are tried as written, then without a market-day prefix ("Khmiss Zmamra" -> "Zmamra"), then
 by consonant skeleton ("Zemamra" ~ "Zmamra"). Places below commune level (districts, douars) can
-be added by hand to seed/place_aliases.csv.
+be added by hand to seed/place_aliases.csv. When the place gives no commune, a known facility named
+in the text (seed/facility_aliases.csv, each entry with its source) can: "Centre Logistique SNTL de
+Mohammedia" is in Ain Harrouda, not Mohammedia.
 """
 
 import csv
@@ -29,6 +33,7 @@ from common.names import normalize_name
 
 COMMUNES = Path(__file__).parent / "communes.csv"
 ALIASES = Path(__file__).parent / "place_aliases.csv"
+FACILITIES = Path(__file__).parent / "facility_aliases.csv"
 _FILLER = {"de", "d", "du", "des", "la", "le", "les", "l", "el", "al", "commune", "communes", "ville",
            "arrondissement", "arrondissements", "prefecture", "province", "municipalite", "ct", "c", "t",
            "zone", "industrielle", "quartier"}
@@ -41,6 +46,7 @@ _AREAS = {"doukkala", "abda", "chaouia", "ouardigha", "tadla", "grand casablanca
           "chaouia ouardigha", "casa settat", "casablanca settat"}
 _PRECISION = {"arrondissement": 0, "prefecture_arrondissements": 1, "commune": 2}
 FUZZY_CUTOFF = 0.85
+MAX_PROVINCES_FOR_TEXT_CLUES = 3   # above this the notice is multi-site; facility/province clues are skipped
 
 
 def place_key(name: str) -> str:
@@ -173,7 +179,8 @@ def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], t
             return _pick(cands, "buyer is the town's commune")
         if cands and _names_town(text, names):
             return _pick(cands, '"commune/ville de" in text')
-        return Match("province_only")
+        first = by_province[province][0]
+        return Match("province_only", first["province_code"], first["province"], "province", "province named")
 
     cands, how = _lookup(key, rows)
     if cands:
@@ -193,13 +200,71 @@ def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], t
     return Match("unmatched")
 
 
+def _flat(text: str) -> str:
+    return " " + " ".join(re.sub(r"[^a-z0-9]+", " ", normalize_name(text)).split()) + " "
+
+
+@lru_cache(maxsize=1)
+def _facilities() -> tuple[dict, ...]:
+    if not FACILITIES.exists():
+        return ()
+    with FACILITIES.open(encoding="utf-8") as f:
+        return tuple(csv.DictReader(f))
+
+
+def _facility(text: str, buyer: str, wanted: set[str]) -> Match | None:
+    """A known facility named in the text (seed/facility_aliases.csv, each entry sourced)."""
+    flat, flat_buyer = _flat(text), _flat(buyer)
+    for f in _facilities():
+        if _flat(f["facility"]) not in flat:
+            continue
+        if f["buyer"] and _flat(f["buyer"]) not in flat_buyer:
+            continue
+        if wanted and place_key(f["province"]) not in wanted:
+            continue
+        r = _by_code().get(f["code"])
+        if r:
+            return Match("commune", r["code"], r["name"], r["kind"], f"facility list ({f['confidence']})")
+    return None
+
+
+_PROVINCE_IN_TEXT = re.compile(r"\b(?:province|prefecture)\s+(?:d\s+|de\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,2})")
+
+
+def _province_in_text(text: str, wanted: set[str], by_province: dict[str, list[dict]]) -> Match | None:
+    """'... - Province d'El Jadida -' in the object or notice: the works span that province."""
+    for m in _PROVINCE_IN_TEXT.finditer(_flat(text)):
+        words = place_key(m.group(1)).split()
+        for n in range(len(words), 0, -1):
+            hit = _province_closest(" ".join(words[:n]), wanted)
+            if hit:
+                first = by_province[hit][0]
+                return Match("province_only", first["province_code"], first["province"], "province",
+                             "province named in text")
+    return None
+
+
 def match_commune(locality: str | None, provinces: list[str], text: str = "", buyer: str = "") -> Match:
-    if not locality or not place_key(locality):
-        return Match("none")
+    """Match a place to a commune; failing that, a known facility in the text; failing that, the
+    province the text names. Province-level results carry the province code (kind 'province')."""
     by_province: dict[str, list[dict]] = {}
     for r in _rows():
         by_province.setdefault(place_key(r["province"]), []).append(r)
     wanted = {k for p in provinces if (k := _closest(place_key(p), by_province))}
+    m = _match_locality(locality, wanted, by_province, text, buyer)
+    if len(wanted) > MAX_PROVINCES_FOR_TEXT_CLUES:
+        return m   # a national, multi-site notice: a facility named in it is one site among many
+    if m.outcome in ("province_only", "none", "unmatched"):
+        m = _facility(text, buyer, wanted) or m
+    if m.outcome == "none":
+        m = _province_in_text(text, wanted, by_province) or m
+    return m
+
+
+def _match_locality(locality: str | None, wanted: set[str], by_province: dict[str, list[dict]],
+                    text: str, buyer: str) -> Match:
+    if not locality or not place_key(locality):
+        return Match("none")
 
     whole = _match_one(place_key(locality), wanted, by_province, text, buyer)
     parts = [place_key(p) for p in re.split(r"\s*(?:-|,|/|;|\bet\b)\s*", normalize_name(locality))]

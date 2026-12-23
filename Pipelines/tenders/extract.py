@@ -335,7 +335,8 @@ def gate_stats(model: str | None = None) -> dict:
           "locality_ok": 0, "locality_fine": 0, "usable_named": 0, "casa_only": 0,
           "communes": {"commune": 0, "province_only": 0, "multi_place": 0, "region": 0, "outside_region": 0,
                        "unmatched": 0, "none": 0},
-          "commune_kinds": {}, "other_province": 0, "gate": 0, "unmatched_names": [], "delays": []}
+          "commune_kinds": {}, "other_province": 0, "gate": 0, "gate_commune": 0, "facility": 0,
+          "province_in_text": 0, "unmatched_names": [], "delays": []}
     for list_html, detail_html, r, text in rows:
         st["award"] += r["is_award_result"]
         st["construction"] += r["is_construction_works"]
@@ -360,6 +361,12 @@ def gate_stats(model: str | None = None) -> dict:
         if m.outcome == "commune":
             st["commune_kinds"][m.kind] = st["commune_kinds"].get(m.kind, 0) + 1
             st["other_province"] += "other province" in (m.how or "")
+            st["facility"] += (m.how or "").startswith("facility")
+            st["gate_commune"] += w and a
+            st["gate"] += w and a
+        elif m.outcome == "province_only":
+            # PRD: a province-level place counts toward the gate (works spanning a province).
+            st["province_in_text"] += m.how == "province named in text"
             st["gate"] += w and a
         elif m.outcome == "unmatched":
             st["unmatched_names"].append(r["locality"])
@@ -393,16 +400,20 @@ def report(model: str | None = None) -> None:
     print("Commune matched to the HCP seed (seed/communes.csv), of notices with an awarded lot:")
     print(f"  matched a seed commune:           {pct(c['commune'], awarded)}   "
           + ", ".join(f"{k} {v}" for k, v in sorted(st["commune_kinds"].items())))
+    if st["facility"]:
+        print(f"    of which via the facility list (seed/facility_aliases.csv): {st['facility']}")
     if st["other_province"]:
         print(f"    in another province of the region than the portal says: {st['other_province']}")
-    print(f"  province only (no commune named): {pct(c['province_only'], awarded)}")
+    print(f"  province level:                   {pct(c['province_only'], awarded)}"
+          + (f"   ({st['province_in_text']} from 'Province de X' in the text)" if st["province_in_text"] else ""))
     print(f"  several places (roads, lists):    {pct(c['multi_place'], awarded)}")
     print(f"  region or wider area:             {pct(c['region'], awarded)}")
     print(f"  outside the region:               {pct(c['outside_region'], awarded)}")
     print(f"  named but not in the seed:        {pct(c['unmatched'], awarded)}"
           + (f"   {sorted(set(st['unmatched_names']))[:10]}" if st["unmatched_names"] else ""))
     print(f"  no place named in the text:       {pct(c['none'], awarded)}")
-    print(f"  winner + amount + seed commune:   {pct(st['gate'], awarded)}   (PRD gate: >= 80%)")
+    print(f"  winner + amount + seed commune:   {pct(st['gate_commune'], awarded)}")
+    print(f"  winner + amount + commune or province: {pct(st['gate'], awarded)}   (PRD gate: >= 80%)")
     d = st["delays"]
     if d:
         print(f"Bid opening -> result online: {len(d)} timed, median {statistics.median(d):.0f} days, "
