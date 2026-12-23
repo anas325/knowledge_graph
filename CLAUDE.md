@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Read `docs/PRD.md` first.** It defines the goal, scope, rules and gated milestones. This file covers only how the code is organised.
 
+**Keep the journal.** After an important decision, a new prompt/OCR/matching version or a gate measurement, add an entry to `docs/journal/` (rules in its README) and update `tender-extraction-metrics.md`.
+
 Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news, census), linked by company and commune, queried by an AI agent through a local read-only MCP server. The first version covers construction in Casablanca-Settat. Stock-price prediction is out of scope; the repo's earlier BVC/stock code has been removed.
 
 **Built today:**
@@ -28,6 +30,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 .
 ├── docs/PRD.md                # product requirements: scope, rules, milestones
 ├── docs/backlog/              # deferred fixes and open questions, one file per item
+├── docs/journal/              # decisions, changes and measured results, one file per entry + metrics per version
 ├── Pipelines/                 # uv-managed Python project (3.12)
 │   ├── config/rss_feeds.yaml  # feeds + LLM settings
 │   ├── config/gdelt.yaml      # GDELT base URL, lookback, Morocco filter

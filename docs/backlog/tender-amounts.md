@@ -17,4 +17,4 @@ Still open:
 - **Places (2026-12-23):** the milestone-4 gate is met on the sample: 144/161, or 131/161 without the 13
   places known only from the portal. Those 13 should get lower confidence in the graph. Still at province
   level: Parc des Expositions Mohammed VI (El Jadida); press reports hint at the commune of Haouzia but
-  none states it. The 14 without a single place cover several provinces, or a place wider than the portal's.
+  none states it. The 15 without a single place cover several provinces, or a place wider than the portal's.

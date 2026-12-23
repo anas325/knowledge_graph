@@ -1,0 +1,43 @@
+# Journal
+
+What was decided, what changed and what it measured. One file per entry, named `YYYY-MM-DD-topic.md`.
+Open work goes in `docs/backlog/`; when an item is done, its outcome belongs here.
+
+**Add an entry when** a decision shapes later work, a prompt, OCR or matching version changes, a gate is
+measured, or an approach is tried and dropped. Small fixes stay in the commit message.
+
+**Rules**
+
+- Entries are history: don't rewrite an old one. If a decision is reversed, add a new entry and put
+  "Replaced by ..." at the top of the old one.
+- Give numbers as counts and percentages, with the sample and version they come from.
+- Say what was not checked. Write "not recorded" rather than guess a reason.
+- Results per extraction version go in [tender-extraction-metrics.md](tender-extraction-metrics.md), the one
+  file that is updated in place.
+
+**Template**
+
+```markdown
+# Title
+
+**Date:** YYYY-MM-DD. **Commit:** `hash`.
+
+**Decision.** What we do now.
+**Why.** The problem or evidence.
+**Result.** What was measured, before and after.
+**Limits.** What is unproven, or was rejected and why.
+```
+
+## Entries
+
+| Date | Entry |
+| --- | --- |
+| updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-23 | [Read disputed amounts a third time](2026-12-23-third-reading-of-amounts.md) |
+| 2026-12-23 | [Where a tender's place comes from](2026-12-23-place-fallbacks.md) |
+| 2026-12-23 | [Read tables cell by cell](2026-12-23-tables-cell-by-cell.md) |
+| 2026-12-23 | [A province counts as a place in the gate](2026-12-23-province-counts-as-place.md) |
+| 2026-12-22 | [HCP 2024 communes as the place seed](2026-12-22-hcp-commune-seed.md) |
+| 2026-12-22 | [Keep the portal's place out of the prompt](2026-12-22-portal-place-out-of-prompt.md) |
+| 2026-12-22 | [Use a free hosted model for extraction](2026-12-22-hosted-llm.md) |
+| 2026-12-20 | [FalkorDB for the graph, PostgreSQL for raw data](2026-12-20-storage.md) |
