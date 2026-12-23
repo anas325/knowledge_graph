@@ -241,7 +241,7 @@ def text_dates(text: str) -> set[date]:
 
 def ground(notice: AwardNotice, text: str, card) -> dict:
     dates = text_dates(text)
-    folded = _fold(text + " " + card.objet)
+    folded = " ".join(_fold(text + " " + card.objet).split())   # a name may run over two lines
     lots, seen = [], set()
     for lot in notice.lots:
         lot.winner = clean_winner(lot.winner)
@@ -382,7 +382,7 @@ def gate_stats(model: str | None = None) -> dict:
           "communes": {"commune": 0, "province_only": 0, "multi_place": 0, "region": 0, "outside_region": 0,
                        "unmatched": 0, "none": 0},
           "commune_kinds": {}, "other_province": 0, "gate": 0, "gate_commune": 0, "facility": 0,
-          "province_in_text": 0, "unmatched_names": [], "delays": []}
+          "province_in_text": 0, "portal_place": 0, "gate_portal": 0, "unmatched_names": [], "delays": []}
     for list_html, detail_html, r, text in rows:
         st["award"] += r["is_award_result"]
         st["construction"] += r["is_construction_works"]
@@ -403,7 +403,11 @@ def gate_stats(model: str | None = None) -> dict:
         st["casa_only"] += card.places.strip().upper() == "CASABLANCA"
         # Only a place the notice actually names counts; an ungrounded one may be invented.
         m = match_commune(r.get("locality") if r["locality_grounded"] else None,
-                          card.places.split(","), f"{card.objet}\n{text or ''}", card.buyer)
+                          card.places.split(","), f"{card.objet}\n{text or ''}", card.buyer, card.objet)
+        portal = (m.how or "").startswith("portal place")
+        st["portal_place"] += portal
+        if portal and r["locality_grounded"]:
+            st["unmatched_names"].append(r["locality"])
         st["communes"][m.outcome] += 1
         if m.outcome == "commune":
             st["commune_kinds"][m.kind] = st["commune_kinds"].get(m.kind, 0) + 1
@@ -411,10 +415,12 @@ def gate_stats(model: str | None = None) -> dict:
             st["facility"] += (m.how or "").startswith("facility")
             st["gate_commune"] += w and a
             st["gate"] += w and a
+            st["gate_portal"] += w and a and portal
         elif m.outcome == "province_only":
             # PRD: a province-level place counts toward the gate (works spanning a province).
             st["province_in_text"] += m.how == "province named in text"
             st["gate"] += w and a
+            st["gate_portal"] += w and a and portal
         elif m.outcome == "unmatched":
             st["unmatched_names"].append(r["locality"])
         published = parse_detail(detail_html).published_at
@@ -459,9 +465,11 @@ def report(model: str | None = None) -> None:
     print(f"  outside the region:               {pct(c['outside_region'], awarded)}")
     print(f"  named but not in the seed:        {pct(c['unmatched'], awarded)}"
           + (f"   {sorted(set(st['unmatched_names']))[:10]}" if st["unmatched_names"] else ""))
-    print(f"  no place named in the text:       {pct(c['none'], awarded)}")
+    print(f"  no single place:                  {pct(c['none'], awarded)}")
+    print(f"  (place known only from the portal's place of execution: {pct(st['portal_place'], awarded)})")
     print(f"  winner + amount + seed commune:   {pct(st['gate_commune'], awarded)}")
     print(f"  winner + amount + commune or province: {pct(st['gate'], awarded)}   (PRD gate: >= 80%)")
+    print(f"    without places known only from the portal: {pct(st['gate'] - st['gate_portal'], awarded)}")
     d = st["delays"]
     if d:
         print(f"Bid opening -> result online: {len(d)} timed, median {statistics.median(d):.0f} days, "

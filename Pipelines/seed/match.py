@@ -20,6 +20,11 @@ by consonant skeleton ("Zemamra" ~ "Zmamra"). Places below commune level (distri
 be added by hand to seed/place_aliases.csv. When the place gives no commune, a known facility named
 in the text (seed/facility_aliases.csv, each entry with its source) can: "Centre Logistique SNTL de
 Mohammedia" is in Ain Harrouda, not Mohammedia.
+
+If there is still no commune, weaker evidence is tried in this order, and `how` says which was used:
+"commune de X" / "arrondissement X" in the notice; the buyer, when it is a commune (it works on its
+own territory); the province the text names; last, the portal's place of execution when it is one
+province and the object names no other. Works over several provinces keep no single place.
 """
 
 import csv
@@ -228,7 +233,43 @@ def _facility(text: str, buyer: str, wanted: set[str]) -> Match | None:
     return None
 
 
-_PROVINCE_IN_TEXT = re.compile(r"\b(?:province|prefecture)\s+(?:d\s+|de\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,2})")
+_COMMUNE_WORDS = re.compile(r"\b(?:communes?|municipalite|(?:prefecture d )?arrondissements?)\s+"
+                            r"(?:(?:urbaine|rurale|territoriale)\s+)?(?:(?:de|d|du)\s+)?"
+                            r"(?=([a-z0-9]+(?:\s+[a-z0-9]+){0,3}))")
+
+
+def _communes_named(text: str, wanted: set[str], by_province: dict[str, list[dict]]) -> Match | None:
+    """The one commune or arrondissement written as "commune de X" / "arrondissement X", if only one is."""
+    rows = [r for k in wanted for r in by_province[k]]
+    found: dict[str, Match] = {}
+    for m in _COMMUNE_WORDS.finditer(_flat(text)):
+        words = place_key(m.group(1)).split()
+        for n in range(len(words), 0, -1):   # "ouled ameur province" -> try "ouled ameur"
+            cands, how = _lookup(" ".join(words[:n]), rows)
+            if cands:
+                hit = _pick(cands, how)
+                found[hit.code] = hit
+                break
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def _portal_place(objet: str, wanted: set[str], by_province: dict[str, list[dict]]) -> Match | None:
+    """The portal's place of execution, when it is one province and the object names no other one."""
+    if len(wanted) != 1:
+        return None
+    rows = by_province[next(iter(wanted))]
+    region = place_key(rows[0]["region"])
+    title = " " + place_key(objet) + " "
+    title = title.replace(f" {region} ", " ")
+    if any(f" {p} " in title for p, r in by_province.items() if p not in wanted):
+        return None     # "secteur Casablanca-Daourat-El Jadida": more than the portal's province
+    big = [r for r in rows if r["kind"] == "commune" and int(r["population"] or 0) >= 10_000]
+    if len(big) == 1:   # Casablanca: the province is one commune
+        return _pick(big, "portal place, single-commune province")
+    return Match("province_only", rows[0]["province_code"], rows[0]["province"], "province", "portal place")
+
+
+_PROVINCE_IN_TEXT = re.compile(r"\b(?:province|prefecture|conseil provincial|conseil prefectoral)\s+(?:d\s+|de\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,2})")
 
 
 def _province_in_text(text: str, wanted: set[str], by_province: dict[str, list[dict]]) -> Match | None:
@@ -244,9 +285,10 @@ def _province_in_text(text: str, wanted: set[str], by_province: dict[str, list[d
     return None
 
 
-def match_commune(locality: str | None, provinces: list[str], text: str = "", buyer: str = "") -> Match:
-    """Match a place to a commune; failing that, a known facility in the text; failing that, the
-    province the text names. Province-level results carry the province code (kind 'province')."""
+def match_commune(locality: str | None, provinces: list[str], text: str = "", buyer: str = "",
+                  objet: str = "") -> Match:
+    """Match a place to a commune, or failing that to a province, from the best evidence available
+    (see the module docstring). Province-level results carry the province code (kind 'province')."""
     by_province: dict[str, list[dict]] = {}
     for r in _rows():
         by_province.setdefault(place_key(r["province"]), []).append(r)
@@ -256,8 +298,15 @@ def match_commune(locality: str | None, provinces: list[str], text: str = "", bu
         return m   # a national, multi-site notice: a facility named in it is one site among many
     if m.outcome in ("province_only", "none", "unmatched"):
         m = _facility(text, buyer, wanted) or m
-    if m.outcome == "none":
-        m = _province_in_text(text, wanted, by_province) or m
+    if m.outcome in ("province_only", "none", "unmatched") and wanted:
+        named = _communes_named(text, wanted, by_province)
+        own = _communes_named(buyer, wanted, by_province)
+        if named:
+            m = Match(named.outcome, named.code, named.name, named.kind, f"commune named in text ({named.how})")
+        elif own:
+            m = Match(own.outcome, own.code, own.name, own.kind, f"buyer is the commune ({own.how})")
+    if m.outcome in ("none", "unmatched"):
+        m = _province_in_text(text, wanted, by_province) or _portal_place(objet, wanted, by_province) or m
     return m
 
 

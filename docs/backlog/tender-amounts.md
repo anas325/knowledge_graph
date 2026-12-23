@@ -15,3 +15,7 @@ Still open:
 - **Same tender published twice:** 1067229 and 1067230 are both N°9/ASO/2026. The graph load must merge
   such pairs or the amount counts twice.
 - **Min/max contracts:** `amount_mad` is the maximum and `amount_min_mad` the minimum. Totals should say so.
+- **Places (2026-12-23):** the milestone-4 gate is met on the sample: 144/161, or 132/161 without the 12
+  places known only from the portal. Those 12 should get lower confidence in the graph. Still at province
+  level: Parc des Expositions Mohammed VI (El Jadida); press reports hint at the commune of Haouzia but
+  none states it. The 15 without a single place cover several provinces, or a place wider than the portal's.
