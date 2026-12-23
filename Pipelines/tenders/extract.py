@@ -355,7 +355,7 @@ def gate_stats(model: str | None = None) -> dict:
         st["casa_only"] += card.places.strip().upper() == "CASABLANCA"
         # Only a place the notice actually names counts; an ungrounded one may be invented.
         m = match_commune(r.get("locality") if r["locality_grounded"] else None,
-                          card.places.split(","), f"{card.objet}\n{text or ''}")
+                          card.places.split(","), f"{card.objet}\n{text or ''}", card.buyer)
         st["communes"][m.outcome] += 1
         if m.outcome == "commune":
             st["commune_kinds"][m.kind] = st["commune_kinds"].get(m.kind, 0) + 1

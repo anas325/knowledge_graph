@@ -4,8 +4,9 @@ Matching is restricted to the provinces the document is about (for tenders, the 
 of execution), so homonyms elsewhere in Morocco never match. Outcomes:
 
 - "commune":        matched a commune, préfecture d'arrondissements or arrondissement
-- "province_only":  the name is the province itself (its same-name commune is not assumed,
-                    unless the province is a single commune or the text says "commune de X")
+- "province_only":  the name is the province itself (its same-name town is not assumed, unless
+                    the province is a single commune, the buyer is the town's commune, or the
+                    text says "commune de X" / "ville de X")
 - "multi_place":    several places (a road "Casablanca-Daourat-El Jadida", a list of communes)
 - "region":         a region, old region or area above province level ("Doukkala", "Casablanca-Settat")
 - "outside_region": a province or commune outside the document's region ("Rabat" for a Settat tender)
@@ -132,7 +133,23 @@ def _province_closest(key: str, keys) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], text: str) -> Match:
+_TOWN_WORDS = re.compile(r"\b(?:commune|municipalite|ville|pachalik)\s+(?:urbaine\s+|rurale\s+)?(?:de\s+|d\s+)?"
+                         r"([a-z0-9]+(?:\s+[a-z0-9]+){0,2})")
+
+
+def _names_town(phrase_text: str, names: set[str]) -> bool:
+    """True if the text says "commune de X" / "municipalité de X" / "ville de X" for one of `names`."""
+    flat = re.sub(r"[^a-z0-9]+", " ", normalize_name(phrase_text))
+    for m in _TOWN_WORDS.finditer(flat):
+        words = place_key(m.group(1)).split()
+        for n in range(len(words), 0, -1):   # "ville de benslimane province" -> try "benslimane"
+            if _province_closest(" ".join(words[:n]), names):
+                return True
+    return False
+
+
+def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], text: str,
+               buyer: str = "") -> Match:
     rows = [r for k in wanted for r in by_province[k]] or list(_rows())
 
     for a in _aliases():
@@ -146,13 +163,16 @@ def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], t
     if province:
         communes = [r for r in by_province[province] if r["kind"] == "commune"]
         big = [r for r in communes if int(r["population"] or 0) >= 10_000]   # Casablanca (+ tiny Méchouar)
-        said = re.search(r"\b(commune|municipalite|ville)\s+(urbaine\s+)?(de\s+|d )?" +
-                         re.escape(key.split()[0]), re.sub(r"[^a-z0-9]+", " ", normalize_name(text)))
         cands, _ = _lookup(key, communes)
         if cands and len(big) == 1:
             return _pick(cands, "single-commune province")
-        if cands and said:
-            return _pick(cands, '"commune de" in text')
+        names = {key} | {place_key(r["name"]) for r in cands}
+        # The town is meant when the buyer is the town's own commune ("Commune de Benslimane"),
+        # or the notice says "commune de X" / "ville de X".
+        if cands and buyer and _names_town(buyer, names):
+            return _pick(cands, "buyer is the town's commune")
+        if cands and _names_town(text, names):
+            return _pick(cands, '"commune/ville de" in text')
         return Match("province_only")
 
     cands, how = _lookup(key, rows)
@@ -173,7 +193,7 @@ def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], t
     return Match("unmatched")
 
 
-def match_commune(locality: str | None, provinces: list[str], text: str = "") -> Match:
+def match_commune(locality: str | None, provinces: list[str], text: str = "", buyer: str = "") -> Match:
     if not locality or not place_key(locality):
         return Match("none")
     by_province: dict[str, list[dict]] = {}
@@ -181,14 +201,14 @@ def match_commune(locality: str | None, provinces: list[str], text: str = "") ->
         by_province.setdefault(place_key(r["province"]), []).append(r)
     wanted = {k for p in provinces if (k := _closest(place_key(p), by_province))}
 
-    whole = _match_one(place_key(locality), wanted, by_province, text)
+    whole = _match_one(place_key(locality), wanted, by_province, text, buyer)
     parts = [place_key(p) for p in re.split(r"\s*(?:-|,|/|;|\bet\b)\s*", normalize_name(locality))]
     parts = [p for p in parts if p]
     if whole.outcome != "unmatched" or len(parts) < 2:
         return whole
 
     # Compound names: "Mansouria-Benslimane" (commune + its province), "Casablanca-Daourat-El Jadida" (a road).
-    results = [(p, _match_one(p, wanted, by_province, text)) for p in parts]
+    results = [(p, _match_one(p, wanted, by_province, text, buyer)) for p in parts]
     communes = {m.code: m for _, m in results if m.outcome == "commune"}
     if len(communes) == 1:
         m = next(iter(communes.values()))

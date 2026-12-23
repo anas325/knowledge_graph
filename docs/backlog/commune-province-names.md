@@ -1,15 +1,22 @@
 # Tender places that are also a province name
 
-**Status:** open, decided to defer (2026-12-22).
+**Status:** open (2026-12-23). The buyer / "ville de" rule is in, but it changed nothing on the sample.
 
 **Problem.** Tender notices often give a place that is both a province and its main town:
 Benslimane, El Jadida, Mohammedia. `seed/match.py` reports these as `province_only` unless the
-province is a single commune (Casablanca) or the text says "commune de X", because each of these
-provinces has many communes. On the 50-notice award-v4 sample (Nemotron), 12 of 42 awarded
-notices stop here; it is the largest gap in the milestone-4 gate (winner + amount + commune: 40%).
+province is a single commune (Casablanca), the buyer is the town's own commune, or the text says
+"commune de X" / "ville de X". On the 199-notice award-v5 sample (Nemotron), 23 of 176 awarded
+notices stop here.
 
-**Option.** Count a province-name place as its town when the buyer is that town's commune or
-municipality, or the text says "ville de X". Gains up to 12 notices, but some links may be wrong
-when the works are elsewhere in the province. Check a sample by hand before adopting it.
+**Tried (2026-12-23).** Buyer-is-the-town's-commune and "commune/ville de X" in the text: 0 of the
+23 change. None of these buyers is a commune (they are SNTL, SOREC, customs, ministries, ONEE), and
+no text uses those phrases.
 
-**Where.** `match_commune()` in `Pipelines/seed/match.py` (the `province` branch).
+**What the 23 actually say.** Mostly a facility in the town: "Centre Logistique SNTL de
+Mohammedia", "hippodrome d'El Jadida", "Institut de Formation Douanière à Benslimane",
+"Académie de Sécurité Routière de Benslimane". A rule "facility de/à <town> in the object, not
+preceded by province/préfecture" would match most of them. Exceptions to handle: "PROVINCE DE
+BENSLIMANE" (Grand Stade lots), "PROVINCE DE NOUACEUR", a club name ("Difaa Hassani El Jadidi"),
+and one where the model answered El Jadida but the object names the Laghdira industrial park.
+
+**Where.** `_match_one()` in `Pipelines/seed/match.py` (the `province` branch).
