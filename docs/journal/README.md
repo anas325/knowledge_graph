@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-23 | [Read buyers' plans into planned contracts](2026-12-23-planned-contracts.md) |
 | 2026-12-23 | [Collect open notices and buyers' plans](2026-12-23-open-notices-and-plans.md) |
 | 2026-12-23 | [Keep winner names as printed](2026-12-23-winner-names-as-printed.md) |
 | 2026-12-23 | [Check on 60 unseen notices](2026-12-23-check-on-unseen-notices.md) |

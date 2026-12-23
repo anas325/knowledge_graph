@@ -368,7 +368,7 @@ def read_plan(name: str, content: bytes, cmd: str | None) -> Iterator[tuple[str,
                 yield "", i, "openpyxl", blocks
         else:
             for n in names:
-                if not n.endswith("/"):
+                if not n.endswith(("/", "Thumbs.db", ".DS_Store")) and not n.startswith("__MACOSX"):
                     for _, page, engine, blocks in read_plan(n, z.read(n), cmd):
                         yield n, page, engine, blocks
 

@@ -21,6 +21,8 @@ import os
 import re
 from collections import Counter
 from dataclasses import astuple, dataclass, fields
+from datetime import date
+from functools import lru_cache
 
 from dotenv import load_dotenv
 
@@ -28,7 +30,9 @@ load_dotenv()
 
 from common.names import normalize_name
 from db import pg
+from seed.match import _rows, place_key
 from tenders.plan_tables import VERSION as TABLES_VERSION
+from tenders.upcoming import _REGION_WORDS, _cfg
 
 VERSION = "plan-items-v1"     # bump when the rules change; results are kept per version
 
@@ -85,7 +89,7 @@ def column(title: str) -> str | None:
     return next((name for name, rx in _COLUMNS if rx.search(key)), None) if len(key) < 140 else None
 
 
-_NUMBER = re.compile(r"\d{1,3}(?:[ .,\u202f]\d{3})+(?!\d)(?:\s?[.,]\s?\d{1,2}(?!\d))?|\d+(?:[.,]\s?\d{1,2}(?!\d))?")
+_NUMBER = re.compile(r"\d{1,5}(?:[ .,\u202f]\d{3})+(?!\d)(?:\s?[.,]\s?\d{1,2}(?!\d))?|\d+(?:[.,]\s?\d{1,2}(?!\d))?")
 
 
 def parse_estimate(text: str, title: str = "") -> float | None:
@@ -94,13 +98,14 @@ def parse_estimate(text: str, title: str = "") -> float | None:
     found = _NUMBER.findall(text)
     if len(found) != 1:
         return None
-    m = re.fullmatch(r"(.*?)(?:[.,]\s?(\d{1,2}))?", found[0].strip())
-    value = float(re.sub(r"\D", "", m[1]) + "." + (m[2] or "0"))
-    unit = normalize_name(f"{text} {title}")
-    if re.search(r"\bk ?\.?dhs?\b|\bkdh|milliers? de d", unit):
-        value *= 1e3
-    elif re.search(r"\bm ?\.?dhs?\b|\bmdh|millions?", unit):
-        value *= 1e6
+    number, unit = found[0].strip(), normalize_name(f"{text} {title}")
+    scale = 1e3 if re.search(r"\bk ?\.?dhs?\b|\bkdh|milliers? de d", unit) else \
+        1e6 if re.search(r"\bm ?\.?dhs?\b|\bmdhs?\b|millions?", unit) else 1
+    decimals = r"\d{1,3}" if scale == 1e6 else r"\d{1,2}"            # '160,000' in MDH is 160 million
+    if re.fullmatch(r"\d{1,3}(?: \d{3})+[.,]\d{3}", number):        # '850 000.000': spaces, then three decimals
+        decimals = r"\d{1,3}"
+    m = re.fullmatch(rf"(.*?)(?:[.,]\s?({decimals}))?", number)
+    value = float(re.sub(r"\D", "", m[1]) + "." + (m[2] or "0")) * scale
     return value if value >= 1000 else None     # below: a misread cell or an unstated unit
 
 
@@ -111,8 +116,11 @@ def parse_period(text: str, year: int | None) -> tuple[str | None, str | None]:
         return (f"{m[2]}-{int(m[1]):02}",) * 2 if 1 <= int(m[1]) <= 12 else (None, None)
     if m := re.fullmatch(r"du \d{1,2}/(\d{2})/(20\d\d) au \d{1,2}/(\d{2})/(20\d\d)", key):
         return f"{m[2]}-{m[1]}", f"{m[4]}-{m[3]}"
-    if m := re.fullmatch(r"(?:annee |خلا?لا? |خالل |من |سن[ةه] )*(20[23]\d)", key):
+    if m := re.fullmatch(r"(?:annee |خلال |خالل |من |برسم |سن[ةه] )*(20[23]\d)", key):
         return f"{m[1]}-01", f"{m[1]}-12"
+    if year and re.search(r"السن[ةه] الجار|annee en cours$", key) and not re.search(r"trim|sem", key):
+        return f"{year}-01", f"{year}-12"
+    key = re.sub(r"(?<=[^\W\d_])(?=20[23]\d)", " ", key)      # Mai2026
     key = re.sub(r"\bt ?([1-4])\b", r"\1 trim", re.sub(r"\bz(?=eme)", "2", re.sub(r"\b[li](?=ere?\b)", "1", key)))     # T2; OCR: Zéme
     years = set(re.findall(r"20[23]\d", key))
     if len(years) > 1:
@@ -123,8 +131,8 @@ def parse_period(text: str, year: int | None) -> tuple[str | None, str | None]:
     months = [i for i, rx in enumerate(_MONTHS, 1) if re.search(rx, key)]
     if not months:
         rest = re.sub(r"20[23]\d", " ", key)
-        size = 3 if re.search(r"trim|فصل|ربع", rest) else 6 if re.search(r"sem|نصف|اسدس|ست[ةه] اشهر", rest) else 0
-        rest = re.sub(r"trim\w*|sem\w*", " ", re.sub(r"(?<=\d)(?=trim|sem)", " ", rest))
+        size = 3 if re.search(r"trim|فصل|ربع|الثلا\S* اشهر", rest) else 6 if re.search(r"sem|نصف|اسدس|ست[ةه] اشهر", rest) else 0
+        rest = re.sub(r"trim\w*|sem\w*|الثلا\S* اشهر", " ", re.sub(r"(?<=\d)(?=trim|sem)", " ", rest))
         nth = [i for i, rx in enumerate(_ORDINAL, 1) if re.search(rx, rest)]
         if not size or not nth or max(nth) * size > 12:
             return None, None
@@ -135,15 +143,25 @@ def parse_period(text: str, year: int | None) -> tuple[str | None, str | None]:
 _PROCEDURE = re.compile(r"appel|\ba\.?o\b|\ba\.?o\.?[ons]|\bb\.?c\b|bon de com|concours|consultation|convention|طلب|سند|عرض|صفق")
 
 
+_LOOKS_LIKE = {
+    "estimate": lambda t: parse_estimate(t) and re.search(r"\d[ .,]?\d{3}", t) and len(re.sub(r"[\d .,]", "", t)) < 8,
+    "period": lambda t: len(t) < 40 and parse_period(t, 2026)[0],
+    "procedure": lambda t: len(t) < 60 and _PROCEDURE.search(normalize_name(t)),
+}
+
+
+def _share(rows: list[list], i: int, field: str) -> float:
+    """Share of the filled cells of column i that look like the field."""
+    cells = [r[i] for r in rows if i < len(r) and r[i]]
+    return sum(bool(_LOOKS_LIKE[field](t)) for t in cells) / len(cells) if cells else 0
+
+
 def _guess(rows: list[list]) -> list[str | None] | None:
     """Columns recognised by their content; None unless the object and an amount, month or procedure stand out."""
     width, columns = len(rows[0]), {}
     cells = [[r[i] for r in rows if i < len(r) and r[i]] for i in range(width)]
-    tests = {"estimate": lambda t: parse_estimate(t) and re.search(r"\d[ .,]?\d{3}", t) and len(re.sub(r"[\d .,]", "", t)) < 8,
-             "period": lambda t: len(t) < 40 and parse_period(t, 2026)[0],
-             "procedure": lambda t: len(t) < 60 and _PROCEDURE.search(normalize_name(t))}
-    for name, test in tests.items():
-        share, i = max((sum(bool(test(t)) for t in c) / len(c) if c and i not in columns else 0, i) for i, c in enumerate(cells))
+    for name in _LOOKS_LIKE:
+        share, i = max((_share(rows, i, name) if i not in columns else 0, i) for i in range(width))
         if share > 0.5:
             columns[i] = name
     left = {i: sum(map(len, c)) / len(rows) for i, c in enumerate(cells) if i not in columns}
@@ -162,6 +180,7 @@ class _Reader:
         self.category: str | None = None
         self.last = ""              # last heading seen: year | category, '' after a table
         self.year_first = False
+        self.guessed = False        # the columns come from _guess, not from titles
         self.replaced = False       # inside the 'au lieu de' (old) half of an amendment
         self.columns: list[str | None] = []
         self.titles: list[str] = []
@@ -188,7 +207,8 @@ class _Reader:
             if years and _YEAR_HEADING.search(key):
                 if self.last == "category" and not kinds:
                     self.year_first = False
-                self.year, self.last = years[0], "year"
+                # The opening sentence ("... pour l'annee 2026 et les deux annees suivantes") sets no order.
+                self.year, self.last = years[0], "year" if len(years) == 1 and len(key) < 60 else ""
             elif re.search(r"deux annees suivantes|السنتين", key) and "agrege" in key + "مجمع مجتمع" * ("السنتين" in key):
                 self.year = None        # the heading for each of the two years normally follows
 
@@ -222,20 +242,24 @@ class _Reader:
         start = self._header(rows)
         continued = not start
         titled = [i for i, t in enumerate(self.titles) if t]
-        if start or width == len(self.columns):
+        if start:
+            self.guessed = False
+        elif self.guessed and (guess := _guess(rows)) and sum(map(bool, guess)) >= sum(map(bool, self.columns)):
+            self.columns, self.titles = guess, [c or "" for c in guess]
+        elif width == len(self.columns):
             pass
         elif width == len(titled):      # the same table on a new page, without its merged columns
             self.columns, self.titles = [self.columns[i] for i in titled], [self.titles[i] for i in titled]
         elif width == 3 and all(re.fullmatch(r"\W*\d{0,3}\W*", r[0] or "") for r in rows):
             self.columns, self.titles = ["number", "object", "place"], ["N°", "Objet", "Lieu"]    # decree's model for years 2 and 3
         elif guess := _guess(rows):
-            self.columns, self.titles = guess, [c or "" for c in guess]
+            self.columns, self.titles, self.guessed = guess, [c or "" for c in guess], True
         else:
             self.unread += 1
             for row in rows:
                 self.heading(" ".join(c for c in row if c))
             return
-        at, spans = self._places(width, engine)
+        at, spans = self._places(width, engine, rows[start:])
         self.last = ""
         section, above = None, {}
         skip_to = 0
@@ -246,7 +270,7 @@ class _Reader:
             if not filled:
                 continue
             if n > start and (skip_to := self._header(rows, n, 1)):      # titles again: another year or category
-                at, spans = self._places(width, engine)
+                at, spans = self._places(width, engine, rows[n + 1:])
                 section, above = None, {}
                 continue
             if len(filled) == 1 and continued and self.items and n == 0:
@@ -293,7 +317,7 @@ class _Reader:
                 self.titles[at["period"]] or None if period else None,
                 values.get("reserved") or None, engine))
 
-    def _places(self, width: int, engine: str) -> tuple[dict[str, int], dict[int, list[int]]]:
+    def _places(self, width: int, engine: str, body: list[list]) -> tuple[dict[str, int], dict[int, list[int]]]:
         """Column number of each field, and the untitled columns that belong to it."""
         at: dict[str, int] = {}
         for i, c in enumerate(self.columns):
@@ -305,6 +329,16 @@ class _Reader:
         for other in ("project", "nature"):
             if "object" not in at and other in at:
                 at["object"] = at.pop(other)
+        # Titles that OCR merged or misread: trust the content when it clearly says another column.
+        for field in _LOOKS_LIKE:
+            if field in at and _share(body, at[field], field) < 0.3:
+                share, i = max((_share(body, i, field), i) for i in range(width) if i not in at.values() or i == at.get("place"))\
+                    if len(set(at.values())) < width or "place" in at else (0, 0)
+                if share > 0.7:
+                    old, at[field] = at[field], i
+                    spans.pop(old, None)
+                    if at.get("place") in (None, i) and any(r[old] for r in body if old < len(r)):
+                        at["place"] = old
         return at, spans
 
 
@@ -325,7 +359,31 @@ def read_items(pages: list[tuple[str, int, str, list[dict]]], plan_year: int) ->
             total.items += reader.items
             total.tables += reader.tables
             total.unread += reader.unread
+    if total:
+        total.items = _without_copies(total.items)
     return total
+
+
+def _without_copies(items: list[Item]) -> list[Item]:
+    """A zip can hold the same plan twice (Word and its scan, French and Arabic): keep the most reliable copy.
+
+    Same amounts are not enough: a plan split into one file per category repeats round amounts, so
+    a copy must also hold no category that the kept file lacks.
+    """
+    by_member: dict[str, list[Item]] = {}
+    for item in items:
+        by_member.setdefault(item.member, []).append(item)
+    kept: list[str] = []
+    seen: list[tuple[Counter, set]] = []
+    for member in sorted(by_member, key=lambda m: by_member[m][0].engine == "tesseract"):
+        amounts = Counter(i.estimate for i in by_member[member] if i.estimate)
+        categories = {i.category for i in by_member[member]} - {None}
+        if amounts.total() >= 3 and any((amounts & a).total() >= 0.6 * amounts.total() and categories <= c
+                                        for a, c in seen):
+            continue
+        kept.append(member)
+        seen.append((amounts, categories))
+    return [i for i in items if i.member in kept]
 
 
 def _plans(conn, only_new: bool):
@@ -362,17 +420,45 @@ def main() -> None:
             print(f"No contract read from {len(empty)} plans: {', '.join(empty)}")
 
 
+@lru_cache(maxsize=1)
+def _region_names() -> re.Pattern:
+    names = {place_key(r["name"]) for r in _rows() if r["region_code"].zfill(2) == "06"}
+    return re.compile(r"\b(" + "|".join(sorted(n for n in names if len(n) >= 6)) + r")\b")
+
+
+def names_region(text: str) -> bool:
+    """Does a national buyer's line name a place in Casablanca-Settat? By name only: a homonym elsewhere passes."""
+    key = re.sub(r"[^a-z0-9]+", " ", normalize_name(text))
+    return bool(_REGION_WORDS.search(key) or _region_names().search(key))
+
+
 def report() -> None:
+    national = set(_cfg()["plans"]["extra_buyers"])
     with pg.connect() as conn:
-        rows = conn.execute("SELECT plan_id, budget_year, category, estimate_text, estimate, period_text, month_from, place "
-                            "FROM tender_plan_items WHERE version = %s", (VERSION,)).fetchall()
+        rows = conn.execute(
+            """SELECT i.plan_id, p.buyer, i.budget_year, i.category, i.object, i.section, i.place, i.estimate_text, i.estimate::float,
+                      i.period_text, i.month_from, i.month_to
+               FROM tender_plan_items i JOIN tender_plans_raw p USING (org_acronyme, plan_id)
+               WHERE i.version = %s""", (VERSION,)).fetchall()
     share = lambda n, d: f"{n}/{d} ({100 * n / d:.0f}%)" if d else "0"
+    total = lambda rs: f"{len(rs)} contracts, {sum(r[8] or 0 for r in rs) / 1e6:,.0f}M MAD on the {sum(r[8] is not None for r in rs)} with an estimate"
     print(f"{len(rows)} planned contracts from {len({r[0] for r in rows})} plans ({VERSION})")
-    print("  by year:    ", dict(Counter(r[1] for r in rows).most_common()))
-    print("  by category:", dict(Counter(r[2] for r in rows).most_common()))
-    print("  estimate read:", share(sum(r[4] is not None for r in rows), sum(bool(r[3]) for r in rows)), "of those that give one")
-    print("  period read:  ", share(sum(r[6] is not None for r in rows), sum(bool(r[5]) for r in rows)), "of those that give one")
-    print("  with a place: ", share(sum(bool(r[7]) for r in rows), len(rows)))
+    print("  by year:    ", dict(Counter(r[2] for r in rows).most_common()))
+    print("  by category:", dict(Counter(r[3] for r in rows).most_common()))
+    print("  estimate read:", share(sum(r[8] is not None for r in rows), sum(bool(r[7]) for r in rows)), "of those that give one")
+    print("  period read:  ", share(sum(r[10] is not None for r in rows), sum(bool(r[9]) for r in rows)), "of those that give one")
+    print("  with a place: ", share(sum(bool(r[6]) for r in rows), len(rows)))
+
+    code = lambda buyer: buyer.partition(" - ")[0].split("/")[-1].strip()
+    local = [r for r in rows if code(r[1]) not in national or names_region(f"{r[4]} {r[5] or ''} {r[6] or ''}")]
+    works, now = [r for r in local if r[3] == "travaux"], f"{date.today():%Y-%m}"
+    print(f"\nCasablanca-Settat: {len(local)} contracts, of which works: {total(works)}")
+    print("  works planned up to last month:  ", total([r for r in works if r[11] and r[11] < now]))
+    print("  works planned from this month on:", total([r for r in works if r[11] and r[11] >= now]))
+    print("  works for later years, no month: ", total([r for r in works if not r[11] and r[2] and r[2] > date.today().year]))
+    print("Largest works:")
+    for r in sorted((r for r in works if r[8]), key=lambda r: -r[8])[:25]:
+        print(f"  {r[8] / 1e6:8,.1f}M  {r[10] or r[2]}  plan {r[0]}  {r[1].partition(' - ')[2][:38]} | {r[4][:95]} | {(r[6] or '')[:30]}")
 
 
 if __name__ == "__main__":

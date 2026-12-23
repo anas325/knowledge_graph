@@ -265,12 +265,13 @@ here may never be published, and one already published is not marked as such.
 | `category` | `travaux` (works), `fournitures` (supplies) or `services` (includes studies); null when no heading says |
 | `section` | Project the contract belongs to, when the plan names one |
 | `object`, `nature`, `place`, `procedure` | As printed. `place` is not matched to a commune yet and can be a building or a department |
-| `estimate_text`, `estimate`, `estimate_label` | Cell as printed; amount in MAD; column title. Thousands (*Kdhs*) are converted. Null amount when the cell holds several amounts, is unreadable or is under 1,000. Tax is stated only if the text or the title says HT or TTC |
+| `estimate_text`, `estimate`, `estimate_label` | Cell as printed; amount in MAD; column title. Thousands (*Kdhs*) and millions (*MDH*), stated in the cell or the title, are converted. Null amount when the cell holds several amounts, is unreadable or is under 1,000. Tax is stated only if the text or the title says HT or TTC |
 | `period_text`, `month_from`, `month_to`, `period_label` | Cell as printed; first and last month (`YYYY-MM`); column title. The title matters: it can be the month of publication, launch **or bid opening** |
 | `reserved_text` | Whether it is reserved for small firms, as printed |
 | `created_at` | When it was read |
 
-Years 2 and 3 of a plan normally give only object and place.
+Years 2 and 3 of a plan normally give only object and place. When a zip holds the same plan twice (Word and scan,
+French and Arabic), only the more reliable copy gives rows.
 
 ## Reference data
 
