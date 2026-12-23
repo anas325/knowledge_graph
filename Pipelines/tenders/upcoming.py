@@ -41,6 +41,7 @@ from seed.match import Match, _lookup, _rows, match_commune, place_key
 from tenders.parser import (ListCard, OpenLot, card_text, lots_popup, parse_list_page, parse_lots, parse_open_card,
                             parse_plan_list)
 from tenders.pipeline import CONFIG_FILE, _classify
+from tenders.plan_places import town_in_title
 from tenders.portal import Portal, PortalBlocked
 
 
@@ -139,9 +140,11 @@ def open_notices(conn) -> list[OpenNotice]:
             continue
         lots = parse_lots(lots_html) if lots_html else []
         works = [l.estimate_mad for l in lots if l.category == "Travaux" and l.estimate_mad]
+        provinces = card.places.split(",")
+        place = match_commune(None, provinces, card.objet, card.buyer, card.objet)
         out.append(OpenNotice(
             card, facts.deadline, facts.estimate_mad or (sum(works) or None), lots,
-            match_commune(None, card.places.split(","), card.objet, card.buyer, card.objet), versions))
+            place if place.outcome == "commune" else town_in_title(card.objet, provinces) or place, versions))
     return out
 
 

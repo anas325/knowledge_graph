@@ -22,7 +22,6 @@ import re
 from collections import Counter
 from dataclasses import astuple, dataclass, fields
 from datetime import date
-from functools import lru_cache
 
 from dotenv import load_dotenv
 
@@ -30,11 +29,11 @@ load_dotenv()
 
 from common.names import normalize_name
 from db import pg
-from seed.match import _rows, place_key
+from tenders.plan_places import plan_place
 from tenders.plan_tables import VERSION as TABLES_VERSION
-from tenders.upcoming import _REGION_WORDS, _cfg
+from tenders.upcoming import _cfg
 
-VERSION = "plan-items-v1"     # bump when the rules change; results are kept per version
+VERSION = "plan-items-v2"     # bump when the rules change; results are kept per version
 
 # First match wins. Keys are compared after normalize_name (no accents, no hamza).
 _COLUMNS = [(name, re.compile(rx)) for name, rx in [
@@ -46,7 +45,7 @@ _COLUMNS = [(name, re.compile(rx)) for name, rx in [
     ("procedure", r"\bmode\b|passation|طريق[ةه]|طرق|ابرام"),
     ("object", r"ob[ij]et|designation|موضوع|\bmarches?$|^الاشغال$"),
     ("project", r"intitule|\bprojets?\b|عنوان"),
-    ("place", r"\blieux?\b|localisation|مكان"),
+    ("place", r"\blieux?\b|localisation|مكان|^direction$"),
     ("nature", r"\bnature|طبيع|نوع|\btype\b"),
     ("note", r"observation|ملاحظ|مالحظ"),
 ]]
@@ -54,6 +53,7 @@ _CATEGORY = [("travaux", re.compile(r"\btravaux\b|اشغال|الشغال")),
              ("fournitures", re.compile(r"\bfournitures?\b|توريد")),
              ("services", re.compile(r"\bservices?\b|\betudes\b|خدمات"))]
 _YEAR_HEADING = re.compile(r"annee|exercice|budgetaire|سن[ةه]")
+_CONTACT = re.compile(r"@|\b(t[eé]l|gsm|e?-?mail)\b|\b0[5-8]([ .-]?\d{2}){4}\b", re.I)     # staff names, phones and emails are never kept
 _NOTHING = re.compile(r"^(neant|rien|لا شي|ﻻ شي|total|sous.total|المجموع|[-_./ x0]*$)")
 
 _MONTHS = [r"janv|يناير", r"fevr|فبراير", r"\bmars\b|مارس", r"\bapril|avril|\bavr\b|ابريل|أبريل", r"\bmai\b|ماي", r"\bjuin\b|يوني",
@@ -282,6 +282,9 @@ class _Reader:
                 if where in (at.get("object"), at.get("place")):
                     continue
             if len(filled) == 1:
+                i = next(i for i, c in enumerate(row) if c == filled[0])
+                if _CONTACT.search(filled[0]) or (i < len(self.columns) and self.columns[i] == "skip"):
+                    continue        # the end of a contact cell, cut by the page
                 section = None if _NOTHING.match(normalize_name(filled[0])) else filled[0]
                 self.heading(filled[0])
                 continue
@@ -304,6 +307,9 @@ class _Reader:
                 continue
             if self.replaced:
                 continue
+            for name in ("project", "nature", "place", "procedure"):
+                if _CONTACT.search(values.get(name) or ""):
+                    values[name] = ""
             nature = values.get("nature") or None
             own = [c for c, rx in _CATEGORY if rx.search(normalize_name(nature or ""))]
             period, estimate = values.get("period") or None, values.get("estimate") or None
@@ -420,20 +426,8 @@ def main() -> None:
             print(f"No contract read from {len(empty)} plans: {', '.join(empty)}")
 
 
-@lru_cache(maxsize=1)
-def _region_names() -> re.Pattern:
-    names = {place_key(r["name"]) for r in _rows() if r["region_code"].zfill(2) == "06"}
-    return re.compile(r"\b(" + "|".join(sorted(n for n in names if len(n) >= 6)) + r")\b")
-
-
-def names_region(text: str) -> bool:
-    """Does a national buyer's line name a place in Casablanca-Settat? By name only: a homonym elsewhere passes."""
-    key = re.sub(r"[^a-z0-9]+", " ", normalize_name(text))
-    return bool(_REGION_WORDS.search(key) or _region_names().search(key))
-
-
 def report() -> None:
-    national = set(_cfg()["plans"]["extra_buyers"])
+    national = frozenset(_cfg()["plans"]["extra_buyers"])
     with pg.connect() as conn:
         rows = conn.execute(
             """SELECT i.plan_id, p.buyer, i.budget_year, i.category, i.object, i.section, i.place, i.estimate_text, i.estimate::float,
@@ -449,16 +443,27 @@ def report() -> None:
     print("  period read:  ", share(sum(r[10] is not None for r in rows), sum(bool(r[9]) for r in rows)), "of those that give one")
     print("  with a place: ", share(sum(bool(r[6]) for r in rows), len(rows)))
 
-    code = lambda buyer: buyer.partition(" - ")[0].split("/")[-1].strip()
-    local = [r for r in rows if code(r[1]) not in national or names_region(f"{r[4]} {r[5] or ''} {r[6] or ''}")]
+    placed = [(r, plan_place(r[1], r[6], r[5], r[4], national)) for r in rows]
+    print("  matched to:   ", dict(Counter(m.outcome for _, m in placed).most_common()))
+    where = {id(r): m for r, m in placed if m.outcome not in ("national", "outside_region")}
+    local = [r for r in rows if id(r) in where]
     works, now = [r for r in local if r[3] == "travaux"], f"{date.today():%Y-%m}"
     print(f"\nCasablanca-Settat: {len(local)} contracts, of which works: {total(works)}")
     print("  works planned up to last month:  ", total([r for r in works if r[11] and r[11] < now]))
     print("  works planned from this month on:", total([r for r in works if r[11] and r[11] >= now]))
     print("  works for later years, no month: ", total([r for r in works if not r[11] and r[2] and r[2] > date.today().year]))
+    ahead = [r for r in works if (r[11] and r[11] >= now) or (not r[11] and r[2] and r[2] > date.today().year)]
+    for title, kinds in (("commune or arrondissement", ("commune",)), ("province only", ("province_only",)),
+                         ("several places or the whole region", ("multi_place", "region"))):
+        print(f"  works matched to a {title}:" if kinds != ("multi_place", "region") else f"  works over {title}:",
+              total([r for r in works if where[id(r)].outcome in kinds]))
+    print("Works still ahead, by place (contracts, M MAD where estimated):")
+    by_place = Counter(where[id(r)].name or "several places / region" for r in ahead)
+    for name, n in by_place.most_common(20):
+        print(f"  {n:4}  {sum(r[8] or 0 for r in ahead if (where[id(r)].name or 'several places / region') == name) / 1e6:7,.1f}M  {name}")
     print("Largest works:")
     for r in sorted((r for r in works if r[8]), key=lambda r: -r[8])[:25]:
-        print(f"  {r[8] / 1e6:8,.1f}M  {r[10] or r[2]}  plan {r[0]}  {r[1].partition(' - ')[2][:38]} | {r[4][:95]} | {(r[6] or '')[:30]}")
+        print(f"  {r[8] / 1e6:8,.1f}M  {r[10] or r[2]}  plan {r[0]}  {r[1].partition(' - ')[2][:38]} | {r[4][:95]} | {where[id(r)].name or where[id(r)].outcome}")
 
 
 if __name__ == "__main__":
