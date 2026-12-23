@@ -23,6 +23,8 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
 | [Buyers' plans, files](#tender_plan_files_raw) | `tender_plan_files_raw` | The plan files of the region's buyers | `tenders.upcoming --plans` | raw |
+| [Plan tables](#tender_plan_tables) | `tender_plan_tables` | The plan files | `tenders.plan_tables` | derived |
+| [Planned contracts](#tender_plan_items) | `tender_plan_items` | The plan tables | `tenders.plan_items` | derived |
 | [Census](#census_population) | `census_population` | `seed/communes.csv` | `seed.load` | seed |
 | [Communes](#seedcommunescsv) | `seed/communes.csv` | HCP 2024 census, legal population | `seed.build_communes` | seed |
 | [Place aliases](#seedplace_aliasescsv), [facilities](#seedfacility_aliasescsv) | `seed/*_aliases.csv` | Entered by hand | by hand | seed |
@@ -237,8 +239,38 @@ The plan files of the buyers chosen by `tenders.upcoming.in_region()`.
 | `file_name`, `content`, `sha256` | Name as served, the bytes (PDF, Word, Excel or zip), and their hash |
 | `fetched_at` | When we stored it |
 
-Not read into fields yet. The files are tables of planned contracts, typically with object, place, estimate, procedure and
-month of publication. Units vary: some give estimates in thousands of dirhams (*Kdhs*).
+### tender_plan_tables
+
+Each plan file read into text and tables, one row per page or Excel sheet and version.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `plan_id`, `member`, `page`, `version` | Primary key. `member` is the file inside a zip, empty otherwise; `version` is `VERSION` in `plan_tables.py` |
+| `engine` | How it was read: `docx`, `openpyxl` (Excel), `xlrd` (old Excel), `pdfplumber` (PDF with text), `tesseract` (scan) |
+| `blocks` | JSON list in reading order: `{"text": "..."}` for text outside tables, `{"table": [[cell, ...], ...]}` for a table. A `null` cell belongs to a merged cell above it or to its left |
+| `created_at` | When it was read |
+
+The text can include contact details of public officials, as printed. They are not copied any further.
+
+### tender_plan_items
+
+One row per planned contract, read from the tables by rules (no LLM). A plan is an **intention**: a contract listed
+here may never be published, and one already published is not marked as such.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `plan_id`, `version`, `item` | Primary key. `item` is the order in the file; `version` is `VERSION` in `plan_items.py` |
+| `member`, `page`, `engine` | Where it was read, as in `tender_plan_tables`. With `tesseract`, words and digits can be misread |
+| `budget_year` | From the heading above the table. Null when the plan does not separate its later years |
+| `category` | `travaux` (works), `fournitures` (supplies) or `services` (includes studies); null when no heading says |
+| `section` | Project the contract belongs to, when the plan names one |
+| `object`, `nature`, `place`, `procedure` | As printed. `place` is not matched to a commune yet and can be a building or a department |
+| `estimate_text`, `estimate`, `estimate_label` | Cell as printed; amount in MAD; column title. Thousands (*Kdhs*) are converted. Null amount when the cell holds several amounts, is unreadable or is under 1,000. Tax is stated only if the text or the title says HT or TTC |
+| `period_text`, `month_from`, `month_to`, `period_label` | Cell as printed; first and last month (`YYYY-MM`); column title. The title matters: it can be the month of publication, launch **or bid opening** |
+| `reserved_text` | Whether it is reserved for small firms, as printed |
+| `created_at` | When it was read |
+
+Years 2 and 3 of a plan normally give only object and place.
 
 ## Reference data
 

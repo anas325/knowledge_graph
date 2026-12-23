@@ -33,6 +33,7 @@ TABLES = [
     ("Open notices", "tender_open_raw", "fetched_at", "tenders"),
     ("Plans listed", "tender_plans_raw", "fetched_at", "tenders"),
     ("Plan files", "tender_plan_files_raw", "fetched_at", "tenders"),
+    ("Planned contracts", "tender_plan_items", "created_at", "tenders"),
     ("OCR pages", "tender_document_text", "created_at", "tenders"),
     ("Extractions", "tender_extractions", "created_at", "tenders"),
     ("Census rows", "census_population", "loaded_at", "seed"),

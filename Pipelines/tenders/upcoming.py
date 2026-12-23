@@ -208,8 +208,9 @@ def collect_plans(limit: int = 0) -> None:
         if unsure:      # fetched too: a wrong extra file is cheaper than a silent gap
             print(f"Local bodies not matched to a province, fetched anyway: {unsure}")
         todo = [e for e in entries if wanted[e.plan_id] is not False and (e.org_acronyme, e.plan_id) not in have]
+        todo.sort(key=lambda e: e.size_mb)      # the portal can be very slow: a few huge scans must not hold up the rest
         print(f"{sum(v is not False for v in wanted.values())} from the region or the listed national buyers, "
-              f"{len(todo)} new to download")
+              f"{len(todo)} new to download ({sum(e.size_mb for e in todo):.0f} MB)")
         n_failed = 0
         try:
             for e in tqdm(todo[:limit] if limit else todo):

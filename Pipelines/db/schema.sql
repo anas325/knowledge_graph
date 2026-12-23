@@ -98,6 +98,49 @@ CREATE TABLE IF NOT EXISTS tender_plan_files_raw (
     PRIMARY KEY (org_acronyme, plan_id)
 );
 
+-- Plan files read into text and tables, one row per page or sheet (tenders/plan_tables.py). Derived,
+-- append-only: blocks = [{"text": ...} | {"table": [[cell, ...], ...]}] in reading order.
+CREATE TABLE IF NOT EXISTS tender_plan_tables (
+    org_acronyme text    NOT NULL,
+    plan_id      text    NOT NULL,
+    member       text    NOT NULL DEFAULT '', -- file inside a zip, '' for the file itself
+    page         integer NOT NULL,            -- page or sheet, 1-based
+    version      text    NOT NULL,            -- VERSION in plan_tables.py
+    engine       text    NOT NULL,            -- docx | openpyxl | xlrd | pdfplumber | tesseract
+    blocks       jsonb   NOT NULL,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, plan_id, member, page, version)
+);
+
+-- Planned contracts read from those tables by rule (tenders/plan_items.py), one row per contract line.
+-- Derived, append-only per version. *_text columns are the cell as printed.
+CREATE TABLE IF NOT EXISTS tender_plan_items (
+    org_acronyme   text    NOT NULL,
+    plan_id        text    NOT NULL,
+    version        text    NOT NULL,        -- VERSION in plan_items.py
+    item           integer NOT NULL,        -- order in the file, 1-based
+    member         text    NOT NULL,        -- as in tender_plan_tables
+    page           integer NOT NULL,
+    budget_year    integer,                 -- heading above the table; NULL when unclear
+    category       text,                    -- travaux | fournitures | services
+    section        text,                    -- project the contract belongs to
+    object         text    NOT NULL,
+    nature         text,
+    place          text,                    -- as printed, not matched to a commune
+    procedure      text,
+    estimate_text  text,
+    estimate       numeric,                 -- MAD; NULL when absent or doubtful
+    estimate_label text,                    -- column title (may say HT or TTC)
+    period_text    text,
+    month_from     text,                    -- YYYY-MM
+    month_to       text,
+    period_label   text,                    -- column title: publication, launch or bid opening
+    reserved_text  text,                    -- reserved for small firms, as printed
+    engine         text    NOT NULL,        -- 'tesseract' = read by OCR, may hold misread digits
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, plan_id, version, item)
+);
+
 -- Text read from tender documents, one row per page. Derived, but kept append-only so a
 -- result can always be traced to the engine and settings that produced it.
 CREATE TABLE IF NOT EXISTS tender_document_text (
@@ -165,6 +208,10 @@ CREATE OR REPLACE TRIGGER tender_plans_raw_append_only
     BEFORE UPDATE ON tender_plans_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_plan_files_raw_append_only
     BEFORE UPDATE ON tender_plan_files_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_plan_tables_append_only
+    BEFORE UPDATE ON tender_plan_tables FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_plan_items_append_only
+    BEFORE UPDATE ON tender_plan_items FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_document_text_append_only
     BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_extractions_append_only

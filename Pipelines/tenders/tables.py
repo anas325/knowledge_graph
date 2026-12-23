@@ -51,7 +51,8 @@ def _deskew(gray: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(gray, turn, (w, h), borderValue=255)
 
 
-def _find_rows(gray: np.ndarray, offset: int, close: int) -> list[list[Cell]]:
+def _find_rows(gray: np.ndarray, offset: int, close: int, min_h: int = MIN_CELL_H,
+               tolerance: int = ROW_TOLERANCE) -> list[list[Cell]]:
     """Cells enclosed by ruled lines, grouped into rows of two or more."""
     ink = _ink(gray, offset)
     across, down = ink, ink
@@ -67,12 +68,12 @@ def _find_rows(gray: np.ndarray, offset: int, close: int) -> list[list[Cell]]:
     for i, c in enumerate(contours):
         x, y, w, h = cv2.boundingRect(c)
         if (tree[0][i][3] == -1       # a hole is the outline of the whole table, not a cell
-                and w >= MIN_CELL_W and h >= MIN_CELL_H and w * h < MAX_CELL_PAGE_SHARE * page
+                and w >= MIN_CELL_W and h >= min_h and w * h < MAX_CELL_PAGE_SHARE * page
                 and cv2.contourArea(c) > 0.6 * w * h):
             cells.append((x, y, w, h))
     rows: list[list[Cell]] = []
     for cell in sorted(cells, key=lambda c: c[1]):
-        row = next((r for r in rows if abs(r[0][1] - cell[1]) < ROW_TOLERANCE), None)
+        row = next((r for r in rows if abs(r[0][1] - cell[1]) < tolerance), None)
         if row is None:
             rows.append([cell])
         else:

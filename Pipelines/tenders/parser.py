@@ -185,6 +185,7 @@ class PlanEntry:
     file_name: str                  # as listed (the portal cuts long names)
     buyer: str                      # e.g. "RCO / CUS - Commune urbaine de SETTAT"
     published_at: datetime | None
+    size_mb: float                  # as listed, 0 when not given
     html: str
 
 
@@ -197,8 +198,10 @@ def parse_plan_list(html: str) -> list[PlanEntry]:
         row = a.find_parent("tr")
         cell = lambda name: _text(row.find("td", headers=name))
         m = re.match(r"(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2})", cell("datePublication"))
+        size = re.search(r"\(([\d,]+) (Ko|Mo)\)", cell("nomFichier"))
         out.append(PlanEntry(
             org_acronyme=key.group(2), plan_id=key.group(1), year=int(cell("annee")), file_name=_text(a),
             buyer=cell("PathService"), html=str(row),
+            size_mb=float(size.group(1).replace(",", ".")) * (0.001 if size.group(2) == "Ko" else 1) if size else 0,
             published_at=datetime(*(int(m.group(i)) for i in (3, 2, 1, 4, 5))) if m else None))
     return out
