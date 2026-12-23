@@ -3,11 +3,18 @@
 Matching is restricted to the provinces the document is about (for tenders, the portal's place
 of execution), so homonyms elsewhere in Morocco never match. Outcomes:
 
-- "commune":       matched a commune, préfecture d'arrondissements or arrondissement
-- "province_only": the name is the province itself (its same-name commune is not assumed,
-                   unless the province is a single commune or the text says "commune de X")
-- "unmatched":     a name not in the seed list: per the PRD, a probable matching error
-- "none":          no place given
+- "commune":        matched a commune, préfecture d'arrondissements or arrondissement
+- "province_only":  the name is the province itself (its same-name commune is not assumed,
+                    unless the province is a single commune or the text says "commune de X")
+- "multi_place":    several places (a road "Casablanca-Daourat-El Jadida", a list of communes)
+- "region":         a region, old region or area above province level ("Doukkala", "Casablanca-Settat")
+- "outside_region": a province or commune outside the document's region ("Rabat" for a Settat tender)
+- "unmatched":      a name not in the seed list: per the PRD, a probable matching error
+- "none":           no place given
+
+Names are tried as written, then without a market-day prefix ("Khmiss Zmamra" -> "Zmamra"), then
+by consonant skeleton ("Zemamra" ~ "Zmamra"). Places below commune level (districts, douars) can
+be added by hand to seed/place_aliases.csv.
 """
 
 import csv
@@ -20,8 +27,17 @@ from pathlib import Path
 from common.names import normalize_name
 
 COMMUNES = Path(__file__).parent / "communes.csv"
+ALIASES = Path(__file__).parent / "place_aliases.csv"
 _FILLER = {"de", "d", "du", "des", "la", "le", "les", "l", "el", "al", "commune", "communes", "ville",
-           "arrondissement", "arrondissements", "prefecture", "province", "municipalite", "ct", "c", "t"}
+           "arrondissement", "arrondissements", "prefecture", "province", "municipalite", "ct", "c", "t",
+           "zone", "industrielle", "quartier"}
+# Weekly-market prefixes in rural place names (Thursday, Sunday, Monday...). Some official names
+# keep them (Had Soualem, Khmis Ksiba), so they are only dropped when the full name does not match.
+_MARKET_DAY = {"khemis", "khmis", "khmiss", "khamis", "had", "tnine", "tleta", "larbaa", "arbaa",
+               "sebt", "jemaa", "jamaa", "souk"}
+# Historical regions and areas above province level that notices still use.
+_AREAS = {"doukkala", "abda", "chaouia", "ouardigha", "tadla", "grand casablanca", "doukkala abda",
+          "chaouia ouardigha", "casa settat", "casablanca settat"}
 _PRECISION = {"arrondissement": 0, "prefecture_arrondissements": 1, "commune": 2}
 FUZZY_CUTOFF = 0.85
 
@@ -32,19 +48,47 @@ def place_key(name: str) -> str:
     return " ".join(w for w in words if w not in _FILLER)
 
 
+def skeleton(key: str) -> str:
+    """Consonants only, doubles collapsed: 'zemamra' and 'zmamra' -> 'zmmr' -> 'zmr'."""
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouy ]", "", key))
+
+
+def _skeleton_usable(key: str) -> bool:
+    """At least 3 consonants before collapsing, so short names are never matched by skeleton."""
+    return len(re.sub(r"[aeiouy ]", "", key)) >= 3
+
+
+def _without_market_day(key: str) -> str | None:
+    words = key.split()
+    return " ".join(words[1:]) if len(words) > 1 and words[0] in _MARKET_DAY else None
+
+
 @dataclass(frozen=True)
 class Match:
-    outcome: str            # commune | province_only | unmatched | none
+    outcome: str            # see module docstring
     code: str | None = None
     name: str | None = None
     kind: str | None = None
-    how: str | None = None  # exact | fuzzy | single-commune province | "commune de" in text
+    how: str | None = None  # exact | fuzzy | alias | market day | skeleton | ... (+ ", other province")
 
 
 @lru_cache(maxsize=1)
 def _rows() -> tuple[dict, ...]:
     with COMMUNES.open(encoding="utf-8") as f:
         return tuple(csv.DictReader(f))
+
+
+@lru_cache(maxsize=1)
+def _by_code() -> dict[str, dict]:
+    return {r["code"]: r for r in _rows()}
+
+
+@lru_cache(maxsize=1)
+def _aliases() -> tuple[dict, ...]:
+    if not ALIASES.exists():
+        return ()
+    with ALIASES.open(encoding="utf-8") as f:
+        return tuple(r for r in csv.DictReader(f) if not r["place"].startswith("#"))
 
 
 def _closest(key: str, keys) -> str | None:
@@ -55,11 +99,22 @@ def _closest(key: str, keys) -> str | None:
 
 
 def _lookup(key: str, rows: list[dict]) -> tuple[list[dict], str | None]:
+    """Rows named `key`: exact, fuzzy, without a market-day prefix, then same consonant skeleton."""
     index: dict[str, list[dict]] = {}
     for r in rows:
         index.setdefault(place_key(r["name"]), []).append(r)
     hit = _closest(key, index)
-    return (index[hit], "exact" if hit == key else "fuzzy") if hit else ([], None)
+    if hit:
+        return index[hit], "exact" if hit == key else "fuzzy"
+    short = _without_market_day(key)
+    if short and (hit := _closest(short, index)):
+        return index[hit], "market day"
+    sk = skeleton(key)
+    if _skeleton_usable(key):
+        hits = [k for k in index if skeleton(k) == sk]
+        if len(hits) == 1:   # ambiguous skeletons are not guessed
+            return index[hits[0]], "skeleton"
+    return [], None
 
 
 def _pick(cands: list[dict], how: str) -> Match:
@@ -68,18 +123,26 @@ def _pick(cands: list[dict], how: str) -> Match:
     return Match("commune", r["code"], r["name"], r["kind"], how)
 
 
-def match_commune(locality: str | None, provinces: list[str], text: str = "") -> Match:
-    if not locality or not place_key(locality):
-        return Match("none")
-    key = place_key(locality)
-    by_province: dict[str, list[dict]] = {}
-    for r in _rows():
-        by_province.setdefault(place_key(r["province"]), []).append(r)
-    wanted = {k for p in provinces if (k := _closest(place_key(p), by_province))}
+def _province_closest(key: str, keys) -> str | None:
+    hit = _closest(key, keys)
+    if hit:
+        return hit
+    sk = skeleton(key)
+    hits = [k for k in keys if _skeleton_usable(key) and skeleton(k) == sk]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _match_one(key: str, wanted: set[str], by_province: dict[str, list[dict]], text: str) -> Match:
     rows = [r for k in wanted for r in by_province[k]] or list(_rows())
 
+    for a in _aliases():
+        if place_key(a["place"]) == key and (not wanted or place_key(a["province"]) in wanted):
+            r = _by_code().get(a["code"])
+            if r:
+                return Match("commune", r["code"], r["name"], r["kind"], "alias")
+
     # The name is the province itself: its same-name commune is only one of several.
-    province = _closest(key, wanted)
+    province = _province_closest(key, wanted)
     if province:
         communes = [r for r in by_province[province] if r["kind"] == "commune"]
         big = [r for r in communes if int(r["population"] or 0) >= 10_000]   # Casablanca (+ tiny Méchouar)
@@ -100,4 +163,47 @@ def match_commune(locality: str | None, provinces: list[str], text: str = "") ->
     cands, how = _lookup(key, [r for r in _rows() if r["region_code"] in regions])
     if cands:
         return _pick(cands, f"{how}, other province ({cands[0]['province']})")
+
+    if key in _AREAS or key in {place_key(r["region"]) for r in _rows()}:
+        return Match("region")
+    elsewhere = [r for r in _rows() if r["region_code"] not in regions
+                 and key in (place_key(r["name"]), place_key(r["province"]))]
+    if elsewhere:
+        return Match("outside_region", how=elsewhere[0]["region"])
+    return Match("unmatched")
+
+
+def match_commune(locality: str | None, provinces: list[str], text: str = "") -> Match:
+    if not locality or not place_key(locality):
+        return Match("none")
+    by_province: dict[str, list[dict]] = {}
+    for r in _rows():
+        by_province.setdefault(place_key(r["province"]), []).append(r)
+    wanted = {k for p in provinces if (k := _closest(place_key(p), by_province))}
+
+    whole = _match_one(place_key(locality), wanted, by_province, text)
+    parts = [place_key(p) for p in re.split(r"\s*(?:-|,|/|;|\bet\b)\s*", normalize_name(locality))]
+    parts = [p for p in parts if p]
+    if whole.outcome != "unmatched" or len(parts) < 2:
+        return whole
+
+    # Compound names: "Mansouria-Benslimane" (commune + its province), "Casablanca-Daourat-El Jadida" (a road).
+    results = [(p, _match_one(p, wanted, by_province, text)) for p in parts]
+    communes = {m.code: m for _, m in results if m.outcome == "commune"}
+    if len(communes) == 1:
+        m = next(iter(communes.values()))
+        # Only the commune plus its own province or region ("Mansouria-Benslimane"); another
+        # province alongside it means several places ("Casablanca-Daourat-El Jadida", a road).
+        own = {place_key(_by_code()[m.code]["province"]), place_key(_by_code()[m.code]["region"])}
+        if all(r.outcome in ("commune", "unmatched", "region") or
+               (r.outcome == "province_only" and _province_closest(p, own)) for p, r in results):
+            if not any(r.outcome == "unmatched" for _, r in results) or len(parts) == 2:
+                return Match("commune", m.code, m.name, m.kind, f"{m.how}, part of a compound name")
+        return Match("multi_place")
+    if len(communes) > 1:
+        return Match("multi_place")
+    results = [r for _, r in results]
+    for outcome in ("province_only", "region", "outside_region"):
+        if any(m.outcome == outcome for m in results):
+            return Match(outcome)
     return Match("unmatched")

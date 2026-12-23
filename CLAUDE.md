@@ -60,7 +60,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── communes.csv       # seed: HCP 2024 communes/arrondissements, code + names + province/region + population
 │   │   ├── build_communes.py  # HCP population-légale workbook -> communes.csv (source URL in the docstring)
 │   │   ├── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
-│   │   └── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
+│   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
+│   │   └── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB)
 │   │   └── index.html         # the page: extraction progress/ETA, gate, tender funnel, table freshness, graph counts

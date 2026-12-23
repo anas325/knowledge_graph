@@ -9,7 +9,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 15110519,Hjar Ennhal,جماعة حجر النحل,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,27204,27166,38,6048,2024
 15110507,Dar Chaoui,جماعة دار الشاوي,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,4471,4469,2,1078,2024
 15110501,Al Manzla,جماعة المنزلة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,2680,2680,0,629,2024
-15110517,aouama,جماعة العوامة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,19187,19186,1,4618,2024
+15110517,Laaouama,جماعة العوامة,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,19187,19186,1,4618,2024
 15110505,Sebt Azzinate,جماعة سبت الزينات,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,7265,7264,1,1729,2024
 15110303,Aquouass Briech,جماعة اقواس برييش,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,4981,4966,15,1190,2024
 15110315,Had Al Gharbia,جماعة حد الغربية,commune,,1511,Tanger-Assilah,1,Tanger-Tétouan-Al Hoceima,12838,12832,6,3084,2024
@@ -49,25 +49,25 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 12270305,Anjra,جماعة أنجرة,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,17251,17250,1,3992,2024
 12270321,Taghramt,جماعة تغرامت,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,9326,9321,5,2385,2024
 12270313,Ksar El Majaz,جماعة القصر المجاز,commune,,1227,Fahs-Anjra,1,Tanger-Tétouan-Al Hoceima,12703,12664,39,3437,2024
-13310101,Ksar El Kebir,جماعة القصر الكبير,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,124701,124665,36,33188,2024
-13310103,rache,جماعة العرائش,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,133731,133592,139,35818,2024
-13310705,ouamra,جماعة العوامرة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,48253,48251,2,8949,2024
-13310717,Zouada,جماعة زوادة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,25289,25286,3,5050,2024
-13310703,Ksar Bjir,جماعة قصر بجير,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,17182,17181,1,4028,2024
-13310701,Boujedyane,جماعة بوجديان,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,9624,9624,0,2639,2024
-13310715,Tatoft,جماعة تطفت,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,8657,8657,0,2317,2024
-13310711,Souk L'qolla,جماعة سوق القلة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,13592,13592,0,3176,2024
-13310903,Bni Arouss,جماعة بني عروس,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,7337,7337,0,1971,2024
-13310913,Tazroute,جماعة تازروت,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,5449,5449,0,1354,2024
-13310901,Ayacha,جماعة عياشة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,6925,6925,0,1775,2024
-13310905,Bni Garfett,جماعة بني كرفط,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,11311,11310,1,2713,2024
-13310915,Zaaroura,جماعة زعرورة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,8615,8615,0,2226,2024
-13311111,Sahel,جماعة الساحل,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,18258,18258,0,4469,2024
-13311107,Rissana Chamalia,جماعة ريصانة الشمالية,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12961,12961,0,2797,2024
-13311109,Rissana Janoubia,جماعة ريصانة الجنوبية,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,19480,19469,11,3814,2024
-13311103,Oulad Ouchih,جماعة أولاد اوشيح,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,13409,13409,0,2765,2024
-13311112,Souaken,جماعة السواكن,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12582,12581,1,2699,2024
-13311113,Souk Tolba,جماعة سوق الطلبة,commune,,1331,rache,1,Tanger-Tétouan-Al Hoceima,12855,12855,0,2894,2024
+13310101,Ksar El Kebir,جماعة القصر الكبير,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,124701,124665,36,33188,2024
+13310103,Larache,جماعة العرائش,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,133731,133592,139,35818,2024
+13310705,Laouamra,جماعة العوامرة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,48253,48251,2,8949,2024
+13310717,Zouada,جماعة زوادة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,25289,25286,3,5050,2024
+13310703,Ksar Bjir,جماعة قصر بجير,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,17182,17181,1,4028,2024
+13310701,Boujedyane,جماعة بوجديان,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,9624,9624,0,2639,2024
+13310715,Tatoft,جماعة تطفت,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,8657,8657,0,2317,2024
+13310711,Souk L'qolla,جماعة سوق القلة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,13592,13592,0,3176,2024
+13310903,Bni Arouss,جماعة بني عروس,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,7337,7337,0,1971,2024
+13310913,Tazroute,جماعة تازروت,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,5449,5449,0,1354,2024
+13310901,Ayacha,جماعة عياشة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,6925,6925,0,1775,2024
+13310905,Bni Garfett,جماعة بني كرفط,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,11311,11310,1,2713,2024
+13310915,Zaaroura,جماعة زعرورة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,8615,8615,0,2226,2024
+13311111,Sahel,جماعة الساحل,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,18258,18258,0,4469,2024
+13311107,Rissana Chamalia,جماعة ريصانة الشمالية,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,12961,12961,0,2797,2024
+13311109,Rissana Janoubia,جماعة ريصانة الجنوبية,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,19480,19469,11,3814,2024
+13311103,Oulad Ouchih,جماعة أولاد اوشيح,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,13409,13409,0,2765,2024
+13311112,Souaken,جماعة السواكن,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,12582,12581,1,2699,2024
+13311113,Souk Tolba,جماعة سوق الطلبة,commune,,1331,Larache,1,Tanger-Tétouan-Al Hoceima,12855,12855,0,2894,2024
 10510101,Al Hoceima,جماعة الحسيمة,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,50225,50146,79,14351,2024
 10510103,Bni Bouayach,جماعة بني بوعياش,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,20013,20013,0,4969,2024
 10510105,Imzouren,جماعة امزورن,commune,,1051,Al Hoceima,1,Tanger-Tétouan-Al Hoceima,34848,34842,6,8677,2024
@@ -124,7 +124,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 11510511,Fifi,جماعة فيفي,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6762,6760,2,1627,2024
 11510509,Derdara,جماعة الدردارة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,11276,11275,1,2506,2024
 11510515,Tanaqoub,جماعة تنقوب,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,8097,8097,0,1808,2024
-11510513,ghdir,جماعة لغدير,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6454,6454,0,1526,2024
+11510513,Laghdir,جماعة لغدير,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,6454,6454,0,1526,2024
 11511105,Bni Selmane,جماعة بني سلمان,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,21413,21413,0,3958,2024
 11511103,Bni Mansour,جماعة بني منصور,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,16660,16660,0,3154,2024
 11510701,Bni Bouzra,جماعة بني بوزرة,commune,,1151,Chefchaouen,1,Tanger-Tétouan-Al Hoceima,15888,15880,8,3363,2024
@@ -140,7 +140,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 14051317,Teroual,جماعة تروال,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,11673,11673,0,3322,2024
 14051319,Zghira,جماعة ازغيرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,13415,13411,4,3637,2024
 14051309,Ouannana,جماعة ونانة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,12123,12123,0,3185,2024
-14051303,mjaara,جماعة لمجاعرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,19162,19162,0,4579,2024
+14051303,Lamjaara,جماعة لمجاعرة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,19162,19162,0,4579,2024
 14051311,Sidi Ahmed Cherif,جماعة سيدي أحمد الشريف,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,7913,7913,0,2171,2024
 14051313,Sidi Bousber,جماعة سيدي بوصبر,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,9671,9670,1,2696,2024
 14050905,Brikcha,جماعة ابريكشة,commune,,1405,Ouezzane,1,Tanger-Tétouan-Al Hoceima,8777,8777,0,2508,2024
@@ -213,7 +213,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 22750913,Ras Asfour,جماعة راس عصفور,commune,,2275,Jerada,2,Oriental,1275,1275,0,312,2024
 22750915,Sidi Boubker,جماعة سيدي بوبكر,commune,,2275,Jerada,2,Oriental,2354,2354,0,594,2024
 22750921,Tiouli,جماعة تيولي,commune,,2275,Jerada,2,Oriental,4305,4304,1,975,2024
-22750707,aouinate,جماعة لعوينات,commune,,2275,Jerada,2,Oriental,5467,5467,0,930,2024
+22750707,Laaouinate,جماعة لعوينات,commune,,2275,Jerada,2,Oriental,5467,5467,0,930,2024
 22750703,Gafait,جماعة كفايت,commune,,2275,Jerada,2,Oriental,2604,2604,0,621,2024
 22750709,Lebkhata,جماعة لبخاتة,commune,,2275,Jerada,2,Oriental,2541,2541,0,592,2024
 22750501,Bni Mathar,جماعة بني مطهر,commune,,2275,Jerada,2,Oriental,10887,10887,0,2223,2024
@@ -226,7 +226,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 21130107,Aklim,جماعة أكليم,commune,,2113,Berkane,2,Oriental,8630,8630,0,2330,2024
 21130105,Ain Erreggada,جماعة عين الركادة,commune,,2113,Berkane,2,Oriental,2391,2389,2,658,2024
 21130129,Sidi Slimane Echcharaa,جماعة سيدي سليمان-الشراعة,commune,,2113,Berkane,2,Oriental,31686,31579,107,7689,2024
-21130309,atamna,جماعة لعثامنة,commune,,2113,Berkane,2,Oriental,14561,14551,10,3766,2024
+21130309,Laatamna,جماعة لعثامنة,commune,,2113,Berkane,2,Oriental,14561,14551,10,3766,2024
 21130311,Madagh,جماعة مداغ,commune,,2113,Berkane,2,Oriental,14659,14656,3,3665,2024
 21130307,Fezouane,جماعة فزوان,commune,,2113,Berkane,2,Oriental,5783,5768,15,1517,2024
 21130301,Aghbal,جماعة أغبال,commune,,2113,Berkane,2,Oriental,16113,16092,21,4288,2024
@@ -254,7 +254,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 22650503,Barkine,جماعة بركين,commune,,2265,Guercif,2,Oriental,6839,6839,0,1419,2024
 22650501,Assebbab,جماعة الصباب,commune,,2265,Guercif,2,Oriental,7144,7144,0,1382,2024
 22650505,Houara Oulad Raho,جماعة هوارة أولاد رحو,commune,,2265,Guercif,2,Oriental,39947,39938,9,8400,2024
-22650507,mrija,جماعة لمريجة,commune,,2265,Guercif,2,Oriental,14457,14454,3,3013,2024
+22650507,Lamrija,جماعة لمريجة,commune,,2265,Guercif,2,Oriental,14457,14454,3,3013,2024
 22650515,Saka,جماعة صاكة,commune,,2265,Guercif,2,Oriental,20857,20857,0,4381,2024
 22650713,Ras Laksar,جماعة راس القصر,commune,,2265,Guercif,2,Oriental,12092,12092,0,2712,2024
 22650717,Taddart,جماعة تادرت,commune,,2265,Guercif,2,Oriental,26540,26540,0,5901,2024
@@ -315,7 +315,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 31710503,Ait Harz Allah,جماعة آيت حرز الله,commune,,3171,El Hajeb,3,Fès-Meknès,13604,13603,1,3260,2024
 31710501,Ait Boubidmane,جماعة آيت بوبيدمان,commune,,3171,El Hajeb,3,Fès-Meknès,22780,22777,3,5674,2024
 31710505,Bitit,جماعة بطيط,commune,,3171,El Hajeb,3,Fès-Meknès,15241,15240,1,3664,2024
-31710507,qsir,جماعة لقصير,commune,,3171,El Hajeb,3,Fès-Meknès,32377,32373,4,7632,2024
+31710507,Laqsir,جماعة لقصير,commune,,3171,El Hajeb,3,Fès-Meknès,32377,32373,4,7632,2024
 31710309,Tamchachate,جماعة تامشاشاط,commune,,3171,El Hajeb,3,Fès-Meknès,3562,3562,0,806,2024
 31710303,Ait Yaazem,جماعة آيت يعزم,commune,,3171,El Hajeb,3,Fès-Meknès,16912,16911,1,4239,2024
 31710301,Ait Ouikhalfen,جماعة آيت ويخلفن,commune,,3171,El Hajeb,3,Fès-Meknès,3261,3261,0,856,2024
@@ -336,7 +336,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 35910305,Sebaa Rouadi,جماعة سبع رواضي,commune,,3591,Moulay Yacoub,3,Fès-Meknès,26750,26682,68,5783,2024
 35910303,Mikkes,جماعة ميكس,commune,,3591,Moulay Yacoub,3,Fès-Meknès,6145,6145,0,1305,2024
 35910307,Sebt Loudaya,جماعة سبت الأوداية,commune,,3591,Moulay Yacoub,3,Fès-Meknès,11984,11984,0,2333,2024
-35910503,ajajra,جماعة لعجاجرة,commune,,3591,Moulay Yacoub,3,Fès-Meknès,14715,14715,0,2985,2024
+35910503,Laajajra,جماعة لعجاجرة,commune,,3591,Moulay Yacoub,3,Fès-Meknès,14715,14715,0,2985,2024
 35910509,Sidi Daoud,جماعة سيدي داود,commune,,3591,Moulay Yacoub,3,Fès-Meknès,13088,13087,1,2686,2024
 35910507,Oulad Mimoun,جماعة أولاد ميمون,commune,,3591,Moulay Yacoub,3,Fès-Meknès,9399,9399,0,2054,2024
 35910505,Louadaine,جماعة الوادين,commune,,3591,Moulay Yacoub,3,Fès-Meknès,11523,11523,0,2515,2024
@@ -348,7 +348,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 34510103,El Menzel,جماعة المنزل,commune,,3451,Sefrou,3,Fès-Meknès,11400,11398,2,3241,2024
 34510107,Ribate El Kheir,جماعة رباط الخير,commune,,3451,Sefrou,3,Fès-Meknès,18469,18455,14,4958,2024
 34510707,Kandar Sidi Khiar,جماعة كندر سيدي اخيار,commune,,3451,Sefrou,3,Fès-Meknès,10417,10403,14,2303,2024
-34510709,anoussar,جماعة العنوصر,commune,,3451,Sefrou,3,Fès-Meknès,9285,9284,1,2195,2024
+34510709,Laanoussar,جماعة العنوصر,commune,,3451,Sefrou,3,Fès-Meknès,9285,9284,1,2195,2024
 34510713,Tazouta,جماعة تازوطة,commune,,3451,Sefrou,3,Fès-Meknès,5804,5804,0,1523,2024
 34510703,Ahl Sidi Lahcen,جماعة أهل سيدي لحسن,commune,,3451,Sefrou,3,Fès-Meknès,3566,3566,0,964,2024
 34510711,Sidi Youssef Ben Ahmed,جماعة سيدي يوسف بن احمد,commune,,3451,Sefrou,3,Fès-Meknès,13748,13743,5,3513,2024
@@ -484,7 +484,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 44410109,Tabriquet,مقاطعة تابريكت,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,237385,234920,2465,65252,2024
 44410103,Bab Lamrissa,مقاطعة باب لمريسة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,167319,165739,1580,48307,2024
 44410105,Bettana,مقاطعة بطانة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,76233,75735,498,21404,2024
-44410107,yayda,مقاطعة العيايدة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,229838,228812,1026,57358,2024
+44410107,Layayda,مقاطعة العيايدة,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,229838,228812,1026,57358,2024
 44410106,Hssaine,مقاطعة حصين,arrondissement,4441010,4441,Salé,4,Rabat-Salé-Kénitra,234326,233269,1057,63823,2024
 44410108,Sidi Bouknadel,جماعة سيدي أبي القنادل,commune,,4441,Salé,4,Rabat-Salé-Kénitra,43598,43550,48,10439,2024
 44410113,Ameur,جماعة عامر,commune,,4441,Salé,4,Rabat-Salé-Kénitra,75942,75896,46,18540,2024
@@ -519,7 +519,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 42810901,Bahhara Ouled Ayad,جماعة بحارة أولاد عياد,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,38611,38608,3,7159,2024
 42810913,Sidi Mohamed Lahmar,جماعة سيدي محمد لحمر,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,52679,52676,3,9739,2024
 42811107,Moulay Bousselham,جماعة مولاي بوسلهام,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,32643,32619,24,7358,2024
-42811105,lla Mimouna,جماعة للا ميمونة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,35600,35586,14,7381,2024
+42811105,Lalla Mimouna,جماعة للا ميمونة,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,35600,35586,14,7381,2024
 42811103,Chouafaa,جماعة الشوافع,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,21374,21373,1,3872,2024
 42811111,Sidi Boubker El Haj,جماعة سيدي بوبكر الحاج,commune,,4281,Kénitra,4,Rabat-Salé-Kénitra,21610,21609,1,4245,2024
 42910101,Khémisset,جماعة الخميسات,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,125834,125789,45,34344,2024
@@ -545,7 +545,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 42910705,Brachoua,جماعة البراشوة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,11851,11849,2,2941,2024
 42910715,My Driss Aghbal,جماعة مولاي ادريس أغبال,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,4583,4583,0,1133,2024
 42910709,Jemaat Moul Blad,جماعة جمعة مول البلاد,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,5051,5051,0,1363,2024
-42910711,ghoualem,جماعة الغوالم,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,12051,12049,2,2889,2024
+42910711,Laghoualem,جماعة الغوالم,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,12051,12049,2,2889,2024
 42910713,Marchouch,جماعة مرشوش,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,13017,12992,25,2604,2024
 42910701,Ain Sbit,جماعة عين السبيت,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,10425,10424,1,2538,2024
 42910707,Ezzhiliga,جماعة الزحيلكة,commune,,4291,Khémisset,4,Rabat-Salé-Kénitra,14788,14788,0,3676,2024
@@ -568,7 +568,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 44810317,Sidi Azzouz,جماعة سيدي عزوز,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,14484,14483,1,3188,2024
 44810313,Sidi Ahmed Benaissa,جماعة سيدي احمد بنعيسى,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,7685,7685,0,1649,2024
 44810315,Sidi Ameur Al Hadi,جماعة سيدي اعمر الحاضي,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,11703,11703,0,2352,2024
-44810707,mrabih,جماعة لمرابيح,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,20154,20153,1,4592,2024
+44810707,Lamrabih,جماعة لمرابيح,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,20154,20153,1,4592,2024
 44810721,Taoughilt,جماعة توغيلت,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,15013,15013,0,3309,2024
 44810705,Khnichet,جماعة الخنيشات,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,26246,26242,4,6193,2024
 44810711,Oulad Nouel,جماعة أولاد نوال,commune,,4481,Sidi Kacem,4,Rabat-Salé-Kénitra,11578,11578,0,2670,2024
@@ -715,7 +715,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 53110305,Bni Zrantel,جماعة بني زرنتل,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5533,5533,0,1367,2024
 53110311,Oulad Gouaouch,جماعة أولاد كواوش,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2474,2474,0,661,2024
 53110503,Bni Ykhlef,جماعة بني يخلف,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8928,8928,0,2134,2024
-53110507,gfaf,جماعة لكفاف,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8560,8556,4,2143,2024
+53110507,Lagfaf,جماعة لكفاف,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8560,8556,4,2143,2024
 53110505,Boulanouare,جماعة بولنوار,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,15043,15041,2,3799,2024
 53110501,Bir Mezoui,جماعة بئر مزوي,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,5617,5616,1,1404,2024
 53110509,El Foqra,جماعة الفقراء,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2965,2965,0,715,2024
@@ -724,7 +724,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 53110515,Oulad Azzouz,جماعة أولاد عزوز,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8983,8983,0,1989,2024
 53110701,Ait Ammar,جماعة آيت عمار,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,3392,3392,0,872,2024
 53110719,Oulad Ftata,جماعة أولاد فتاتة,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,2552,2552,0,633,2024
-53110709,gnadiz,جماعة لكناديز,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6905,6905,0,1608,2024
+53110709,Lagnadiz,جماعة لكناديز,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6905,6905,0,1608,2024
 53110715,Oulad Boughadi,جماعة أولاد بوغادي,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8147,8147,0,1991,2024
 53110703,Bni Smir,جماعة بني سمير,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,6725,6718,7,1180,2024
 53110707,Kasbat Troch,جماعة قصبة الطرش,commune,,5311,Khouribga,5,Béni Mellal-Khénifra,8612,8612,0,1973,2024
@@ -767,8 +767,8 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 61810103,El Jadida,جماعة الجديدة,commune,,6181,El Jadida,6,Casablanca-Settat,237464,236414,1050,67491,2024
 61810101,Azemmour,جماعة أزمور,commune,,6181,El Jadida,6,Casablanca-Settat,42098,42078,20,11546,2024
 61810105,Lbir Jdid,جماعة لبير الجديد,commune,,6181,El Jadida,6,Casablanca-Settat,30247,30220,27,7435,2024
-61810307,mharza Essahel,جماعة لمهارزة الساحل,commune,,6181,El Jadida,6,Casablanca-Settat,20929,20903,26,4645,2024
-61810305,ghdira,جماعة لغديرة,commune,,6181,El Jadida,6,Casablanca-Settat,26192,26183,9,5709,2024
+61810307,Lamharza Essahel,جماعة لمهارزة الساحل,commune,,6181,El Jadida,6,Casablanca-Settat,20929,20903,26,4645,2024
+61810305,Laghdira,جماعة لغديرة,commune,,6181,El Jadida,6,Casablanca-Settat,26192,26183,9,5709,2024
 61810311,Sidi Ali Ben Hamdouche,جماعة سيدي علي بن حمدوش,commune,,6181,El Jadida,6,Casablanca-Settat,38169,38160,9,8795,2024
 61810301,Chtouka,جماعة شتوكة,commune,,6181,El Jadida,6,Casablanca-Settat,38025,38021,4,7746,2024
 61810703,Haouzia,جماعة حوزية,commune,,6181,El Jadida,6,Casablanca-Settat,35777,35735,42,8000,2024
@@ -798,7 +798,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 63850105,Ouled Salah,جماعة أولاد صالح,commune,,6385,Nouaceur,6,Casablanca-Settat,51621,51470,151,13524,2024
 63550105,Tit Mellil,جماعة تيط مليل,commune,,6355,Médiouna,6,Casablanca-Settat,56019,55955,64,13927,2024
 63550103,Mediouna,جماعة مديونة,commune,,6355,Médiouna,6,Casablanca-Settat,29972,29949,23,7627,2024
-63550101,hraouyine,جماعة لهراويين,commune,,6355,Médiouna,6,Casablanca-Settat,87977,87928,49,23054,2024
+63550101,Lahraouyine,جماعة لهراويين,commune,,6355,Médiouna,6,Casablanca-Settat,87977,87928,49,23054,2024
 63550109,Sidi Hajjaj Oued Hassar,جماعة سيدي حجاج واد حصار,commune,,6355,Médiouna,6,Casablanca-Settat,76362,76281,81,19027,2024
 63550107,Almajjatia Oulad Taleb,جماعة المجاطية أولاد الطالب,commune,,6355,Médiouna,6,Casablanca-Settat,95457,95394,63,24555,2024
 61110101,Benslimane,جماعة بنسليمان,commune,,6111,Benslimane,6,Casablanca-Settat,67317,67226,91,17028,2024
@@ -822,18 +822,18 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 61170113,Sidi Rahal Chatai,جماعة سيدي رحال الشاطئ,commune,,6117,Berrechid,6,Casablanca-Settat,34431,34394,37,9604,2024
 61170109,Had Soualem,جماعة حد السوالم,commune,,6117,Berrechid,6,Casablanca-Settat,74762,74609,153,19130,2024
 61170105,Deroua,جماعة الدروة,commune,,6117,Berrechid,6,Casablanca-Settat,96619,96097,522,25918,2024
-61170513,hsasna,جماعة لحساسنة,commune,,6117,Berrechid,6,Casablanca-Settat,10854,10851,3,2278,2024
+61170513,Lahsasna,جماعة لحساسنة,commune,,6117,Berrechid,6,Casablanca-Settat,10854,10851,3,2278,2024
 61170529,Sidi El Mekki,جماعة سيدي المكي,commune,,6117,Berrechid,6,Casablanca-Settat,9476,9472,4,2306,2024
 61170535,Zaouiat Sidi Ben Hamdoun,جماعة زاوية سيدي بنحمدون,commune,,6117,Berrechid,6,Casablanca-Settat,9315,9314,1,2083,2024
 61170501,Ben Maachou,جماعة بن معاشو,commune,,6117,Berrechid,6,Casablanca-Settat,8338,8335,3,2014,2024
 61170527,Sidi Abdelkhaleq,جماعة سيدي عبد الخالق,commune,,6117,Berrechid,6,Casablanca-Settat,6141,6141,0,1174,2024
-61170511,ghnimyine,جماعة لغنيميين,commune,,6117,Berrechid,6,Casablanca-Settat,18081,18079,2,3626,2024
+61170511,Laghnimyine,جماعة لغنيميين,commune,,6117,Berrechid,6,Casablanca-Settat,18081,18079,2,3626,2024
 61170925,Sahel Oulad H'riz,جماعة الساحل أولاد احريز,commune,,6117,Berrechid,6,Casablanca-Settat,43776,43738,38,9788,2024
 61170933,Soualem Trifiya,جماعة السوالم الطريفية,commune,,6117,Berrechid,6,Casablanca-Settat,45285,45254,31,12093,2024
 61170820,Oulad Ziyane,جماعة أولاد زيان,commune,,6117,Berrechid,6,Casablanca-Settat,20004,19997,7,4530,2024
 61170809,Kasbat Ben Mchich,جماعة قصبة بن مشيش,commune,,6117,Berrechid,6,Casablanca-Settat,15374,15371,3,3140,2024
 61170807,Jaqma,جماعة جاقمة,commune,,6117,Berrechid,6,Casablanca-Settat,10733,10730,3,2405,2024
-61170817,mbarkiyne,جماعة لمباركيين,commune,,6117,Berrechid,6,Casablanca-Settat,8863,8862,1,2105,2024
+61170817,Lambarkiyne,جماعة لمباركيين,commune,,6117,Berrechid,6,Casablanca-Settat,8863,8862,1,2105,2024
 61170823,Riah,جماعة رياح,commune,,6117,Berrechid,6,Casablanca-Settat,8421,8419,2,1976,2024
 61170805,Foqra Oulad Aameur,جماعة الفقرا أولاد عمرو,commune,,6117,Berrechid,6,Casablanca-Settat,6093,6090,3,1540,2024
 61170819,Ouled Cebbah,جماعة أولاد صباح,commune,,6117,Berrechid,6,Casablanca-Settat,7489,7488,1,1808,2024
@@ -844,7 +844,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 64610113,Oulad M'rah,جماعة أولاد مراح,commune,,6461,Settat,6,Casablanca-Settat,8027,8017,10,1927,2024
 64610105,El Borouj,جماعة البروج,commune,,6461,Settat,6,Casablanca-Settat,19438,19377,61,4457,2024
 64611115,N'khila,جماعة انخيلة,commune,,6461,Settat,6,Casablanca-Settat,12787,12787,0,2653,2024
-64611107,khzazra,جماعة لخزازرة,commune,,6461,Settat,6,Casablanca-Settat,7455,7455,0,1629,2024
+64611107,Lakhzazra,جماعة لخزازرة,commune,,6461,Settat,6,Casablanca-Settat,7455,7455,0,1629,2024
 64611113,M'garto,جماعة مكارطو,commune,,6461,Settat,6,Casablanca-Settat,7508,7508,0,1764,2024
 64611131,Sidi Dahbi,جماعة سيدي الذهبي,commune,,6461,Settat,6,Casablanca-Settat,8972,8972,0,1996,2024
 64611123,Ouled M'hamed,جماعة أولاد امحمد,commune,,6461,Settat,6,Casablanca-Settat,9081,9081,0,2091,2024
@@ -863,7 +863,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 64610713,Oulad Bouali Nouaja,جماعة أولاد بوعلي النواجة,commune,,6461,Settat,6,Casablanca-Settat,5393,5393,0,1160,2024
 64610709,Meskoura,جماعة مسكورة,commune,,6461,Settat,6,Casablanca-Settat,6159,6159,0,1186,2024
 64610711,Oulad Amer,جماعة أولاد عامر,commune,,6461,Settat,6,Casablanca-Settat,5871,5871,0,1104,2024
-64610707,qraqra,جماعة لقراقرة,commune,,6461,Settat,6,Casablanca-Settat,10493,10489,4,2073,2024
+64610707,Laqraqra,جماعة لقراقرة,commune,,6461,Settat,6,Casablanca-Settat,10493,10489,4,2073,2024
 64610703,Bni Khloug,جماعة بني خلوك,commune,,6461,Settat,6,Casablanca-Settat,12092,12092,0,2646,2024
 64610721,Sidi Boumehdi,جماعة سيدي بومهدي,commune,,6461,Settat,6,Casablanca-Settat,4150,4150,0,837,2024
 64610719,Sidi Ahmed El Khadir,جماعة سيدي احمد الخدير,commune,,6461,Settat,6,Casablanca-Settat,9731,9731,0,1773,2024
@@ -874,7 +874,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 64611514,Mzamza Janoubia,جماعة مزامزة الجنوبية,commune,,6461,Settat,6,Casablanca-Settat,22419,22401,18,4360,2024
 64611509,Khemisset Chaouia,جماعة اخميسات الشاوية,commune,,6461,Settat,6,Casablanca-Settat,5104,5104,0,1182,2024
 64611519,Oulad Said,جماعة أولاد سعيد,commune,,6461,Settat,6,Casablanca-Settat,8745,8742,3,2027,2024
-64611511,houaza,جماعة لحوازة,commune,,6461,Settat,6,Casablanca-Settat,7018,7018,0,1515,2024
+64611511,Lahouaza,جماعة لحوازة,commune,,6461,Settat,6,Casablanca-Settat,7018,7018,0,1515,2024
 64611515,Mzoura,جماعة امزورة,commune,,6461,Settat,6,Casablanca-Settat,8426,8426,0,2090,2024
 64611505,Gdana,جماعة كدانة,commune,,6461,Settat,6,Casablanca-Settat,8462,8461,1,1906,2024
 64611707,Guisser,جماعة كيسر,commune,,6461,Settat,6,Casablanca-Settat,12189,12188,1,2835,2024
@@ -889,14 +889,14 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 64670105,Loualidia,جماعة الوليدية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,21742,21728,14,5048,2024
 64670723,Lmechrek,جماعة لمشرك,commune,,6467,Sidi Bennour,6,Casablanca-Settat,15770,15770,0,3450,2024
 64670733,Oulad Si Bouhya,جماعة أولاد سي بوحيى,commune,,6467,Sidi Bennour,6,Casablanca-Settat,18535,18535,0,3850,2024
-64670721,atatra,جماعة لعطاطرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,18928,18925,3,4040,2024
+64670721,Laatatra,جماعة لعطاطرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,18928,18925,3,4040,2024
 64670705,Bouhmame,جماعة بوحمام,commune,,6467,Sidi Bennour,6,Casablanca-Settat,23637,23637,0,4993,2024
 64670707,Jabria,جماعة جابرية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,21071,21071,0,4503,2024
 64670727,M'tal,جماعة امطل,commune,,6467,Sidi Bennour,6,Casablanca-Settat,8773,8773,0,2161,2024
-64670317,amria,جماعة لعامرية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9957,9957,0,2181,2024
+64670317,Laamria,جماعة لعامرية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9957,9957,0,2181,2024
 64670301,Bni Hilal,جماعة بني هلال,commune,,6467,Sidi Bennour,6,Casablanca-Settat,16767,16767,0,4000,2024
 64670303,Bni Tsiriss,جماعة بني تسيريس,commune,,6467,Sidi Bennour,6,Casablanca-Settat,12794,12794,0,2850,2024
-64670319,aounate,جماعة لعونات,commune,,6467,Sidi Bennour,6,Casablanca-Settat,17486,17486,0,4191,2024
+64670319,Laaounate,جماعة لعونات,commune,,6467,Sidi Bennour,6,Casablanca-Settat,17486,17486,0,4191,2024
 64670325,Metrane,جماعة مطران,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9201,9201,0,2127,2024
 64670331,Oulad Boussaken,جماعة أولاد بوساكن,commune,,6467,Sidi Bennour,6,Casablanca-Settat,5962,5962,0,1367,2024
 64670309,Khmis Ksiba,جماعة خميس القصيبة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,5249,5249,0,1104,2024
@@ -904,10 +904,10 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 64670535,Tamda,جماعة تامدة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,9043,9042,1,2076,2024
 64670529,Oulad Amrane,جماعة أولاد عمران,commune,,6467,Sidi Bennour,6,Casablanca-Settat,12059,12043,16,2650,2024
 64670513,Kridid,جماعة كرديد,commune,,6467,Sidi Bennour,6,Casablanca-Settat,14259,14259,0,3054,2024
-64670515,agagcha,جماعة لعكاكشة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,14059,14059,0,3220,2024
+64670515,Laagagcha,جماعة لعكاكشة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,14059,14059,0,3220,2024
 64671103,Lgharbia,جماعة الغربية,commune,,6467,Sidi Bennour,6,Casablanca-Settat,22622,22621,1,4891,2024
 64671107,Oulad Sbaita,جماعة أولاد سبيطة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,25231,25231,0,5526,2024
-64671101,ghnadra,جماعة الغنادرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,34680,34679,1,7654,2024
+64671101,Laghnadra,جماعة الغنادرة,commune,,6467,Sidi Bennour,6,Casablanca-Settat,34680,34679,1,7654,2024
 64671109,Saniat Berguig,جماعة سانية بركيك,commune,,6467,Sidi Bennour,6,Casablanca-Settat,28361,28361,0,6447,2024
 7351010,Marrakech,جماعة مراكش,commune,,7351,Marrakech,7,Marrakech-Safi,1002697,993499,9198,268925,2024
 73510107,Marrakech-Médina,مقاطعة مراكش المدينة,arrondissement,7351010,7351,Marrakech,7,Marrakech-Safi,81103,80861,242,21660,2024
@@ -933,7 +933,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 71610103,Imintanoute,جماعة امنتانوت,commune,,7161,Chichaoua,7,Marrakech-Safi,25049,25047,2,6367,2024
 71610303,Ait Hadi,جماعة آيت هادي,commune,,7161,Chichaoua,7,Marrakech-Safi,8847,8847,0,2189,2024
 71610313,Sidi Bouzid Arragragui,جماعة سيدي بوزيد الركراكي,commune,,7161,Chichaoua,7,Marrakech-Safi,8622,8621,1,2152,2024
-71610305,mzoudia,جماعة لمزوضية,commune,,7161,Chichaoua,7,Marrakech-Safi,27004,27002,2,5960,2024
+71610305,Lamzoudia,جماعة لمزوضية,commune,,7161,Chichaoua,7,Marrakech-Safi,27004,27002,2,5960,2024
 71610307,Oulad Moumna,جماعة أولاد مومنة,commune,,7161,Chichaoua,7,Marrakech-Safi,7092,7092,0,1708,2024
 71610311,Sid L'mokhtar,جماعة سيدي المختار,commune,,7161,Chichaoua,7,Marrakech-Safi,27083,27082,1,6764,2024
 71610301,Ahdil,جماعة اهديل,commune,,7161,Chichaoua,7,Marrakech-Safi,11130,11130,0,2290,2024
@@ -947,7 +947,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 71610503,Ain Tazitounte,جماعة عين تزيتونت,commune,,7161,Chichaoua,7,Marrakech-Safi,4651,4651,0,1166,2024
 71610515,Sidi Ghanem,جماعة سيدي غانم,commune,,7161,Chichaoua,7,Marrakech-Safi,8397,8397,0,2073,2024
 71610505,Ait Haddou Youssef,جماعة آيت حدو يوسف,commune,,7161,Chichaoua,7,Marrakech-Safi,5174,5174,0,1022,2024
-71610509,lla Aaziza,جماعة للا عزيزة,commune,,7161,Chichaoua,7,Marrakech-Safi,7534,7534,0,1656,2024
+71610509,Lalla Aaziza,جماعة للا عزيزة,commune,,7161,Chichaoua,7,Marrakech-Safi,7534,7534,0,1656,2024
 71610903,Bouabout Amdlane,جماعة بوابوض امدلان,commune,,7161,Chichaoua,7,Marrakech-Safi,6405,6405,0,1633,2024
 71610909,Rahhala,جماعة رحالة,commune,,7161,Chichaoua,7,Marrakech-Safi,4859,4859,0,1344,2024
 71610901,Bouabout,جماعة بوابوض,commune,,7161,Chichaoua,7,Marrakech-Safi,9825,9825,0,2510,2024
@@ -996,7 +996,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 70410509,Dar Jamaa,جماعة دار الجامع,commune,,7041,Al Haouz,7,Marrakech-Safi,6184,6184,0,1549,2024
 70410517,Sidi Badhaj,جماعة سيدي بدهاج,commune,,7041,Al Haouz,7,Marrakech-Safi,5835,5833,2,1449,2024
 70410515,Oulad Mtaa,جماعة أولاد امطاع,commune,,7041,Al Haouz,7,Marrakech-Safi,6915,6884,31,1722,2024
-70410511,lla Takarkoust,جماعة للا تكركوست,commune,,7041,Al Haouz,7,Marrakech-Safi,8419,8411,8,2097,2024
+70410511,Lalla Takarkoust,جماعة للا تكركوست,commune,,7041,Al Haouz,7,Marrakech-Safi,8419,8411,8,2097,2024
 70410513,Ouazguita,جماعة وزكيتة,commune,,7041,Al Haouz,7,Marrakech-Safi,5270,5269,1,1254,2024
 70410905,Ourika,جماعة اوريكة,commune,,7041,Al Haouz,7,Marrakech-Safi,50558,50537,21,11574,2024
 70410907,Sti Fadma,جماعة ستي فاضمة,commune,,7041,Al Haouz,7,Marrakech-Safi,24159,24154,5,5162,2024
@@ -1005,15 +1005,15 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 70410901,Moulay Brahim,جماعة مولاي ابراهيم,commune,,7041,Al Haouz,7,Marrakech-Safi,11331,11331,0,2634,2024
 70410911,Tameslohte,جماعة تمصلوحت,commune,,7041,Al Haouz,7,Marrakech-Safi,40283,40035,248,9911,2024
 71910103,Kelâat Sraghna,جماعة قلعة السراغنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,106418,106276,142,26083,2024
-71910105,attaouia,جماعة العطاوية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,38405,38378,27,8610,2024
+71910105,Laattaouia,جماعة العطاوية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,38405,38378,27,8610,2024
 71910107,Sidi Rahal,جماعة سيدي رحال,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10276,10275,1,2340,2024
 71910109,Tamallalt,جماعة تملالت,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,20528,20515,13,4591,2024
 71910523,Oulad Aarrad,جماعة أولاد عراض,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,6065,6065,0,1455,2024
 71910505,Choara,جماعة الشعراء,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,12249,12249,0,2569,2024
-71910516,attaouia Ech-Chaibia,جماعة العطاوية الشعيبية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,5910,5910,0,1295,2024
+71910516,Laattaouia Ech-Chaibia,جماعة العطاوية الشعيبية,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,5910,5910,0,1295,2024
 71910507,Dzouz,جماعة ادزوز,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,11527,11526,1,2530,2024
 71910509,Fraita,جماعة فرايطة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10721,10721,0,2543,2024
-71910515,atamna,جماعة العثامنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9318,9318,0,2086,2024
+71910515,Laatamna,جماعة العثامنة,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,9318,9318,0,2086,2024
 71910521,Ouargui,جماعة واركي,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,10788,10787,1,2395,2024
 71910503,Bouya Omar,جماعة بوي عمر,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,14701,14700,1,3344,2024
 71910901,Assahrij,جماعة الصهريج,commune,,7191,El Kelâa Des-Sraghna,7,Marrakech-Safi,16313,16311,2,3425,2024
@@ -1075,9 +1075,9 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 72110917,Meskala,جماعة مسكالة,commune,,7211,Essaouira,7,Marrakech-Safi,4378,4378,0,1065,2024
 72110919,Mouarid,جماعة المواريد,commune,,7211,Essaouira,7,Marrakech-Safi,5320,5320,0,1263,2024
 72110909,Korimate,جماعة الكريمات,commune,,7211,Essaouira,7,Marrakech-Safi,9526,9525,1,2316,2024
-72110913,hsinate,جماعة لحسينات,commune,,7211,Essaouira,7,Marrakech-Safi,4932,4931,1,1262,2024
+72110913,Lahsinate,جماعة لحسينات,commune,,7211,Essaouira,7,Marrakech-Safi,4932,4931,1,1262,2024
 72110901,Ait Said,جماعة آيت سعيد,commune,,7211,Essaouira,7,Marrakech-Safi,6027,6022,5,1557,2024
-72110911,gdadra,جماعة لكدادرة,commune,,7211,Essaouira,7,Marrakech-Safi,6699,6697,2,1701,2024
+72110911,Lagdadra,جماعة لكدادرة,commune,,7211,Essaouira,7,Marrakech-Safi,6699,6697,2,1701,2024
 72110701,Adaghas,جماعة أدغاس,commune,,7211,Essaouira,7,Marrakech-Safi,1656,1656,0,432,2024
 72110709,Assais,جماعة أسايس,commune,,7211,Essaouira,7,Marrakech-Safi,4442,4442,0,1207,2024
 72110713,Bouzemmour,جماعة بوزمور,commune,,7211,Essaouira,7,Marrakech-Safi,3940,3940,0,1015,2024
@@ -1114,7 +1114,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 74270723,Skhour Rhamna,جماعة صخور الرحامنة,commune,,7427,Rehamna,7,Marrakech-Safi,15565,15564,1,3681,2024
 74270717,Sidi Ali Labrahla,جماعة سيدي علي لبراحلة,commune,,7427,Rehamna,7,Marrakech-Safi,6718,6718,0,1422,2024
 74270713,Oulad Hassoune Hamri,جماعة أولاد حسون حمري,commune,,7427,Rehamna,7,Marrakech-Safi,7792,7792,0,1565,2024
-74270709,brikiyne,جماعة لبريكيين,commune,,7427,Rehamna,7,Marrakech-Safi,12185,12184,1,2433,2024
+74270709,Labrikiyne,جماعة لبريكيين,commune,,7427,Rehamna,7,Marrakech-Safi,12185,12184,1,2433,2024
 74270711,Oulad Aamer Tizmarine,جماعة أولاد عامر تزمرين,commune,,7427,Rehamna,7,Marrakech-Safi,4533,4533,0,1025,2024
 74270701,Ait Hammou,جماعة آيت حمو,commune,,7427,Rehamna,7,Marrakech-Safi,7211,7211,0,1463,2024
 74270705,Bouchane,جماعة بوشان,commune,,7427,Rehamna,7,Marrakech-Safi,9610,9608,2,2109,2024
@@ -1123,7 +1123,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 74270915,Sidi Boubker,جماعة سيدي بوبكر,commune,,7427,Rehamna,7,Marrakech-Safi,5728,5728,0,1207,2024
 74270906,Jbilate,جماعة الجبيلات,commune,,7427,Rehamna,7,Marrakech-Safi,11511,11506,5,2491,2024
 74270909,Nzalat Laadam,جماعة انزالت لعظم,commune,,7427,Rehamna,7,Marrakech-Safi,19635,19631,4,3460,2024
-74270907,mharra,جماعة لمحرة,commune,,7427,Rehamna,7,Marrakech-Safi,9476,9476,0,2056,2024
+74270907,Lamharra,جماعة لمحرة,commune,,7427,Rehamna,7,Marrakech-Safi,9476,9476,0,2056,2024
 74270911,Oulad Imloul,جماعة أولاد املول,commune,,7427,Rehamna,7,Marrakech-Safi,9659,9659,0,2224,2024
 74270901,Akarma,جماعة عكرمة,commune,,7427,Rehamna,7,Marrakech-Safi,4795,4795,0,899,2024
 74270919,Tlauh,جماعة الطلوح,commune,,7427,Rehamna,7,Marrakech-Safi,9596,9595,1,2001,2024
@@ -1132,13 +1132,13 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 74310103,Safi,جماعة آسفي,commune,,7431,Safi,7,Marrakech-Safi,323888,323564,324,85929,2024
 74310109,Jamaat Shaim,جماعة جمعة سحيم,commune,,7431,Safi,7,Marrakech-Safi,11865,11865,0,2915,2024
 74310111,Sebt Gzoula,جماعة سبت كزولة,commune,,7431,Safi,7,Marrakech-Safi,24600,24599,1,6002,2024
-74310309,mrasla,جماعة لمراسلة,commune,,7431,Safi,7,Marrakech-Safi,17997,17997,0,3933,2024
+74310309,Lamrasla,جماعة لمراسلة,commune,,7431,Safi,7,Marrakech-Safi,17997,17997,0,3933,2024
 74310315,Sidi Ettiji,جماعة سيدي التيجي,commune,,7431,Safi,7,Marrakech-Safi,17197,17197,0,3650,2024
 74310301,Bouguedra,جماعة بوكدرة,commune,,7431,Safi,7,Marrakech-Safi,15707,15707,0,3592,2024
 74310302,Chahda,جماعة شهدة,commune,,7431,Safi,7,Marrakech-Safi,10449,10447,2,2346,2024
-74310307,hdar,جماعة لحضر,commune,,7431,Safi,7,Marrakech-Safi,12809,12809,0,2974,2024
-74310305,bkhati,جماعة لبخاتي,commune,,7431,Safi,7,Marrakech-Safi,13731,13729,2,3052,2024
-74310311,msabih,جماعة لمصابح,commune,,7431,Safi,7,Marrakech-Safi,10443,10443,0,2404,2024
+74310307,Lahdar,جماعة لحضر,commune,,7431,Safi,7,Marrakech-Safi,12809,12809,0,2974,2024
+74310305,Labkhati,جماعة لبخاتي,commune,,7431,Safi,7,Marrakech-Safi,13731,13729,2,3052,2024
+74310311,Lamsabih,جماعة لمصابح,commune,,7431,Safi,7,Marrakech-Safi,10443,10443,0,2404,2024
 74310303,El Gouraani,جماعة الكرعاني,commune,,7431,Safi,7,Marrakech-Safi,10859,10859,0,2446,2024
 74310313,Sidi Aissa,جماعة سيدي عيسى,commune,,7431,Safi,7,Marrakech-Safi,9528,9528,0,2241,2024
 74310909,Moul El Bergui,جماعة مول البركي,commune,,7431,Safi,7,Marrakech-Safi,18856,18847,9,3436,2024
@@ -1150,9 +1150,9 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 74310705,Khatazakane,جماعة خط ازكان,commune,,7431,Safi,7,Marrakech-Safi,16691,16689,2,4000,2024
 74310713,Ouled Salmane,جماعة اولاد سلمان,commune,,7431,Safi,7,Marrakech-Safi,16457,16456,1,3889,2024
 74310711,Nagga,جماعة نكا,commune,,7431,Safi,7,Marrakech-Safi,21996,21996,0,4926,2024
-74310707,amamra,جماعة لعمامرة,commune,,7431,Safi,7,Marrakech-Safi,12025,12025,0,2706,2024
+74310707,Laamamra,جماعة لعمامرة,commune,,7431,Safi,7,Marrakech-Safi,12025,12025,0,2706,2024
 74310703,El Ghiate,جماعة الغيات,commune,,7431,Safi,7,Marrakech-Safi,23109,23109,0,5300,2024
-74310709,maachate,جماعة لمعاشات,commune,,7431,Safi,7,Marrakech-Safi,15830,15813,17,3945,2024
+74310709,Lamaachate,جماعة لمعاشات,commune,,7431,Safi,7,Marrakech-Safi,15830,15813,17,3945,2024
 74310701,Atouabet,جماعة اتوابت,commune,,7431,Safi,7,Marrakech-Safi,10378,10378,0,2393,2024
 75850113,Youssoufia,جماعة اليوسفية,commune,,7585,Youssoufia,7,Marrakech-Safi,65669,65636,33,16415,2024
 75850107,Echemmaia,جماعة الشماعية,commune,,7585,Youssoufia,7,Marrakech-Safi,26547,26533,14,6023,2024
@@ -1164,7 +1164,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 75850705,Esbiaat,جماعة اسبيعات,commune,,7585,Youssoufia,7,Marrakech-Safi,14662,14661,1,3124,2024
 75850715,Ras El Ain,جماعة رأس العين,commune,,7585,Youssoufia,7,Marrakech-Safi,19089,19089,0,3752,2024
 75850701,Atiamim,جماعة اطياميم,commune,,7585,Youssoufia,7,Marrakech-Safi,6774,6774,0,1486,2024
-75850713,khoualqa,جماعة لخوالقة,commune,,7585,Youssoufia,7,Marrakech-Safi,14621,14621,0,3142,2024
+75850713,Lakhoualqa,جماعة لخوالقة,commune,,7585,Youssoufia,7,Marrakech-Safi,14621,14621,0,3142,2024
 82010105,Errachidia,جماعة الرشيدية,commune,,8201,Errachidia,8,Drâa-Tafilalet,97687,97557,130,22944,2024
 82010101,Arfoud,جماعة أرفود,commune,,8201,Errachidia,8,Drâa-Tafilalet,28912,28904,8,6309,2024
 82010109,Goulmima,جماعة كلميمة,commune,,8201,Errachidia,8,Drâa-Tafilalet,14624,14620,4,3588,2024
@@ -1358,10 +1358,10 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 95410527,Sidi Boumoussa,جماعة سيدي بوموسى,commune,,9541,Taroudannt,9,Souss-Massa,23160,23156,4,5558,2024
 95410501,Ahl Ramel,جماعة أهل الرمل,commune,,9541,Taroudannt,9,Souss-Massa,7496,7495,1,1849,2024
 95410525,Sidi Ahmed Ou Amar,جماعة سيدي أحمد أو عمر,commune,,9541,Taroudannt,9,Souss-Massa,17914,17896,18,4134,2024
-95410517,gfifat,جماعة لكفيفات,commune,,9541,Taroudannt,9,Souss-Massa,19471,19470,1,4671,2024
+95410517,Lagfifat,جماعة لكفيفات,commune,,9541,Taroudannt,9,Souss-Massa,19471,19470,1,4671,2024
 95410511,El Koudia El Beida,جماعة الكدية البيضاء,commune,,9541,Taroudannt,9,Souss-Massa,23666,23660,6,5582,2024
-95410519,khnafif,جماعة الخنافيف,commune,,9541,Taroudannt,9,Souss-Massa,10706,10706,0,2470,2024
-95410521,mhadi,جماعة لمهادي,commune,,9541,Taroudannt,9,Souss-Massa,11927,11926,1,2768,2024
+95410519,Lakhnafif,جماعة الخنافيف,commune,,9541,Taroudannt,9,Souss-Massa,10706,10706,0,2470,2024
+95410521,Lamhadi,جماعة لمهادي,commune,,9541,Taroudannt,9,Souss-Massa,11927,11926,1,2768,2024
 95410523,Machraa El Ain,جماعة مشرع العين,commune,,9541,Taroudannt,9,Souss-Massa,12243,12236,7,3021,2024
 95410505,Assads,جماعة أصادص,commune,,9541,Taroudannt,9,Souss-Massa,3592,3592,0,1058,2024
 95410533,Tidsi-Nissendalene,جماعة تدسي نسندالن,commune,,9541,Taroudannt,9,Souss-Massa,4395,4395,0,1295,2024
@@ -1373,7 +1373,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 95411109,Eddir,جماعة الدير,commune,,9541,Taroudannt,9,Souss-Massa,7781,7781,0,1732,2024
 95411115,Issen,جماعة إسن,commune,,9541,Taroudannt,9,Souss-Massa,13254,13173,81,3163,2024
 95411101,Ahmar Laglalcha,جماعة احمر لكلالشة,commune,,9541,Taroudannt,9,Souss-Massa,21659,21650,9,5069,2024
-95411131,mnizla,جماعة لمنيزلة,commune,,9541,Taroudannt,9,Souss-Massa,3427,3427,0,856,2024
+95411131,Lamnizla,جماعة لمنيزلة,commune,,9541,Taroudannt,9,Souss-Massa,3427,3427,0,856,2024
 95411171,Zaouia Sidi Tahar,جماعة زاوية سيدي الطاهر,commune,,9541,Taroudannt,9,Souss-Massa,13479,13462,17,3148,2024
 95411119,Ida Ou Moumen,جماعة إدا ومومن,commune,,9541,Taroudannt,9,Souss-Massa,5833,5830,3,1432,2024
 95410955,Tamaloukte,جماعة تملوكت,commune,,9541,Taroudannt,9,Souss-Massa,4241,4239,2,1072,2024
@@ -1390,7 +1390,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 95410943,Sidi Borja,جماعة سيدي بورجا,commune,,9541,Taroudannt,9,Souss-Massa,10736,10734,2,2541,2024
 95410425,Igoudar Mnabha,جماعة إيكودار امنابها,commune,,9541,Taroudannt,9,Souss-Massa,10974,10974,0,2567,2024
 95410461,Tinzart,جماعة تنزرت,commune,,9541,Taroudannt,9,Souss-Massa,6127,6127,0,1391,2024
-95410429,mhara,جماعة لمهارة,commune,,9541,Taroudannt,9,Souss-Massa,11622,11617,5,2656,2024
+95410429,Lamhara,جماعة لمهارة,commune,,9541,Taroudannt,9,Souss-Massa,11622,11617,5,2656,2024
 95410423,Igli,جماعة إكلي,commune,,9541,Taroudannt,9,Souss-Massa,13832,13832,0,3061,2024
 95410433,Oulad Aissa,جماعة أولاد عيسى,commune,,9541,Taroudannt,9,Souss-Massa,11732,11731,1,2636,2024
 95410417,Ida Ou Gailal,جماعة إدا وكيلال,commune,,9541,Taroudannt,9,Souss-Massa,6036,6036,0,1459,2024
@@ -1479,9 +1479,9 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 102610521,Tiglit,جماعة تكليت,commune,,10261,Guelmim,10,Guelmim-Oued Noun,798,798,0,137,2024
 102610509,Fask,جماعة فاصك,commune,,10261,Guelmim,10,Guelmim-Oued Noun,3511,3509,2,862,2024
 102610707,Echatea El Abied,جماعة الشاطئ الأبيض,commune,,10261,Guelmim,10,Guelmim-Oued Noun,928,928,0,213,2024
-102610711,byar,جماعة لبيار,commune,,10261,Guelmim,10,Guelmim-Oued Noun,433,433,0,121,2024
+102610711,Labyar,جماعة لبيار,commune,,10261,Guelmim,10,Guelmim-Oued Noun,433,433,0,121,2024
 102610715,Rass Oumlil,جماعة راس أمليل,commune,,10261,Guelmim,10,Guelmim-Oued Noun,839,837,2,239,2024
-102610713,qsabi Tagoust,جماعة لقصابي تكوست,commune,,10261,Guelmim,10,Guelmim-Oued Noun,2592,2590,2,663,2024
+102610713,Laqsabi Tagoust,جماعة لقصابي تكوست,commune,,10261,Guelmim,10,Guelmim-Oued Noun,2592,2590,2,663,2024
 102610719,Targa Wassay,جماعة تركى وساي,commune,,10261,Guelmim,10,Guelmim-Oued Noun,635,634,1,161,2024
 102610717,Taliouine Assaka,جماعة تلوين أسكا,commune,,10261,Guelmim,10,Guelmim-Oued Noun,865,864,1,245,2024
 102610701,Abaynou,جماعة أباينو,commune,,10261,Guelmim,10,Guelmim-Oued Noun,3038,3038,0,722,2024
@@ -1490,7 +1490,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 100710301,Aouint Lahna,جماعة عوينة لهنا,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,2588,2586,2,476,2024
 100710303,Aouint Yghomane,جماعة عوينة يغمان,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,3370,3370,0,677,2024
 100710305,Touizgui,جماعة تويزكي,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,6787,6786,1,177,2024
-100710503,bouirat,جماعة لبويرات,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,1057,1056,1,217,2024
+100710503,Labouirat,جماعة لبويرات,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,1057,1056,1,217,2024
 100710501,Al Mahbass,جماعة المحبس,commune,,10071,Assa-Zag,10,Guelmim-Oued Noun,19139,19138,1,170,2024
 105210101,Tan-Tan,جماعة طانطان,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,76134,76112,22,18797,2024
 105210103,El Ouatia,جماعة الوطية,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,14258,14243,15,3717,2024
@@ -1500,7 +1500,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 105210301,Msied,جماعة لمسيد,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,1501,1501,0,268,2024
 105210303,Tilemzoun,جماعة تلمزون,commune,,10521,Tan-Tan,10,Guelmim-Oued Noun,747,747,0,189,2024
 104730103,Sidi Ifni,جماعة سيدي إفني,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,22696,22679,17,6387,2024
-104730101,khsas,جماعة الأخصاص,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,5603,5603,0,1474,2024
+104730101,Lakhsas,جماعة الأخصاص,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,5603,5603,0,1474,2024
 104730107,Mirleft,جماعة مير اللفت,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,9828,9760,68,2767,2024
 104730505,Mesti,جماعة مستي,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2533,2533,0,731,2024
 104730503,Imi-N'fast,جماعة إمي نفاست,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,1962,1962,0,449,2024
@@ -1518,26 +1518,26 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 104730705,Boutrouch,جماعة بوطروش,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,2693,2693,0,734,2024
 104730707,Ibdar,جماعة إبضر,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3323,3323,0,978,2024
 104730703,Anfeg,جماعة أنفك,commune,,10473,Sidi Ifni,10,Guelmim-Oued Noun,3803,3803,0,1220,2024
-113210103,âyoune,جماعة العيون,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,262791,261498,1293,64190,2024
-113210101,El Marsa,جماعة المرسى,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,28848,28509,339,8396,2024
-113210301,Boukraa,جماعة بوكراع,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,1171,1171,0,396,2024
-113210303,Dcheira,جماعة الدشيرة,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,901,895,6,371,2024
-113210305,Foum El Oued,جماعة فم الواد,commune,,11321,âyoune,11,âyoune-Sakia El Hamra,1844,1823,21,513,2024
-111210101,Boujdour,جماعة بوجدور,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,57360,57329,31,13815,2024
-111210305,mssid,جماعة لمسيد,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,305,305,0,196,2024
-111210301,Gueltat Zemmour,جماعة كلتة زمور,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,6881,6875,6,33,2024
-111210303,Jraifia,جماعة جريفية,commune,,11121,Boujdour,11,âyoune-Sakia El Hamra,835,832,3,385,2024
-115370105,Tarfaya,جماعة طرفاية,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,11030,11026,4,2722,2024
-115370303,Daoura,جماعة الدورة,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,902,902,0,402,2024
-115370305,El Hagounia,جماعة الحكونية,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,561,561,0,129,2024
-115370501,Akhfennir,جماعة أخفنير,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,2841,2823,18,822,2024
-115370507,Tah,جماعة الطاح,commune,,11537,Tarfaya,11,âyoune-Sakia El Hamra,894,894,0,253,2024
-112210101,Es-Semara,جماعة السمارة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,56607,56572,35,13730,2024
-112210305,Jdiriya,جماعة الجديرية,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,1792,1792,0,69,2024
-112210307,Sidi Ahmed Laaroussi,جماعة سيدي احمد لعروسي,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,438,432,6,130,2024
-112210301,Amgala,جماعة امكالة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,4102,4098,4,83,2024
-112210303,Haouza,جماعة حوزة,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,5197,5191,6,78,2024
-112210309,Tifariti,جماعة تفاريتي,commune,,11221,Es-Semara,11,âyoune-Sakia El Hamra,5728,5728,0,38,2024
+113210103,Laâyoune,جماعة العيون,commune,,11321,Laâyoune,11,Laâyoune-Sakia El Hamra,262791,261498,1293,64190,2024
+113210101,El Marsa,جماعة المرسى,commune,,11321,Laâyoune,11,Laâyoune-Sakia El Hamra,28848,28509,339,8396,2024
+113210301,Boukraa,جماعة بوكراع,commune,,11321,Laâyoune,11,Laâyoune-Sakia El Hamra,1171,1171,0,396,2024
+113210303,Dcheira,جماعة الدشيرة,commune,,11321,Laâyoune,11,Laâyoune-Sakia El Hamra,901,895,6,371,2024
+113210305,Foum El Oued,جماعة فم الواد,commune,,11321,Laâyoune,11,Laâyoune-Sakia El Hamra,1844,1823,21,513,2024
+111210101,Boujdour,جماعة بوجدور,commune,,11121,Boujdour,11,Laâyoune-Sakia El Hamra,57360,57329,31,13815,2024
+111210305,Lamssid,جماعة لمسيد,commune,,11121,Boujdour,11,Laâyoune-Sakia El Hamra,305,305,0,196,2024
+111210301,Gueltat Zemmour,جماعة كلتة زمور,commune,,11121,Boujdour,11,Laâyoune-Sakia El Hamra,6881,6875,6,33,2024
+111210303,Jraifia,جماعة جريفية,commune,,11121,Boujdour,11,Laâyoune-Sakia El Hamra,835,832,3,385,2024
+115370105,Tarfaya,جماعة طرفاية,commune,,11537,Tarfaya,11,Laâyoune-Sakia El Hamra,11030,11026,4,2722,2024
+115370303,Daoura,جماعة الدورة,commune,,11537,Tarfaya,11,Laâyoune-Sakia El Hamra,902,902,0,402,2024
+115370305,El Hagounia,جماعة الحكونية,commune,,11537,Tarfaya,11,Laâyoune-Sakia El Hamra,561,561,0,129,2024
+115370501,Akhfennir,جماعة أخفنير,commune,,11537,Tarfaya,11,Laâyoune-Sakia El Hamra,2841,2823,18,822,2024
+115370507,Tah,جماعة الطاح,commune,,11537,Tarfaya,11,Laâyoune-Sakia El Hamra,894,894,0,253,2024
+112210101,Es-Semara,جماعة السمارة,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,56607,56572,35,13730,2024
+112210305,Jdiriya,جماعة الجديرية,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,1792,1792,0,69,2024
+112210307,Sidi Ahmed Laaroussi,جماعة سيدي احمد لعروسي,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,438,432,6,130,2024
+112210301,Amgala,جماعة امكالة,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,4102,4098,4,83,2024
+112210303,Haouza,جماعة حوزة,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,5197,5191,6,78,2024
+112210309,Tifariti,جماعة تفاريتي,commune,,11221,Es-Semara,11,Laâyoune-Sakia El Hamra,5728,5728,0,38,2024
 123910101,Dakhla,جماعة الداخلة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,165463,160092,5371,45401,2024
 123910901,El Argoub,جماعة العركوب,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,12182,11908,274,4177,2024
 123910903,Imlili,جماعة امليلي,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,3345,3302,43,1039,2024
@@ -1545,7 +1545,7 @@ code,name,name_ar,kind,parent_code,province_code,province,region_code,region,pop
 123910503,Gleibat El Foula,جماعة اكليبات الفولة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,7155,7152,3,20,2024
 123910507,Oum Dreyga,جماعة ام دريكة,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,3714,3714,0,10,2024
 123910505,Mijik*,جماعة ميجيك*,commune,,12391,Oued Ed-Dahab,12,Dakhla-Oued Ed-Dahab,646,636,10,168,2024
-120660103,gouira*,جماعة الكويرة*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,3127,3127,0,734,2024
+120660103,Lagouira*,جماعة الكويرة*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,3127,3127,0,734,2024
 120660503,Bir Gandouz,جماعة بئر كندوز,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,9183,9159,24,1122,2024
 120660305,Aousserd,جماعة أوسرد,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,3855,3786,69,106,2024
 120660303,Aghouinite*,جماعة اغوينيت*,commune,,12066,Aousserd,12,Dakhla-Oued Ed-Dahab,1006,998,8,263,2024

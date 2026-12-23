@@ -333,7 +333,8 @@ def gate_stats(model: str | None = None) -> dict:
     st = {"model": model, "prompt_version": PROMPT_VERSION, "notices": n_notices, "extracted": len(rows),
           "award": 0, "construction": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "winner_amount_ok": 0,
           "locality_ok": 0, "locality_fine": 0, "usable_named": 0, "casa_only": 0,
-          "communes": {"commune": 0, "province_only": 0, "unmatched": 0, "none": 0},
+          "communes": {"commune": 0, "province_only": 0, "multi_place": 0, "region": 0, "outside_region": 0,
+                       "unmatched": 0, "none": 0},
           "commune_kinds": {}, "other_province": 0, "gate": 0, "unmatched_names": [], "delays": []}
     for list_html, detail_html, r, text in rows:
         st["award"] += r["is_award_result"]
@@ -395,6 +396,9 @@ def report(model: str | None = None) -> None:
     if st["other_province"]:
         print(f"    in another province of the region than the portal says: {st['other_province']}")
     print(f"  province only (no commune named): {pct(c['province_only'], awarded)}")
+    print(f"  several places (roads, lists):    {pct(c['multi_place'], awarded)}")
+    print(f"  region or wider area:             {pct(c['region'], awarded)}")
+    print(f"  outside the region:               {pct(c['outside_region'], awarded)}")
     print(f"  named but not in the seed:        {pct(c['unmatched'], awarded)}"
           + (f"   {sorted(set(st['unmatched_names']))[:10]}" if st["unmatched_names"] else ""))
     print(f"  no place named in the text:       {pct(c['none'], awarded)}")

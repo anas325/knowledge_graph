@@ -33,7 +33,8 @@ FIELDS = ["code", "name", "name_ar", "kind", "parent_code", "province_code", "pr
 
 _PREFIX = re.compile(
     r"^(?:Commune|Arrondissement|Préfecture d'arrondissements?|Province|Préfecture|Région)"
-    r"(?: de la| de l'| des| du| de| d')?\s*", re.I)
+    # Articles must be whole words: "Commune de Laamria" keeps "Laamria" (not "amria").
+    r"(?: de la(?=\s)| de l['’]| des(?=\s)| du(?=\s)| de(?=\s)| d['’])?\s*", re.I)
 
 
 def _kind(name: str) -> str | None:
