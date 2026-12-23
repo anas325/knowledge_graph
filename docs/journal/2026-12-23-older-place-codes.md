@@ -23,4 +23,11 @@ stored before.
 
 **Limits.** The codes were found by trying numbers, and a code shows its label only when a notice uses it. None was seen for
 Nouaceur or Médiouna, so theirs, if any, are unknown. A nationwide search of open notices the same day found no other label of
-the region. The 133 older awards are not collected yet; the 260 stored are all from the current codes.
+the region.
+
+**Collected the same evening.** All 133 older-code awards are stored, one file each, none failed: 393 awards in all. They are not read
+by OCR or extracted yet.
+
+**Mixed periods.** The first 260 awards were published from May to December 2026. The new ones go back to February 2023: 32 in 2023, 37 in
+2024, 39 in 2025 and 25 in 2026, of which 19 since 8 May. Any trend or gate measured on the stored awards must filter by date, or
+Casablanca, Berrechid and Benslimane will look busier in the past only because their old notices were collected in full.
