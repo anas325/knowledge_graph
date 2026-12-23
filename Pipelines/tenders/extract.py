@@ -412,8 +412,9 @@ def extract(limit: int | None, model: str | None = None) -> None:
 
 # --- PRD milestone-4 gate ------------------------------------------------------------
 
-def gate_stats(model: str | None = None, version: str = PROMPT_VERSION) -> dict:
-    """Milestone-4 gate figures for one model and prompt version (used by --report and the monitor)."""
+def gate_stats(model: str | None = None, version: str = PROMPT_VERSION, delays: bool = True) -> dict:
+    """Milestone-4 gate figures for one model and prompt version (used by --report and the monitor).
+    `delays` (opening to publication) parses every full detail page, most of the run time; the monitor skips it."""
     model = _llm_cfg(model)["model"]
     with pg.connect() as conn:
         rows = conn.execute(
@@ -477,6 +478,8 @@ def gate_stats(model: str | None = None, version: str = PROMPT_VERSION) -> dict:
             st["gate_portal"] += w and a and portal
         elif m.outcome == "unmatched":
             st["unmatched_names"].append(r["locality"])
+        if not delays:
+            continue
         published = parse_detail(detail_html).published_at
         openings = [parse_day(l["opening_date"]) for l in lots if l["opening_grounded"]]
         if published and openings:

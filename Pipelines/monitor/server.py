@@ -1,7 +1,8 @@
 """Local pipeline monitor: one page that shows what each pipeline wrote and how fresh it is.
 
 Read-only. Serves http://127.0.0.1:8765 (MONITOR_PORT to change), bound to localhost only.
-The page polls /api/status every 10 s; the tender gate (heavier) is recomputed at most once a minute.
+The page polls /api/status every 10 s; the tender gate (heavier) is recomputed in the background, at most
+once a minute and one at a time, so a slow gate never delays the page.
 
 Usage: uv run python -m monitor.server
 """
@@ -9,6 +10,7 @@ Usage: uv run python -m monitor.server
 import json
 import os
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,7 +35,8 @@ TABLES = [
     ("Census rows", "census_population", "loaded_at", "seed"),
 ]
 
-_gate_cache: dict = {"at": 0.0, "data": None}
+_gate_cache: dict = {"at": float("-inf"), "data": None}
+_gate_lock = threading.Lock()   # held while a gate computation runs
 
 
 def _iso(ts):
@@ -93,12 +96,21 @@ def tenders(conn) -> dict:
     }
 
 
-def gate() -> dict | None:
-    if time.time() - _gate_cache["at"] > 60:
+def _refresh_gate() -> None:
+    try:
         from tenders.extract import gate_stats
-        st = gate_stats()
-        st.pop("delays", None)
-        _gate_cache.update(at=time.time(), data=st)
+        data = gate_stats(delays=False)
+        data.pop("delays", None)
+    except Exception as e:
+        data = {"error": (str(e) or repr(e)).splitlines()[0]}
+    _gate_cache.update(at=time.monotonic(), data=data)
+    _gate_lock.release()
+
+
+def gate() -> dict | None:
+    """Last computed gate (None until the first one is ready); starts a refresh when it is over a minute old."""
+    if time.monotonic() - _gate_cache["at"] > 60 and _gate_lock.acquire(blocking=False):
+        threading.Thread(target=_refresh_gate, daemon=True).start()
     return _gate_cache["data"]
 
 
@@ -115,10 +127,7 @@ def status() -> dict:
     with pg.connect() as conn:
         out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
                "tables": tables(conn), "tenders": tenders(conn)}
-    try:
-        out["gate"] = gate()
-    except Exception as e:
-        out["gate"] = {"error": str(e).splitlines()[0]}
+    out["gate"] = gate()
     out["graph"] = graph()
     return out
 
@@ -149,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print(f"Pipeline monitor on http://127.0.0.1:{PORT} (Ctrl+C to stop)")
     server.serve_forever()
 

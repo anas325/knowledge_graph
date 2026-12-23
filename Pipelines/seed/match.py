@@ -55,6 +55,7 @@ FUZZY_CUTOFF = 0.85
 MAX_PROVINCES_FOR_TEXT_CLUES = 3   # above this the notice is multi-site; facility/province clues are skipped
 
 
+@lru_cache(maxsize=50_000)   # the same seed names are compared for every notice
 def place_key(name: str) -> str:
     """'Arrondissement d'Aïn-Sebaâ' -> 'ain sebaa'; 'C.T. Sidi Rahal' -> 'sidi rahal'."""
     words = re.sub(r"[^a-z0-9]+", " ", normalize_name(name)).split()

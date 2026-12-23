@@ -211,9 +211,9 @@ async function tick() {
     $("error").style.display = "block";
     $("dot").className = "dot err";
   }
+  setTimeout(tick, 10000);   // after the answer, so slow requests never overlap
 }
 tick();
-setInterval(tick, 10000);
 </script>
 </body>
 </html>
