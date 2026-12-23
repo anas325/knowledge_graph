@@ -33,6 +33,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 ```
 .
 ├── docs/PRD.md                # product requirements: scope, rules, milestones
+├── docs/benchmark/questions.md  # the 30 business questions for PRD milestones 1 and 7, with the data each needs
 ├── docs/backlog/              # deferred fixes and open questions, one file per item
 ├── docs/data-dictionary.md    # catalog: every table, field, seed file and graph element, kept current
 ├── docs/journal/              # decisions, changes and measured results, one file per entry + metrics per version
