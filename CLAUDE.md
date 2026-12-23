@@ -12,7 +12,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
-3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`.
+3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`, and `tenders/tables.py` reads the ruled result table cell by cell (OpenCV grid), stored as `[TABLE ROW] header: value | ...` lines before the page text. A PDF text layer over a full-page image is the scanner's own poor OCR and is ignored. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`.
 
 4. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
 
@@ -53,7 +53,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── pipeline.py        # entry point: search → detail pages → notice files → raw store; --report
 │   │   ├── portal.py          # HTTP client: PRADO postback search/paging, detail + file GETs
 │   │   ├── parser.py          # result cards + detail pages (re-runnable on stored HTML)
-│   │   ├── ocr.py             # notice files → page text (pdf text layer, else Tesseract OCR)
+│   │   ├── ocr.py             # notice files → page text (pdf text layer, else Tesseract OCR) + table rows
+│   │   ├── tables.py          # ruled tables: find the grid (OpenCV), read each cell, label it with its header
 │   │   ├── extract.py         # page text → award facts per lot (LLM) + grounding checks; --report = PRD gate
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   ├── seed/
@@ -89,8 +90,7 @@ cd Pipelines && uv run python -m gdelt.pipeline
 # Tender portal (resumable; portal open 07:30-midnight Morocco time; 3 s between requests)
 cd Pipelines && uv run python -m tenders.pipeline --limit 200   # newest results first; --limit 0 = all on display
 cd Pipelines && uv run python -m tenders.pipeline --report      # what the stored sample contains
-cd Pipelines && uv run python -m tenders.ocr                    # text of stored notices (needs Tesseract; turns sideways pages upright)
-cd Pipelines && uv run python -m tenders.ocr --fix-rotation     # re-read pages OCR'd before orientation detection existed
+cd Pipelines && uv run python -m tenders.ocr                    # text of stored notices (needs Tesseract; turns sideways pages upright, reads tables cell by cell)
 cd Pipelines && uv run python -m tenders.extract                # award facts from that text (LLM under llm: in config/tenders.yaml)
 cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try another model; results are kept per model
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
@@ -130,7 +130,7 @@ LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and
 
 ## Storage
 
-- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; a page re-read upright gets engine `... rotN`, and readers use the view `tender_document_text_best`, which prefers it) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; engine `... cells` means tables were also read cell by cell, `... rotN` that the page was turned upright; readers use the view `tender_document_text_best`, which prefers them) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. "Grounded" means the value is in the text, not that OCR read it right: `amount_readings_agree: false` marks amounts found in only one of the two readings (cells, whole page). `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 

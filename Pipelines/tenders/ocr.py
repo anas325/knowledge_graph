@@ -1,10 +1,13 @@
 """
 Read the text of stored tender documents into tender_document_text, one row per page.
 
-- PDFs with a text layer: the text is extracted directly (engine "pdf-text").
+- PDFs with a text layer: the text is extracted directly (engine "pdf-text cells"), except pages
+  that are a full-page image: there the layer is the scanner's own poor OCR, so they are read as scans.
 - Scanned PDFs and images: pages are rendered at OCR_DPI and read by Tesseract. Tesseract's
   orientation detection (osd) runs first; a page scanned sideways or upside down is turned
   upright and its engine label gets " rot90" / " rot180" / " rot270".
+- Ruled tables on both kinds of page are also read cell by cell (tenders/tables.py); their labelled
+  rows come before the page text. "cells" in the engine label means the page was read this way.
 - Word .docx: paragraph text (engine "docx-text").
 - Zip archives: every PDF, .docx or image inside is handled the same way.
 
@@ -16,7 +19,6 @@ Usage:
     cd Pipelines
     uv run python -m tenders.ocr              # all documents without text for this engine
     uv run python -m tenders.ocr --limit 5
-    uv run python -m tenders.ocr --fix-rotation   # re-read already OCR'd pages that were not upright
 """
 
 import argparse
@@ -30,6 +32,8 @@ import zipfile
 from xml.etree import ElementTree
 from pathlib import Path
 from typing import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
 import psycopg
 import pypdfium2 as pdfium
@@ -42,10 +46,16 @@ load_dotenv()
 
 from common.names import normalize_name
 from db import pg
+from tenders.tables import table_text
 
 OCR_LANGS = "fra+ara"
 OCR_DPI = 300
+CELL_LANGS = "fra"        # table cells: names, dates and numbers in Latin script
+PDF_ENGINE = "pdf-text cells"
 MIN_TEXT_CHARS = 200     # below this a PDF page set counts as scanned
+SCAN_IMAGE_SHARE = 0.6   # a page with one image covering more than this is a scan
+WORKERS = max(1, min(4, (os.cpu_count() or 2) // 2))   # documents read at once
+_PDFIUM_LOCK = Lock()    # pdfium is not thread-safe
 OSD_MIN_CONFIDENCE = 2.0  # orientation confidence below this: leave the page as it is
 _IMAGE_EXT = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif")
 
@@ -67,7 +77,7 @@ def tessdata_dir() -> str:
 def engine_label(cmd: str) -> str:
     out = subprocess.run([cmd, "--version"], capture_output=True, text=True).stdout
     m = re.search(r"(\d+\.\d+\.\d+)", out)   # "tesseract v5.4.0.20240606" -> "5.4.0"
-    return f"tesseract {m.group(1) if m else '?'} {OCR_LANGS} {OCR_DPI}dpi"
+    return f"tesseract {m.group(1) if m else '?'} {OCR_LANGS} {OCR_DPI}dpi cells"
 
 
 def _png(img: Image.Image) -> bytes:
@@ -105,17 +115,27 @@ def ocr_page(img: Image.Image, cmd: str, engine: str) -> tuple[str, str]:
     text = ocr_image(img, cmd)
     deg = osd_rotation(img, cmd)
     if deg:
-        turned = ocr_image(img.rotate(-deg, expand=True), cmd)
+        upright = img.rotate(-deg, expand=True)
+        turned = ocr_image(upright, cmd)
         if word_score(turned) > word_score(text):
-            return f"{engine} rot{deg}", turned
-    return engine, text
+            return f"{engine} rot{deg}", with_tables(upright, turned, cmd)
+        # Tesseract reads some sideways pages as well as upright ones; the table still needs turning.
+        return engine, with_tables(img, with_tables(upright, text, cmd), cmd)
+    return engine, with_tables(img, text, cmd)
 
 
-def ocr_image(img: Image.Image, cmd: str) -> str:
+def with_tables(img: Image.Image, text: str, cmd: str) -> str:
+    """Page text preceded by its ruled tables, read cell by cell."""
+    rows = table_text(img, lambda cell: ocr_image(cell, cmd, CELL_LANGS, psm=6))
+    return f"{rows}\n\n{text}" if rows else text
+
+
+def ocr_image(img: Image.Image, cmd: str, langs: str = OCR_LANGS, psm: int = 3) -> str:
     r = subprocess.run(
-        [cmd, "stdin", "stdout", "-l", OCR_LANGS, "--dpi", str(OCR_DPI),
+        [cmd, "stdin", "stdout", "-l", langs, "--psm", str(psm), "--dpi", str(OCR_DPI),
          "--tessdata-dir", tessdata_dir()],
         input=_png(img), capture_output=True, timeout=300,
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},   # documents already run in parallel
     )
     if r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace").strip())
@@ -131,13 +151,22 @@ def pdf_text_pages(content: bytes) -> list[str] | None:
     return pages if sum(len(p) for p in pages) >= MIN_TEXT_CHARS else None
 
 
-def pdf_images(content: bytes) -> Iterator[Image.Image]:
-    pdf = pdfium.PdfDocument(content)
-    try:
-        for page in pdf:
-            yield page.render(scale=OCR_DPI / 72).to_pil()
-    finally:
-        pdf.close()
+def pdf_images(content: bytes) -> list[tuple[Image.Image, bool]]:
+    """(page image, page is a scan) for every page."""
+    out = []
+    with _PDFIUM_LOCK:
+        pdf = pdfium.PdfDocument(content)
+        try:
+            for page in pdf:
+                width, height = page.get_size()
+                scan = False
+                for obj in page.get_objects(filter=[pdfium.raw.FPDF_PAGEOBJ_IMAGE]):
+                    left, bottom, right, top = obj.get_bounds()
+                    scan |= (right - left) * (top - bottom) > SCAN_IMAGE_SHARE * width * height
+                out.append((page.render(scale=OCR_DPI / 72).to_pil(), scan))
+        finally:
+            pdf.close()
+    return out
 
 
 def docx_text(content: bytes) -> str | None:
@@ -174,12 +203,11 @@ def read_file(name: str, content: bytes, cmd: str, engine: str) -> Iterator[tupl
         return
     if content.startswith(b"%PDF"):
         pages = pdf_text_pages(content)
-        if pages is not None:
-            for i, text in enumerate(pages, 1):
-                yield "", i, "pdf-text", text
-        else:
-            for i, img in enumerate(pdf_images(content), 1):
+        for i, (img, scan) in enumerate(pdf_images(content), 1):
+            if pages is None or scan or i > len(pages):
                 yield "", i, *ocr_page(img, cmd, engine)
+            else:
+                yield "", i, PDF_ENGINE, with_tables(img, pages[i - 1], cmd)
         return
     if name.lower().endswith(_IMAGE_EXT):
         with Image.open(io.BytesIO(content)) as img:
@@ -195,72 +223,13 @@ def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None):
         WHERE NOT EXISTS (
             SELECT 1 FROM tender_document_text t
             WHERE t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
-              AND (t.engine IN ('pdf-text', 'docx-text') OR t.engine = %s OR t.engine LIKE %s || ' rot%%')
+              AND (t.engine IN (%s, 'docx-text') OR t.engine = %s OR t.engine LIKE %s || ' rot%%')
         )
         ORDER BY d.fetched_at
     """
     if limit:
         sql += f" LIMIT {int(limit)}"
-    return conn.execute(sql, (engine, engine)).fetchall()
-
-
-def _scanned_pages(name: str, content: bytes) -> Iterator[tuple[str, int, Image.Image]]:
-    """(member, page, image) for every page read by OCR (not text-layer PDFs or .docx)."""
-    if docx_text(content) is not None:
-        return
-    if zipfile.is_zipfile(io.BytesIO(content)):
-        with zipfile.ZipFile(io.BytesIO(content)) as z:
-            for member in z.namelist():
-                if not member.endswith("/"):
-                    for _, page, img in _scanned_pages(member, z.read(member)):
-                        yield member, page, img
-        return
-    if content.startswith(b"%PDF") and pdf_text_pages(content) is None:
-        for i, img in enumerate(pdf_images(content), 1):
-            yield "", i, img
-    elif name.lower().endswith(_IMAGE_EXT):
-        with Image.open(io.BytesIO(content)) as img:
-            yield "", 1, img.copy()
-
-
-def fix_rotation(limit: int | None) -> None:
-    """Re-read pages OCR'd before orientation detection existed, when osd says they were not upright.
-
-    The old rows stay (append-only); readers take the rotated text first (tender_document_text_best).
-    """
-    cmd = tesseract_cmd()
-    engine = engine_label(cmd)
-    with pg.connect() as conn:
-        pg.ensure_schema(conn)
-        sql = """
-            SELECT d.org_acronyme, d.id_avis, d.file_name, d.content FROM tender_documents_raw d
-            WHERE EXISTS (SELECT 1 FROM tender_document_text t WHERE t.org_acronyme = d.org_acronyme
-                          AND t.id_avis = d.id_avis AND t.engine = %s)
-              AND NOT EXISTS (SELECT 1 FROM tender_document_text t WHERE t.org_acronyme = d.org_acronyme
-                              AND t.id_avis = d.id_avis AND t.engine LIKE %s || ' rot%%')
-            ORDER BY d.fetched_at
-        """ + (f" LIMIT {int(limit)}" if limit else "")
-        docs = conn.execute(sql, (engine, engine)).fetchall()
-        print(f"=== Orientation check === {len(docs)} OCR'd documents ({engine})")
-        fixed = 0
-        for org, id_avis, name, content in tqdm(docs):
-            old = dict(((m, p), t) for m, p, t in conn.execute(
-                "SELECT member, page, text FROM tender_document_text WHERE org_acronyme = %s AND id_avis = %s "
-                "AND engine = %s", (org, id_avis, engine)).fetchall())
-            for member, page, img in _scanned_pages(name or "", bytes(content)):
-                deg = osd_rotation(img, cmd)
-                if not deg:
-                    continue
-                text = ocr_image(img.rotate(-deg, expand=True), cmd).replace("\x00", "")
-                if word_score(text) <= word_score(old.get((member, page), "")):
-                    continue   # the page was already legible (e.g. landscape pages osd misreads)
-                conn.execute(
-                    """INSERT INTO tender_document_text (org_acronyme, id_avis, member, page, engine, text)
-                       VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                    (org, id_avis, member, page, f"{engine} rot{deg}", text))
-                fixed += 1
-                tqdm.write(f"  [ROT {deg}] {org}/{id_avis} {member or name} page {page}")
-        print(f"Done. {fixed} pages re-read upright.")
+    return conn.execute(sql, (PDF_ENGINE, engine, engine)).fetchall()
 
 
 def main(limit: int | None) -> None:
@@ -270,25 +239,40 @@ def main(limit: int | None) -> None:
         pg.ensure_schema(conn)
         docs = pending_documents(conn, engine, limit)
         print(f"=== OCR === {len(docs)} documents to read ({engine})")
-        done = skipped = 0
-        for org, id_avis, name, content in tqdm(docs):
-            rows = [(org, id_avis, m, p, e, t.replace("\x00", ""))
-                    for m, p, e, t in read_file(name or "", bytes(content), cmd, engine)]
-            if not rows:
-                skipped += 1
-                tqdm.write(f"  [SKIP] {org}/{id_avis} {name}: format not handled")
-                continue
-            with conn.cursor() as cur:
-                cur.executemany(
-                    """
-                    INSERT INTO tender_document_text (org_acronyme, id_avis, member, page, engine, text)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                    ON CONFLICT DO NOTHING
-                    """,
-                    rows,
-                )
-            done += 1
-        print(f"Done. {done} documents read, {skipped} skipped.")
+        done = skipped = failed = 0
+
+        def read(doc):
+            org, id_avis, name, content = doc
+            try:
+                return [(org, id_avis, m, p, e, t.replace("\x00", ""))
+                        for m, p, e, t in read_file(name or "", bytes(content), cmd, engine)]
+            except Exception as e:      # one bad file must not stop the run; it stays pending
+                tqdm.write(f"  [WARN] {org}/{id_avis} {name}: {str(e)[:200]}")
+                return None
+
+        pool = ThreadPoolExecutor(WORKERS)
+        try:
+            for (org, id_avis, name, _), rows in tqdm(zip(docs, pool.map(read, docs)), total=len(docs)):
+                if rows is None:
+                    failed += 1
+                    continue
+                if not rows:
+                    skipped += 1
+                    tqdm.write(f"  [SKIP] {org}/{id_avis} {name}: format not handled")
+                    continue
+                with conn.transaction(), conn.cursor() as cur:
+                    cur.executemany(
+                        """
+                        INSERT INTO tender_document_text (org_acronyme, id_avis, member, page, engine, text)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        ON CONFLICT DO NOTHING
+                        """,
+                        rows,
+                    )
+                done += 1
+        finally:
+            pool.shutdown(cancel_futures=True)
+        print(f"Done. {done} documents read, {skipped} skipped, {failed} failed.")
 
 
 if __name__ == "__main__":
@@ -296,6 +280,5 @@ if __name__ == "__main__":
         raise SystemExit("Missing environment variable: DATABASE_URL")
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--fix-rotation", action="store_true", help="re-read OCR'd pages that were not upright")
     args = ap.parse_args()
-    fix_rotation(args.limit) if args.fix_rotation else main(args.limit)
+    main(args.limit)

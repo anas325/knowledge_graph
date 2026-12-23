@@ -9,6 +9,7 @@ dependencies = [
     "falkordb>=1.8.2",
     "feedparser>=6.0.11",
     "langchain-openai>=1.1.12",
+    "opencv-python-headless>=5.1.0.95",
     "openpyxl>=3.1.5",
     "pillow>=10",
     "psycopg[binary]>=3.3.10",

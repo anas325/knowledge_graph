@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS tender_document_text (
     id_avis      text    NOT NULL,          -- tender_documents_raw row
     member       text    NOT NULL DEFAULT '', -- file inside a zip, '' for the document itself
     page         integer NOT NULL,          -- 1-based
-    engine       text    NOT NULL,          -- e.g. "tesseract 5.4.0 fra+ara 300dpi" or "pdf-text"
+    engine       text    NOT NULL,          -- e.g. "tesseract 5.4.0 fra+ara 300dpi" or "pdf-text"; "cells" = tables also read cell by cell
     text         text    NOT NULL,
     created_at   timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (org_acronyme, id_avis, member, page, engine)
@@ -93,12 +93,13 @@ CREATE TABLE IF NOT EXISTS census_population (
     PRIMARY KEY (code, census_year)
 );
 
--- The text to use for each page: a re-read upright page (engine '... rotN') wins over the
--- sideways OCR of the same page; otherwise the newest row.
+-- The text to use for each page: a page whose tables were read cell by cell (engine '... cells')
+-- wins, then an upright re-read ('... rotN') over sideways OCR; otherwise the newest row.
 CREATE OR REPLACE VIEW tender_document_text_best AS
 SELECT DISTINCT ON (org_acronyme, id_avis, member, page) *
 FROM tender_document_text
-ORDER BY org_acronyme, id_avis, member, page, (engine LIKE '% rot%') DESC, created_at DESC;
+ORDER BY org_acronyme, id_avis, member, page,
+         (engine LIKE '% cells%') DESC, (engine LIKE '% rot%') DESC, created_at DESC;
 
 CREATE OR REPLACE FUNCTION forbid_raw_update() RETURNS trigger AS $$
 BEGIN

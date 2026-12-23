@@ -46,7 +46,7 @@ from seed.match import match_commune
 from tenders.parser import parse_detail, parse_list_page
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "tenders.yaml"
-PROMPT_VERSION = "award-v5"   # bump when the prompt or the grounding rules change
+PROMPT_VERSION = "award-v7"   # bump when the prompt or the grounding rules change
 
 
 # --- LLM output schema -----------------------------------------------------------
@@ -57,7 +57,12 @@ class Lot(BaseModel):
         description="awarded = a winner is named; unsuccessful = 'infructueux'; "
                     "cancelled = 'annulé'; unclear = cannot tell")
     winner: str | None = Field(description="Full winning company name only (no amount, no dates), without 'Société'/'Ste' prefix")
-    amount_mad: float | None = Field(description="Amount of the winning offer in dirhams as a plain number, e.g. 13612116.00")
+    amount_mad: float | None = Field(description="Amount of the winning offer in dirhams as a plain number, e.g. 13612116.00. "
+                                                 "The maximum if the notice gives a minimum and a maximum. "
+                                                 "null if the amount is in another currency")
+    amount_min_mad: float | None = Field(description="Only when the notice gives a minimum and a maximum amount: the minimum")
+    amount_other_currency: str | None = Field(description="Only when the amount is not in dirhams: number and currency, "
+                                                          "e.g. '239528.00 EUR'")
     amount_includes_tax: bool | None = Field(description="true if the amount is TTC")
     opening_date: str | None = Field(description="Bid opening date (ouverture des plis) as DD/MM/YYYY")
 
@@ -92,10 +97,18 @@ def _prompt(card, text: str) -> str:
         f"Portal data (reliable): reference {card.reference}; buyer {card.buyer}; "
         f"object {card.objet}.\n\n"
         f"Notice text:\n{text}\n\n"
-        "Table columns are often interleaved by OCR: the winner ('concurrent retenu', 'attributaire') "
+        "Lines starting with [TABLE ROW] are the result table read cell by cell, each cell after its "
+        "column header: they are the most reliable part, so take winner, amount and dates from them "
+        "when present. The rest is the whole page, where table columns are often interleaved: the winner ('concurrent retenu', 'attributaire') "
         "may be split over several lines, so join its parts into the full company name. "
         "The amount is 'montant de l'offre retenue'. Amounts found in the text (pick from these, "
         f"or null): {_candidate_amounts(text)}\n"
+        "'infructueux', 'néant', 'aucun concurrent retenu' or only excessive offers ('offre excessive') "
+        "mean the lot is unsuccessful: no winner, no amount. A person who signs the notice, the buyer "
+        "and a mere legal form ('SARL AU') are never the winner.\n"
+        "If both HT and TTC amounts are given, use the TTC one. If a minimum and a maximum are given "
+        "('Min : ... Max : ...', or one row each), that is one lot: amount_mad is the maximum and "
+        "amount_min_mad the minimum. List each lot once, even if the page repeats it.\n"
         "For locality, look in the object and the text for 'commune de ...', 'C.T. ...', "
         "'arrondissement ...', 'douar ...', 'à la ville de ...'. Give the most precise place below "
         "province level; do not answer with a province or prefecture name unless the text says "
@@ -130,7 +143,7 @@ def _split_run_together(tok: str) -> list[str]:
 def text_amounts(text: str) -> set[float]:
     """Every number in the text, read as Moroccan formats (thousands '.', ' '; decimals ',')."""
     out = set()
-    for tok in _NUM.findall(text):
+    for tok in _NUM.findall(re.sub(r"(?<=\d)([.,]) (?=\d{2}(?!\d| \d{3}))", r"\1", text)):   # "441 600, 00"
         t = tok.replace("\u00a0", " ").replace("\u202f", " ").strip()
         for part in [t] + _split_run_together(t):
             m = re.fullmatch(r"(.*?)[,.](\d{2})", part)      # trailing 2-digit decimals
@@ -139,6 +152,29 @@ def text_amounts(text: str) -> set[float]:
             if digits.isdigit():
                 out.add(round(int(digits) + int(dec) / 100, 2))
     return out
+
+
+TABLE_ROW = "[TABLE ROW]"   # written by tenders/tables.py
+
+
+def amount_readings_agree(amount: float | None, text: str) -> bool | None:
+    """Whether the cell-by-cell and whole-page readings both contain the amount: a cheap check on
+    misread digits. None when there is no table reading of an amount to compare."""
+    table = "\n".join(l for l in text.split("\n") if l.startswith(TABLE_ROW))
+    page = "\n".join(l for l in text.split("\n") if not l.startswith(TABLE_ROW))
+    if not amount or not table:
+        return None
+    return amount_grounded(amount, table) and amount_grounded(amount, page)
+
+
+_MAX = re.compile(r"\bmax(?:imum|imal)?\b[^\d\n|]{0,20}(\d[\d .,]*\d)", re.I)
+
+
+def max_amount(minimum: float, text: str) -> float | None:
+    """The amount written after 'Max', when the text has exactly one such value above the minimum."""
+    found = {max(text_amounts(m)) for m in _MAX.findall(text) if text_amounts(m)}
+    found = {a for a in found if a > minimum}
+    return found.pop() if len(found) == 1 else None
 
 
 def amount_grounded(amount: float | None, text: str) -> bool:
@@ -206,16 +242,26 @@ def text_dates(text: str) -> set[date]:
 def ground(notice: AwardNotice, text: str, card) -> dict:
     dates = text_dates(text)
     folded = _fold(text + " " + card.objet)
-    lots = []
+    lots, seen = [], set()
     for lot in notice.lots:
         lot.winner = clean_winner(lot.winner)
         if lot.winner and _fold(lot.winner).strip(" .-") in _NO_WINNER:
             lot.winner, lot.amount_mad, lot.outcome = None, None, "unsuccessful"
+        if lot.amount_min_mad and not lot.amount_mad:
+            lot.amount_mad = max_amount(lot.amount_min_mad, text)
+        if lot.amount_mad and lot.amount_min_mad == lot.amount_mad:
+            lot.amount_min_mad = None
+        key = (_fold(lot.winner or ""), lot.amount_mad)
+        if lot.winner and lot.amount_mad and key in seen:
+            continue      # same winner and amount: the model read one lot twice (table and page text)
+        seen.add(key)
         opening = parse_day(lot.opening_date)
         lots.append({
             **lot.model_dump(),
             "winner_grounded": winner_grounded(lot.winner, text),
             "amount_grounded": amount_grounded(lot.amount_mad, text),
+            "amount_readings_agree": amount_readings_agree(lot.amount_mad, text),
+            "amount_min_grounded": amount_grounded(lot.amount_min_mad, text),
             "opening_grounded": bool(opening and opening in dates),
         })
     locality = _fold(notice.locality or "").strip()
@@ -331,7 +377,7 @@ def gate_stats(model: str | None = None) -> dict:
         n_notices = conn.execute("SELECT count(*) FROM tender_notices_raw").fetchone()[0]
 
     st = {"model": model, "prompt_version": PROMPT_VERSION, "notices": n_notices, "extracted": len(rows),
-          "award": 0, "construction": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "winner_amount_ok": 0,
+          "award": 0, "construction": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "amount_disagree": 0, "winner_amount_ok": 0,
           "locality_ok": 0, "locality_fine": 0, "usable_named": 0, "casa_only": 0,
           "communes": {"commune": 0, "province_only": 0, "multi_place": 0, "region": 0, "outside_region": 0,
                        "unmatched": 0, "none": 0},
@@ -348,6 +394,7 @@ def gate_stats(model: str | None = None) -> dict:
         a = all(l["amount_grounded"] for l in lots)
         st["winner_ok"] += w
         st["amount_ok"] += a
+        st["amount_disagree"] += a and any(l.get("amount_readings_agree") is False for l in lots)
         st["winner_amount_ok"] += w and a
         st["locality_ok"] += r["locality_grounded"]
         st["locality_fine"] += r.get("locality_below_province", False)
@@ -392,6 +439,7 @@ def report(model: str | None = None) -> None:
     print(f"At least one awarded lot:           {pct(awarded, n)}")
     print(f"  of those, every winner grounded:  {pct(st['winner_ok'], awarded)}")
     print(f"  of those, every amount grounded:  {pct(st['amount_ok'], awarded)}")
+    print(f"    in only one of the two readings (check the scan): {pct(st['amount_disagree'], awarded)}")
     print(f"  winner + amount grounded:         {pct(st['winner_amount_ok'], awarded)}")
     print(f"  locality named and grounded:      {pct(st['locality_ok'], awarded)}")
     print(f"    more precise than the province: {pct(st['locality_fine'], awarded)}")

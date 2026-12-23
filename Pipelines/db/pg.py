@@ -20,4 +20,7 @@ def connect() -> psycopg.Connection:
 
 
 def ensure_schema(conn: psycopg.Connection) -> None:
-    conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
+    """Apply schema.sql. The lock makes jobs that start together take turns (they deadlocked otherwise)."""
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext('knowledge_graph_schema'))")
+        conn.execute(SCHEMA_FILE.read_text(encoding="utf-8"))

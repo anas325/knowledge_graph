@@ -1,14 +1,17 @@
-# Tender amounts missing or not found in the text
+# Tender amounts and lots still wrong or unchecked
 
-**Status:** open (2026-12-22).
+**Status:** mostly fixed (2026-12-23) by reading tables cell by cell (`tenders/tables.py`) and `award-v7`.
+Winner + amount grounded went from 135/176 awarded notices (v5) to 159/161 (v7).
 
-On the 50-notice award-v4 sample (Nemotron), 11 of 42 awarded notices have no grounded amount:
+Still open:
 
-- No amount returned (8): 22/CN/2026, 05/2026, 06/2026/CTKRIDID, 54/NARSA/2026, SAPSB/14/2026,
-  29/2026/SOREC, 64/2026/SOREC, 19/DPCR/ANP/2026.
-- Amount not found in the text (3): 162/2026/GST_CS (327 240), 09/2026/DRCACS (330 636),
-  08/2026/DRCACS (462 308,40). Possibly OCR damage to the digits.
-
-**Next step.** Read these notices' text (`tender_document_text`) to see whether the amount is
-absent, garbled by OCR, or written in a format `text_amounts()` in `Pipelines/tenders/extract.py`
-does not parse.
+- **One misread digit counted as good:** portal ref 1016219 (ALEQ SA) is 53 281 568,94; the cell was read
+  as 93 281 568,94. The whole-page text had it right, so it carries `amount_readings_agree: false`.
+  26 of 161 awarded notices have that flag. Checked against the scans: 24 right, this one wrong, one
+  (1073019) not visible in the crop. Before the graph load, decide whether flagged amounts need a third
+  reading or a manual check.
+- **Not usable:** 1047687 (winner misread, no grid found) and 1068273 (amount in euros, kept in
+  `amount_other_currency`).
+- **Same tender published twice:** 1067229 and 1067230 are both N°9/ASO/2026. The graph load must merge
+  such pairs or the amount counts twice.
+- **Min/max contracts:** `amount_mad` is the maximum and `amount_min_mad` the minimum. Totals should say so.
