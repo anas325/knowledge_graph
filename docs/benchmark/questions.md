@@ -5,7 +5,8 @@ judged blind against web search). Scope: construction in Casablanca-Settat.
 
 **Data needed**
 
-- **Now:** already collected. Not yet tried.
+- **Now:** already collected. First answers: [answers-2026-12-23.md](answers-2026-12-23.md),
+  [compared with web search](web-comparison-2026-12-23.md).
 - **History:** needs 12-24 months of award results; today there is a sample of about 200.
 - **Later:** needs a source or field we do not have.
 
