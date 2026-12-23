@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-23 | [Check on 60 unseen notices](2026-12-23-check-on-unseen-notices.md) |
 | 2026-12-23 | [Read disputed amounts a third time](2026-12-23-third-reading-of-amounts.md) |
 | 2026-12-23 | [Where a tender's place comes from](2026-12-23-place-fallbacks.md) |
 | 2026-12-23 | [Read tables cell by cell](2026-12-23-tables-cell-by-cell.md) |

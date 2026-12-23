@@ -1,10 +1,10 @@
 # Tender extraction: metrics per version
 
-Sample: 200 award notices from marchespublics.gov.ma (works, Casablanca-Settat), 199 with readable text.
+The table below uses the first sample: 200 award notices from marchespublics.gov.ma (works, Casablanca-Settat), 199 with readable text.
 Model: `nvidia/nemotron-3.5-super-vl:free`. Percentages are of notices with at least one awarded lot.
 
 **Read with care.** "Grounded" means the value appears in the notice text, not that it is correct. The place
-rules were tuned on this same sample, so new notices may score lower.
+rules were tuned on this same sample; a check on 60 unseen notices gave 94% (see the end of this page).
 
 ## Results
 
@@ -55,4 +55,5 @@ The version goes up when the prompt, the value checks or the OCR text change.
 - **v7, 26 disputed amounts** (found in only one of the two readings): 24 right, 1 wrong (ALEQ, fixed in v8),
   1 not visible in the crop (1073019).
 - **v7, 16 random undisputed amounts:** about 14 could be read, all right.
-- Winners and places have not had a systematic check.
+- **v8, 60 unseen notices, all read by eye:** amounts 54/54 right, winners 51/54 clean, usable winner + amount +
+  place 51/54 (94%). See [the check](2026-12-23-check-on-unseen-notices.md).
