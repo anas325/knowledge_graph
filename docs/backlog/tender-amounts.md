@@ -1,7 +1,7 @@
 # Tender amounts and lots still wrong or unchecked
 
-**Status:** mostly fixed (2026-12-23) by reading tables cell by cell (`tenders/tables.py`) and `award-v8`.
-Winner + amount grounded went from 135/176 awarded notices (v5) to 159/161 (v8).
+**Status:** mostly fixed (2026-12-23) by reading tables cell by cell (`tenders/tables.py`) and `award-v9`.
+Winner + amount grounded went from 135/176 awarded notices (v5) to 159/161 (v8 and v9).
 
 Still open:
 
@@ -14,11 +14,13 @@ Still open:
 - **Same tender published twice:** 1067229/1067230 (N°9/ASO/2026), 1010842/1010843 (N°16-2026 MOD-SAZ) and
   1012645/1013065 (N°3/DAT/2026). The graph load must merge
   such pairs or the amount counts twice.
-- **Winner names:** strip an address after the name (1009195 "SOGELED S.A.R.L.domiciliation (330, ...") and don't
-  drop "SOCIETE" when it is part of the name (1014048 "SOCIETE DE GESTION ET DES PROJETS").
-- **Places less precise than the notice:** "arrondissement Roches-Noires" is not in the seed under that name
-  (1013749), and "Conseil communal de Mediouna" as buyer gives only the province (1007174).
-- **Provider errors:** a 502 is not retried within a run; run `tenders.extract` again to pick the notice up.
+- **Same company, different spelling:** "HTCC"/"HTTC", "ZAMANE EL KHEIR"/"ZAMANE EN KHEIR", "CGPC SARL"/"La COMPANIE
+  GENERALE DE PAYSAGE ... (CGPC)". Joint winners ("Groupement GTR & GTIC") are still one name. Both belong to company
+  matching (milestone 5, step 3).
+- **Places less precise than the notice:** 1005681 and 1007564 (El Jadida) and 1006255 (Berrechid) give the
+  province, not the town.
+- **Unclear outcome:** 1009059 is a cancelled tender that v9 called awarded, with no winner or amount. It counts as
+  "unclear"; look at any such notice by hand.
 - **Min/max contracts:** `amount_mad` is the maximum and `amount_min_mad` the minimum. Totals should say so.
 - **Places (2026-12-23):** the milestone-4 gate is met on the sample: 144/161, or 131/161 without the 13
   places known only from the portal. Those 13 should get lower confidence in the graph. Still at province

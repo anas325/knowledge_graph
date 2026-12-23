@@ -35,6 +35,7 @@ from typing import Literal
 import yaml
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+from openai import APIConnectionError, APITimeoutError
 from pydantic import BaseModel, Field
 from tqdm import tqdm
 
@@ -46,7 +47,7 @@ from seed.match import match_commune
 from tenders.parser import parse_detail, parse_list_page
 
 CONFIG_FILE = Path(__file__).parent.parent / "config" / "tenders.yaml"
-PROMPT_VERSION = "award-v8"   # bump when the prompt, the grounding rules or the OCR text change
+PROMPT_VERSION = "award-v9"   # bump when the prompt, the grounding rules or the OCR text change
 
 
 # --- LLM output schema -----------------------------------------------------------
@@ -56,7 +57,8 @@ class Lot(BaseModel):
     outcome: Literal["awarded", "unsuccessful", "cancelled", "unclear"] = Field(
         description="awarded = a winner is named; unsuccessful = 'infructueux'; "
                     "cancelled = 'annulé'; unclear = cannot tell")
-    winner: str | None = Field(description="Full winning company name only (no amount, no dates), without 'Société'/'Ste' prefix")
+    winner: str | None = Field(description="Full winning company name as printed, including 'Société'/'Sté' and the legal form if "
+                                                 "written (no address, no amount, no dates)")
     amount_mad: float | None = Field(description="Amount of the winning offer in dirhams as a plain number, e.g. 13612116.00. "
                                                  "The maximum if the notice gives a minimum and a maximum. "
                                                  "null if the amount is in another currency")
@@ -188,15 +190,48 @@ _NO_WINNER = {"neant", "infructueux", "infructueuse", "aucun", "aucune", "none",
 _STOP = {"ste", "societe", "sarl", "sa", "au", "et", "de", "des", "du", "la", "le", "les", "sarlau", "ste."}
 
 
-def clean_winner(winner: str | None) -> str | None:
-    """Drop table debris the model copies along with the name: '| 13 612 116,00', trailing numbers."""
-    if not winner:
+_PREFIX = re.compile(r"^(?:(?:la|l')\s*)?(?:soci[eé]t[eé]|st[eé])\b[\s.:]*", re.I)
+# What follows "Société" when the word belongs to the name: "Société de Gestion", "Société Générale ...".
+_NEEDS_PREFIX = re.compile(r"(?:de|du|des|generale|nationale|marocaine|nouvelle|anonyme)\b|d\s*['’]", re.I)
+_ADDRESS = re.compile(r"[\s,;:(-]*(?:\bdomicili|\bsi[sz]e?\s+(?:[aà]|au)\b|\badresse\b|\bsi[eè]ge\s+social\b|\(\s*\d+\s*,).*$",
+                      re.I | re.S)
+_TRAILING_AMOUNT = re.compile(r"[\s:;,-]+(?:\d{1,3}(?:[ .,]\d{3})+(?:[.,]\s?\d{2})?|\d+[.,]\d{2}|\d{5,})\s*(?:dhs?|mad)?\s*(?:ttc)?\s*$",
+                              re.I)
+
+
+def clean_winner(printed: str | None) -> str | None:
+    """Company name from the name as printed: no table debris, amount, address, stray marks or
+    "Société"/"Sté" prefix. The prefix stays when the rest cannot stand alone ("Société de Gestion
+    et des Projets"). Letters misread by OCR are left alone: a guess could name another company."""
+    if not printed:
         return None
-    name = re.split(r"\s*\|\s*", winner)[0]
-    name = re.sub(r"[\s:;,-]*\d[\d .,]*(dh|mad|dhs|ttc)?\s*$", "", name, flags=re.I).strip(" :;,-")
-    # Legal-form prefixes: "La société X", "Ste X", "Sté. X", "Société: X"
-    name = re.sub(r"^(la\s+)?(soci[eé]t[eé]|st[eé])\.?\s*:?\s+", "", name, flags=re.I)
-    return name or None
+    name = re.split(r"\s*\|\s*", printed.strip(" |"))[0]
+    name = _TRAILING_AMOUNT.sub("", name)
+    name = _ADDRESS.sub("", name)
+    name = re.sub(r"[«»\"“”„]|(?<!\w)[‘’'`]|[‘’'`](?!\w)", " ", name)
+    if name.count("(") != name.count(")"):
+        name = re.sub(r"[()]", "", name)
+    name = " ".join(name.split()).strip(" :;,.-") + ("." if re.search(r"\.[A-Za-z]\.\W*$", name) else "")
+    while (m := _PREFIX.match(name)) and m.end() < len(name):
+        rest = name[m.end():].lstrip(" :;,-")
+        if _NEEDS_PREFIX.match(_fold(rest)):
+            break
+        name = rest
+    return name if re.search(r"\w", name) else None
+
+
+def settled_lots(result: dict) -> list[dict]:
+    """Lots of a stored result with today's name cleaning and outcome rule. Read lots through this:
+    results are append-only, so a cleaning fix reaches them here instead of through a new LLM run."""
+    lots = []
+    for lot in result["lots"]:
+        lot = dict(lot)
+        if lot["winner"] and lot.get("winner_printed"):
+            lot["winner"] = clean_winner(lot["winner_printed"])
+        if lot["outcome"] == "awarded" and not lot["winner"] and not (lot["amount_mad"] or lot.get("amount_other_currency")):
+            lot["outcome"] = "unclear"   # "awarded" with nothing to show for it, e.g. a cancelled tender
+        lots.append(lot)
+    return lots
 
 
 def winner_grounded(winner: str | None, text: str) -> bool:
@@ -244,7 +279,8 @@ def ground(notice: AwardNotice, text: str, card) -> dict:
     folded = " ".join(_fold(text + " " + card.objet).split())   # a name may run over two lines
     lots, seen = [], set()
     for lot in notice.lots:
-        lot.winner = clean_winner(lot.winner)
+        printed = lot.winner
+        lot.winner = clean_winner(printed)
         if lot.winner and _fold(lot.winner).strip(" .-") in _NO_WINNER:
             lot.winner, lot.amount_mad, lot.outcome = None, None, "unsuccessful"
         if lot.amount_min_mad and not lot.amount_mad:
@@ -258,6 +294,7 @@ def ground(notice: AwardNotice, text: str, card) -> dict:
         opening = parse_day(lot.opening_date)
         lots.append({
             **lot.model_dump(),
+            "winner_printed": printed,   # as the model read it, so cleaning can change without the LLM
             "winner_grounded": winner_grounded(lot.winner, text),
             "amount_grounded": amount_grounded(lot.amount_mad, text),
             "amount_readings_agree": amount_readings_agree(lot.amount_mad, text),
@@ -306,6 +343,20 @@ def _llm_cfg(model: str | None) -> dict:
     return cfg
 
 
+_DAILY_CAP = re.compile(r"per[- ]day|daily", re.I)
+
+
+def _transient(e: Exception) -> bool:
+    """Provider overloaded or down (429, 5xx, timeout, dropped connection): worth another try."""
+    if isinstance(e, (APIConnectionError, APITimeoutError)):
+        return True
+    code = getattr(e, "status_code", None)
+    if code is None:    # OpenRouter also reports a provider failure inside a 200 answer
+        m = re.search(r"""['"]code['"]:\s*(\d{3})\b""", str(e))
+        code = int(m.group(1)) if m else 0
+    return code == 429 or 500 <= code < 600 or "rate-limited" in str(e)
+
+
 def extract(limit: int | None, model: str | None = None) -> None:
     cfg = _llm_cfg(model)
     llm = ChatOpenAI(
@@ -336,11 +387,13 @@ def extract(limit: int | None, model: str | None = None) -> None:
                     notice = llm.invoke(_prompt(card, text))
                     break
                 except Exception as e:
-                    overloaded = "429" in str(e) or "rate-limited" in str(e)
-                    if not overloaded or wait is None:
+                    if "429" in str(e) and _DAILY_CAP.search(str(e)):
+                        raise SystemExit(f"[STOP] daily request limit reached at {org}/{ref}; run again "
+                                         f"tomorrow ({str(e)[:200]})")
+                    if not _transient(e) or wait is None:
                         tqdm.write(f"  [WARN] {org}/{ref}: {str(e)[:200]}")
                         break
-                    tqdm.write(f"  [WAIT] {org}/{ref}: provider overloaded, retry in {wait}s")
+                    tqdm.write(f"  [WAIT] {org}/{ref}: provider error, retry in {wait}s ({str(e)[:80]})")
                     time.sleep(wait)
             if notice is None:
                 failed += 1
@@ -359,8 +412,8 @@ def extract(limit: int | None, model: str | None = None) -> None:
 
 # --- PRD milestone-4 gate ------------------------------------------------------------
 
-def gate_stats(model: str | None = None) -> dict:
-    """Milestone-4 gate figures for one model and the current prompt (used by --report and the monitor)."""
+def gate_stats(model: str | None = None, version: str = PROMPT_VERSION) -> dict:
+    """Milestone-4 gate figures for one model and prompt version (used by --report and the monitor)."""
     model = _llm_cfg(model)["model"]
     with pg.connect() as conn:
         rows = conn.execute(
@@ -372,12 +425,12 @@ def gate_stats(model: str | None = None) -> dict:
             FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
             WHERE e.model = %s AND e.prompt_version = %s
             """,
-            (model, PROMPT_VERSION),
+            (model, version),
         ).fetchall()
         n_notices = conn.execute("SELECT count(*) FROM tender_notices_raw").fetchone()[0]
 
-    st = {"model": model, "prompt_version": PROMPT_VERSION, "notices": n_notices, "extracted": len(rows),
-          "award": 0, "construction": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "amount_disagree": 0, "winner_amount_ok": 0,
+    st = {"model": model, "prompt_version": version, "notices": n_notices, "extracted": len(rows),
+          "award": 0, "construction": 0, "unclear": 0, "awarded": 0, "winner_ok": 0, "amount_ok": 0, "amount_disagree": 0, "winner_amount_ok": 0,
           "locality_ok": 0, "locality_fine": 0, "usable_named": 0, "casa_only": 0,
           "communes": {"commune": 0, "province_only": 0, "multi_place": 0, "region": 0, "outside_region": 0,
                        "unmatched": 0, "none": 0},
@@ -386,7 +439,8 @@ def gate_stats(model: str | None = None) -> dict:
     for list_html, detail_html, r, text in rows:
         st["award"] += r["is_award_result"]
         st["construction"] += r["is_construction_works"]
-        lots = [l for l in r["lots"] if l["outcome"] == "awarded"]
+        lots = [l for l in settled_lots(r) if l["outcome"] == "awarded"]
+        st["unclear"] += not lots and any(l["outcome"] == "unclear" for l in settled_lots(r))
         if not lots:
             continue
         st["awarded"] += 1
@@ -442,6 +496,7 @@ def report(model: str | None = None) -> None:
         return
     print(f"Text is an award result:            {pct(st['award'], n)}")
     print(f"Construction works (LLM judgement): {pct(st['construction'], n)}")
+    print(f"No award found, outcome unclear:    {pct(st['unclear'], n)}   (check by hand)")
     print(f"At least one awarded lot:           {pct(awarded, n)}")
     print(f"  of those, every winner grounded:  {pct(st['winner_ok'], awarded)}")
     print(f"  of those, every amount grounded:  {pct(st['amount_ok'], awarded)}")

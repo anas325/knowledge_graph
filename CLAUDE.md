@@ -59,6 +59,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── ocr.py             # notice files → page text (pdf text layer, else Tesseract OCR) + table rows
 │   │   ├── tables.py          # ruled tables: find the grid (OpenCV), read each cell, label it with its header
 │   │   ├── extract.py         # page text → award facts per lot (LLM) + grounding checks; --report = PRD gate
+│   │   ├── check.py           # extraction vs the hand-read notices (docs/journal CSV); --against lists changes between versions
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   ├── seed/
 │   │   ├── communes.csv       # seed: HCP 2024 communes/arrondissements, code + names + province/region + population
@@ -97,6 +98,7 @@ cd Pipelines && uv run python -m tenders.ocr                    # text of stored
 cd Pipelines && uv run python -m tenders.extract                # award facts from that text (LLM under llm: in config/tenders.yaml)
 cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try another model; results are kept per model
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
+cd Pipelines && uv run python -m tenders.check --against award-v8   # current version vs 60 hand-read notices, and vs another version
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
@@ -133,7 +135,7 @@ LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and
 
 ## Storage
 
-- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; engine `... cells` means tables were also read cell by cell, `... rotN` that the page was turned upright; readers use the view `tender_document_text_best`, which prefers them) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. "Grounded" means the value is in the text, not that OCR read it right: `amount_readings_agree: false` marks amounts found in only one of the two readings (cells, whole page). `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; engine `... cells` means tables were also read cell by cell, `... rotN` that the page was turned upright; readers use the view `tender_document_text_best`, which prefers them) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. Read lots through `extract.settled_lots()`: it re-derives the clean winner from `winner_printed`, so name-cleaning fixes need no new LLM run. "Grounded" means the value is in the text, not that OCR read it right: `amount_readings_agree: false` marks amounts found in only one of the two readings (cells, whole page). `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 

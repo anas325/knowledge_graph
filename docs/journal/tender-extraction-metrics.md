@@ -17,7 +17,9 @@ All versions scored on 2026-12-23 with the place rules of commit `94b725d`, so t
 | award-v6 | 193 (stopped early) | 156 | 155 (99%) | 150 (96%) | 149 (96%) | 135 (87%) | 125 (80%) |
 | award-v7 | 199 | 161 | 160 (99%) | 160 (99%) | 159 (99%) | 144 (89%) | 132 (82%) |
 | award-v8 | 199 | 161 | 160 (99%) | 160 (99%) | 159 (99%) | 144 (89%) | 131 (81%) |
+| award-v9 | 199 | 161 | 160 (99%) | 160 (99%) | 159 (99%) | 144 (89%) | 132 (82%) |
 
+- v9 is scored with the place rules added with it; v8 gives the same figures under both sets of rules.
 - v1 to v3 ran on 2 to 53 notices per model, too few to compare.
 - "Awarded" fell from 176 to 161 because 15 notices had no winner after all (mostly `INFRUCTUEUX`).
 - v4 to v7 are scored against the current OCR text for place clues, so their gate is slightly generous.
@@ -49,6 +51,7 @@ The version goes up when the prompt, the value checks or the OCR text change.
 | v6 | Uses `[TABLE ROW]` lines first; rules for failed tenders; minimum amount and other currency fields. |
 | v7 | Tax-included amount, min/max as one lot, each lot once; flags amounts the two readings disagree on. |
 | v8 | Prompt wording unchanged. Disputed table amounts are read a third time. |
+| v9 | Winner copied as printed, "Société" included; the name is cleaned in code. |
 
 ## Checked against the scans
 
@@ -57,3 +60,5 @@ The version goes up when the prompt, the value checks or the OCR text change.
 - **v7, 16 random undisputed amounts:** about 14 could be read, all right.
 - **v8, 60 unseen notices, all read by eye:** amounts 54/54 right, winners 51/54 clean, usable winner + amount +
   place 51/54 (94%). See [the check](2026-12-23-check-on-unseen-notices.md).
+- **v9, same 60 notices (no longer unseen):** amounts 54/54, winners 54/54 clean, usable 51/54. All 215 awards: gate
+  195 (91%), 178 (83%) without portal-only places. See [names as printed](2026-12-23-winner-names-as-printed.md).

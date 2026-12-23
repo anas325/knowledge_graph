@@ -24,7 +24,8 @@ Mohammedia" is in Ain Harrouda, not Mohammedia.
 If there is still no commune, weaker evidence is tried in this order, and `how` says which was used:
 "commune de X" / "arrondissement X" in the notice; the buyer, when it is a commune (it works on its
 own territory); the province the text names; last, the portal's place of execution when it is one
-province and the object names no other. Works over several provinces keep no single place.
+province and the object names no other. Works over several provinces keep no single place. A whole city is narrowed
+to an arrondissement when the title names exactly one.
 """
 
 import csv
@@ -148,9 +149,16 @@ _TOWN_WORDS = re.compile(r"\b(?:commune|municipalite|ville|pachalik)\s+(?:urbain
                          r"([a-z0-9]+(?:\s+[a-z0-9]+){0,2})")
 
 
+# "à Médiouna, province de Médiouna": the town, then its province.
+_TOWN_THEN_PROVINCE = re.compile(r"\ba ([a-z0-9]+(?: [a-z0-9]+)?) province (?:de |d )?\1\b")
+
+
 def _names_town(phrase_text: str, names: set[str]) -> bool:
-    """True if the text says "commune de X" / "municipalité de X" / "ville de X" for one of `names`."""
+    """True if the text says "commune de X" / "municipalité de X" / "ville de X" / "à X province de X"
+    for one of `names`."""
     flat = re.sub(r"[^a-z0-9]+", " ", normalize_name(phrase_text))
+    if any(_province_closest(place_key(m.group(1)), names) for m in _TOWN_THEN_PROVINCE.finditer(flat)):
+        return True
     for m in _TOWN_WORDS.finditer(flat):
         words = place_key(m.group(1)).split()
         for n in range(len(words), 0, -1):   # "ville de benslimane province" -> try "benslimane"
@@ -233,7 +241,7 @@ def _facility(text: str, buyer: str, wanted: set[str]) -> Match | None:
     return None
 
 
-_COMMUNE_WORDS = re.compile(r"\b(?:communes?|municipalite|(?:prefecture d )?arrondissements?)\s+"
+_COMMUNE_WORDS = re.compile(r"\b(?:communes?|conseil communal|municipalite|(?:prefecture d )?arrondissements?)\s+"
                             r"(?:(?:urbaine|rurale|territoriale)\s+)?(?:(?:de|d|du)\s+)?"
                             r"(?=([a-z0-9]+(?:\s+[a-z0-9]+){0,3}))")
 
@@ -305,6 +313,12 @@ def match_commune(locality: str | None, provinces: list[str], text: str = "", bu
             m = Match(named.outcome, named.code, named.name, named.kind, f"commune named in text ({named.how})")
         elif own:
             m = Match(own.outcome, own.code, own.name, own.kind, f"buyer is the commune ({own.how})")
+    # A whole city, but the title says which part: "Préfecture d'Arrondissements d'Ain Sebaâ ... à Casablanca".
+    if m.kind == "commune" and wanted:
+        part = _communes_named(objet, wanted, by_province)
+        if part and part.kind != "commune" and part.code != m.code \
+                and _by_code()[part.code]["province_code"] == _by_code()[m.code]["province_code"]:
+            m = Match(part.outcome, part.code, part.name, part.kind, f"arrondissement named in the title ({part.how})")
     # A region ("Casablanca-Settat") or a place outside it (the buyer's head office) is no better than none.
     if m.outcome in ("none", "unmatched", "region", "outside_region"):
         m = _province_in_text(text, wanted, by_province) or _portal_place(objet, wanted, by_province) or m

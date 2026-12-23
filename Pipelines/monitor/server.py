@@ -56,7 +56,7 @@ def tables(conn) -> list[dict]:
 
 
 def tenders(conn) -> dict:
-    from tenders.extract import PROMPT_VERSION, _llm_cfg
+    from tenders.extract import PROMPT_VERSION, _llm_cfg, settled_lots
     model = _llm_cfg(None)["model"]
     q = lambda sql, *a: conn.execute(sql, a).fetchone()[0]
     with_files = q("SELECT count(DISTINCT (org_acronyme, ref_consultation)) FROM tender_documents_raw")
@@ -87,7 +87,7 @@ def tenders(conn) -> dict:
         "latest": [{
             "ref": card.reference, "buyer": card.buyer, "at": _iso(at), "locality": r.get("locality"),
             "lots": [{"outcome": l["outcome"], "winner": l["winner"], "amount": l["amount_mad"],
-                      "winner_ok": l["winner_grounded"], "amount_ok": l["amount_grounded"]} for l in r["lots"]],
+                      "winner_ok": l["winner_grounded"], "amount_ok": l["amount_grounded"]} for l in settled_lots(r)],
         } for list_html, at, r in latest for card in [parse_list_page(f"<div>{list_html}</div>")[0]]],
         "runs": [{"model": m, "prompt_version": p, "count": c, "last": _iso(t)} for m, p, c, t in runs],
     }
