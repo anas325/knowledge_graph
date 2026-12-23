@@ -117,3 +117,88 @@ def parse_detail(html: str) -> Detail:
         published_at=parse_portal_date(_labelled(text, "Date de mise en ligne")),
         documents=docs,
     )
+
+
+# --- open consultations and buyers' plans ----------------------------------------
+
+@dataclass
+class OpenFacts:
+    """What the result card of an open consultation states (no OCR or LLM involved)."""
+    deadline: datetime | None        # last moment to submit a bid (portal local time)
+    estimate_mad: float | None       # buyer's estimate, tax included; None when split into lots or not given
+    deposit_mad: float | None        # caution provisoire
+
+
+def parse_mad(s: str) -> float | None:
+    """'136 781 971,20' -> 136781971.2; empty, '-' or 0 -> None."""
+    m = re.search(r"\d[\d\s\u202f\xa0]*(?:,\d+)?", s or "")
+    value = float(re.sub(r"\s", "", m.group()).replace(",", ".")) if m else 0
+    return value or None
+
+
+def parse_open_card(card_html: str) -> OpenFacts:
+    soup = BeautifulSoup(card_html, "html.parser")
+    left = " ".join(_text(d) for d in soup.select("div.leftColumn div.limita"))
+    deposit = soup.select_one("div.caution-provisoire span.estim-mad")
+    return OpenFacts(
+        deadline=parse_portal_date(left),
+        estimate_mad=parse_mad(_text(soup.find("span", id=re.compile(r"_estimationLabel$")))),
+        deposit_mad=parse_mad(_text(deposit)),
+    )
+
+
+def card_text(card_html: str) -> str:
+    """The card's visible text: same text = same notice version (ids and layout ignored)."""
+    return _text(BeautifulSoup(card_html, "html.parser"))
+
+
+def lots_popup(detail_html: str) -> str | None:
+    """Path of the lots popup, when the consultation is split into lots."""
+    m = re.search(r"popUp\('(index\.php\?page=commun\.PopUpDetailLots[^']+)'", detail_html)
+    return m.group(1).replace("&amp;", "&") if m else None
+
+
+@dataclass
+class OpenLot:
+    title: str
+    category: str
+    estimate_mad: float | None
+
+
+def parse_lots(lots_html: str) -> list[OpenLot]:
+    text = _text(BeautifulSoup(lots_html, "html.parser"))
+    lots = []
+    for part in re.split(r"(?=\bLot \d+ : )", text)[1:]:
+        m = re.match(r"Lot \d+ : (.*?) Catégorie : (\w+)", part)
+        if not m:
+            continue
+        est = re.search(r"Estimation \(en Dhs TTC\) : ([\d\s,]+)", part)
+        lots.append(OpenLot(m.group(1), m.group(2), parse_mad(est.group(1)) if est else None))
+    return lots
+
+
+@dataclass
+class PlanEntry:
+    org_acronyme: str
+    plan_id: str
+    year: int
+    file_name: str                  # as listed (the portal cuts long names)
+    buyer: str                      # e.g. "RCO / CUS - Commune urbaine de SETTAT"
+    published_at: datetime | None
+    html: str
+
+
+def parse_plan_list(html: str) -> list[PlanEntry]:
+    out = []
+    for a in BeautifulSoup(html, "html.parser").find_all("a", href=re.compile("PopupListePPsDownloadFile")):
+        key = re.search(r"id=(\d+)&org=(\w+)", a["href"])
+        if not key:
+            continue
+        row = a.find_parent("tr")
+        cell = lambda name: _text(row.find("td", headers=name))
+        m = re.match(r"(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2})", cell("datePublication"))
+        out.append(PlanEntry(
+            org_acronyme=key.group(2), plan_id=key.group(1), year=int(cell("annee")), file_name=_text(a),
+            buyer=cell("PathService"), html=str(row),
+            published_at=datetime(*(int(m.group(i)) for i in (3, 2, 1, 4, 5))) if m else None))
+    return out

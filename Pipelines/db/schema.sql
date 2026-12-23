@@ -54,6 +54,50 @@ CREATE TABLE IF NOT EXISTS tender_documents_raw (
 CREATE INDEX IF NOT EXISTS tender_documents_raw_notice_idx
     ON tender_documents_raw (org_acronyme, ref_consultation);
 
+-- Open consultations (bids still possible). A notice can change while open (deadline, estimate),
+-- so each distinct version of its result card is one row; the newest is the current one.
+CREATE TABLE IF NOT EXISTS tender_open_raw (
+    org_acronyme     text NOT NULL,
+    ref_consultation text NOT NULL,
+    fingerprint      text NOT NULL,         -- hash of the card's text
+    list_html        text NOT NULL,
+    detail_html      text NOT NULL,
+    lots_html        text,                  -- the lots popup, for notices split into lots
+    fetched_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, ref_consultation, fingerprint)
+);
+
+-- State, not raw: when each open consultation was listed. Written only after a complete walk of
+-- the list, so last_seen before the latest walk with a later deadline = withdrawn early.
+CREATE TABLE IF NOT EXISTS tender_open_seen (
+    org_acronyme     text NOT NULL,
+    ref_consultation text NOT NULL,
+    first_seen       timestamptz NOT NULL,
+    last_seen        timestamptz NOT NULL,
+    PRIMARY KEY (org_acronyme, ref_consultation)
+);
+
+-- Buyers' multi-year purchase plans (programmes prévisionnels): the list entry of every buyer in
+-- the country, and the file itself for the buyers selected in tenders/upcoming.py.
+CREATE TABLE IF NOT EXISTS tender_plans_raw (
+    org_acronyme text    NOT NULL,
+    plan_id      text    NOT NULL,          -- portal file id
+    year         integer NOT NULL,          -- year the plan is listed under
+    buyer        text    NOT NULL,          -- as listed, e.g. "RCO / CUS - Commune urbaine de SETTAT"
+    list_html    text    NOT NULL,
+    fetched_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, plan_id)
+);
+CREATE TABLE IF NOT EXISTS tender_plan_files_raw (
+    org_acronyme text  NOT NULL,
+    plan_id      text  NOT NULL,
+    file_name    text,
+    content      bytea NOT NULL,
+    sha256       text  NOT NULL,
+    fetched_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, plan_id)
+);
+
 -- Text read from tender documents, one row per page. Derived, but kept append-only so a
 -- result can always be traced to the engine and settings that produced it.
 CREATE TABLE IF NOT EXISTS tender_document_text (
@@ -115,6 +159,12 @@ CREATE OR REPLACE TRIGGER tender_notices_raw_append_only
     BEFORE UPDATE ON tender_notices_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_documents_raw_append_only
     BEFORE UPDATE ON tender_documents_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_open_raw_append_only
+    BEFORE UPDATE ON tender_open_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_plans_raw_append_only
+    BEFORE UPDATE ON tender_plans_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_plan_files_raw_append_only
+    BEFORE UPDATE ON tender_plan_files_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_document_text_append_only
     BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_extractions_append_only

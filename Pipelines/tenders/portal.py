@@ -13,6 +13,7 @@ with other headers, proxies or any other way around the block.
 import re
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Iterator
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -22,6 +23,9 @@ from bs4 import BeautifulSoup
 _ADV = "ctl0$CONTENU_PAGE$AdvancedSearch$"
 _RES = "ctl0$CONTENU_PAGE$resultSearch$"
 _SEARCH_PAGE = "entreprise.EntrepriseAdvancedSearch&AllAnn"
+_OPEN_PAGE = "entreprise.EntrepriseAdvancedSearch&searchAnnCons"   # consultations; honours the deadline filter
+_PLANS_PAGE = "entreprise.ListePPs"
+_PP = "ctl0$CONTENU_PAGE$"
 
 
 class PortalBlocked(RuntimeError):
@@ -78,7 +82,24 @@ class Portal:
         2026-12-22): results cover everything still on display, so filter by the
         detail page's "Date de mise en ligne" instead.
         """
-        url = self._url(_SEARCH_PAGE)
+        yield from self._search(_SEARCH_PAGE, announce_type, category, place_ids, {})
+
+    def search_open(self, category: int, place_ids: list[int], today: date) -> Iterator[SearchPage]:
+        """Consultations still open: bid deadline from `today` on, latest deadline first.
+
+        On this page dateMiseEnLigneStart/End are the bid deadline (despite the name) and
+        ...CalculeStart/End the publication date, cleared here (checked 2026-12-23).
+        """
+        yield from self._search(_OPEN_PAGE, 3, category, place_ids, {
+            _ADV + "dateMiseEnLigneStart": f"{today:%d/%m/%Y}",
+            _ADV + "dateMiseEnLigneEnd": f"31/12/{today.year + 2}",
+            _ADV + "dateMiseEnLigneCalculeStart": "",
+            _ADV + "dateMiseEnLigneCalculeEnd": "",
+        })
+
+    def _search(self, page: str, announce_type: int, category: int, place_ids: list[int],
+                extra: dict) -> Iterator[SearchPage]:
+        url = self._url(page)
         r = self._request("GET", url)
         data = _form_fields(r.text, hidden_only=False)
         data = {k: v for k, v in data.items() if not re.search(r"bandeau|menuGauche", k)}
@@ -89,6 +110,7 @@ class Portal:
             _ADV + "numSelectedGeoN2": str(len(place_ids)),
             _ADV + "lancerRecherche": "Lancer la recherche",
             "PRADO_POSTBACK_TARGET": _ADV + "lancerRecherche",
+            **extra,
         })
         r = self._request("POST", url, data=data)
 
@@ -110,6 +132,24 @@ class Portal:
         data.update(extra or {})
         return self._request("POST", url, data=data)
 
+    # --- buyers' multi-year plans (programmes prévisionnels) --------------------
+
+    def plans(self, year: int) -> str:
+        """Every plan listed for `year`, whole country, on one page (the form has no region filter)."""
+        url = self._url(_PLANS_PAGE)
+        data = _form_fields(self._request("GET", url).text, hidden_only=False)
+        data = {k: v for k, v in data.items() if not re.search(r"bandeau|menuGauche", k)}
+        data.update({
+            _PP + "anneePP": str(year),
+            _PP + "ctl4": "Lancer la recherche",
+            "PRADO_POSTBACK_TARGET": _PP + "ctl4",
+        })
+        return self._request("POST", url, data=data).text
+
+    def plan_file(self, org: str, plan_id: str) -> tuple[bytes, str | None]:
+        r = self._request("GET", self._url(f"commun.PopupListePPsDownloadFile&id={plan_id}&org={org}"))
+        return r.content, _filename(r.headers.get("content-disposition", ""))
+
     # --- details and files ---------------------------------------------------
 
     def detail(self, org: str, ref: str) -> str:
@@ -117,6 +157,10 @@ class Portal:
             f"entreprise.EntrepriseDetailsConsultation&refConsultation={ref}&orgAcronyme={org}&retraits"
         )
         return self._request("GET", url).text
+
+    def popup(self, path: str) -> str:
+        """A popup linked from a detail page, e.g. the list of lots ("index.php?page=...")."""
+        return self._request("GET", self.base + "?" + path.split("?", 1)[1]).text
 
     def document(self, org: str, ref: str, id_avis: str) -> tuple[bytes, str | None]:
         url = self._url(

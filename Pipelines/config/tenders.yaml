@@ -23,6 +23,21 @@ search:
     6555: SETTAT
     6556: SIDI BENNOUR
 
+# Buyers' multi-year plans (tenders/upcoming.py --plans). The region's own buyers are picked by name;
+# these national builders are added because they also build here (portal service codes).
+plans:
+  extra_buyers:
+    - ANEP          # public buildings and stadiums, head office
+    - DISANEP       # ANEP sports infrastructure
+    - DRANEPCO      # ANEP Centre-Ouest (Casablanca)
+    - ONCF          # railways
+    - ONDA          # airports
+    - ANP           # ports
+    - ONEEBE        # water
+    - ONEEBELEC     # electricity
+    - HAO           # Al Omrane holding (housing)
+    - ABHBC         # Bouregreg and Chaouia water basin
+
 # Field extraction from notice text (tenders/extract.py). Any OpenAI-compatible endpoint;
 # api key from OPENROUTER_API_KEY. Override the model per run with --model.
 # Local alternative: base_url http://localhost:11434/v1, model gemma4:e4b, reasoning_effort none.

@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Keep the journal.** After an important decision, a new prompt/OCR/matching version or a gate measurement, add an entry to `docs/journal/` (rules in its README) and update `tender-extraction-metrics.md`.
 
+**Keep the data dictionary.** `docs/data-dictionary.md` describes every table, column, JSON field, seed file and graph element. Any change that adds, removes or changes the meaning of one updates it in the same commit; read it before querying the data.
+
 Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news, census), linked by company and commune, queried by an AI agent through a local read-only MCP server. The first version covers construction in Casablanca-Settat. Stock-price prediction is out of scope; the repo's earlier BVC/stock code has been removed.
 
 **Built today:**
@@ -15,6 +17,8 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
 3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`, and `tenders/tables.py` reads the ruled result table cell by cell (OpenCV grid), stored as `[TABLE ROW] header: value | ...` lines before the page text. A PDF text layer over a full-page image is the scanner's own poor OCR and is ignored. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`. When the notice names no place, the matcher falls back to the buyer's own commune, then the portal's place of execution if it is a single province; `Match.how` records the evidence, and the report shows the gate with and without portal-only places.
+
+   `tenders/upcoming.py` collects what is coming next, raw only: works consultations still open for bids in the region (estimate, deadline and place are page text, no OCR or LLM), and buyers' multi-year purchase plans (list for the whole country, files for the region's buyers and the national builders under `plans:` in the config). Plan files are not read into fields yet.
 
 4. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
 
@@ -30,6 +34,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 .
 ├── docs/PRD.md                # product requirements: scope, rules, milestones
 ├── docs/backlog/              # deferred fixes and open questions, one file per item
+├── docs/data-dictionary.md    # catalog: every table, field, seed file and graph element, kept current
 ├── docs/journal/              # decisions, changes and measured results, one file per entry + metrics per version
 ├── Pipelines/                 # uv-managed Python project (3.12)
 │   ├── config/rss_feeds.yaml  # feeds + LLM settings
@@ -60,6 +65,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── tables.py          # ruled tables: find the grid (OpenCV), read each cell, label it with its header
 │   │   ├── extract.py         # page text → award facts per lot (LLM) + grounding checks; --report = PRD gate
 │   │   ├── check.py           # extraction vs the hand-read notices (docs/journal CSV); --against lists changes between versions
+│   │   ├── upcoming.py        # open consultations + buyers' plans → raw store; --report
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   ├── seed/
 │   │   ├── communes.csv       # seed: HCP 2024 communes/arrondissements, code + names + province/region + population
@@ -99,6 +105,9 @@ cd Pipelines && uv run python -m tenders.extract                # award facts fr
 cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try another model; results are kept per model
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
 cd Pipelines && uv run python -m tenders.check --against award-v8   # current version vs 60 hand-read notices, and vs another version
+cd Pipelines && uv run python -m tenders.upcoming                # open consultations: new and changed ones
+cd Pipelines && uv run python -m tenders.upcoming --plans        # buyers' multi-year plans (portal keeps only the latest file per buyer)
+cd Pipelines && uv run python -m tenders.upcoming --report       # what is open, by deadline and place
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
