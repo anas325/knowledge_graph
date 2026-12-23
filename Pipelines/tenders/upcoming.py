@@ -240,7 +240,7 @@ def collect_plans(limit: int = 0) -> None:
 
 def _file_kinds(name: str, content: bytes) -> list[str]:
     office = any(m in content for m in (b"word/document.xml", b"xl/workbook.xml"))
-    if zipfile.is_zipfile(io.BytesIO(content)) and not office:
+    if content.startswith(b"PK") and not office:      # is_zipfile() also accepts some PDFs
         with zipfile.ZipFile(io.BytesIO(content)) as z:
             return [_classify(m, z.read(m), "in zip: ") for m in z.namelist() if not m.endswith("/")]
     return [_classify(name, content)]
