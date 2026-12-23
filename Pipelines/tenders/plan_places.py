@@ -140,6 +140,7 @@ def _scan(flat: str, rows: list[dict], everywhere: bool = False, near: tuple[str
         away = away or (f" {region} " in text and region != "casablanca settat")
         text = text.replace(f" {region} ", " | ").replace(f" region {region} ", " | ")
     text = re.sub(r" casablanca (?:et )?settat ", " | ", text)
+    text = text.replace(" jorf lasfar ", " el jadida ")     # the port area, not the commune of Jorf (Errachidia)
     known = _known()
     words = text.split()
     i = 0

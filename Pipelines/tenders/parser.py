@@ -6,6 +6,7 @@ tender_notices_raw, so they can be re-run without fetching again.
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from html import unescape
 
 from bs4 import BeautifulSoup, Tag
 
@@ -117,6 +118,15 @@ def parse_detail(html: str) -> Detail:
         published_at=parse_portal_date(_labelled(text, "Date de mise en ligne")),
         documents=docs,
     )
+
+
+def detail_title(html: str) -> tuple[str, datetime | None]:
+    """(whole title, date put online) of a detail page. Keeps titles written over several lines, which
+    parse_detail cuts at the first line break; reads two elements only, so it is quick on many pages."""
+    def field(name: str) -> str:
+        m = re.search(rf'id="[^"]*ConsultationSummary_{name}">(.*?)</span>', html, re.S)
+        return " ".join(unescape(re.sub(r"<[^>]+>", " ", m.group(1))).split()) if m else ""
+    return field("objet"), parse_portal_date(field("dateMiseEnLigne"))
 
 
 # --- open consultations and buyers' plans ----------------------------------------

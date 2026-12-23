@@ -273,6 +273,18 @@ here may never be published, and one already published is not marked as such.
 Years 2 and 3 of a plan normally give only object and place. When a zip holds the same plan twice (Word and scan,
 French and Arabic), only the more reliable copy gives rows.
 
+**Link to the notice that followed.** Not stored: `tenders.plan_links.plan_links()` works it out when read, one result
+per stored award or open notice.
+
+| Field | Meaning |
+| --- | --- |
+| `outcome` | `clear` or `likely` (linked); `no match` (the buyer's plan has works, none fits); `plan in Arabic` and `plan names no works` (the plan could not match); `no plan` (we hold none for this buyer) |
+| `items` | The planned contracts: several when the plan repeats the same line, e.g. one per lot |
+| `score`, `how` | Likeness of the two titles, and the evidence: same road and kilometres, same lot, same amount, amounts far apart |
+
+Several notices can share a planned contract (lots, or a tender launched again). A planned contract without a link is
+**not** proof that it was never published: we hold only a sample of results.
+
 ## Reference data
 
 ### census_population
