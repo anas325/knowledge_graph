@@ -27,7 +27,27 @@ class ListCard:
     objet: str
     detail: str             # free text the buyer adds ("RESULTAT DEFINITIF", ...)
     buyer: str
-    places: str             # lieu(x) d'exécution, as shown
+    places: str             # lieu(x) d'exécution, older labels given their current name
+
+
+# Older place labels of our region (codes in config/tenders.yaml) -> the portal's current name.
+# The spelling is the portal's. The old Casablanca prefectures no longer exist as such.
+_OLD_PLACES = {
+    "province d'el jadida": "EL JADIDA",
+    "province de settat": "SETTAT",
+    "province de benslimane": "BENSLIMANE",
+    "province de berrechid": "BERRECHID",
+    "sidi bennour": "SIDI BENNOUR",
+    "préfecture de mohammadia": "MOHAMMADIA",
+    "préfecture d'ain chok hay hassani": "CASABLANCA",
+    "wialaya de casablanca anfa": "CASABLANCA",
+    "préfecture d'ain sebaa hay mohmmedi": "CASABLANCA",
+}
+
+
+def _current_places(shown: str) -> str:
+    parts = [p.strip() for p in shown.split(",")]
+    return ", ".join(dict.fromkeys(_OLD_PLACES.get(p.lower().replace("’", "'"), p) for p in parts))
 
 
 def parse_list_page(html: str) -> list[ListCard]:
@@ -57,7 +77,7 @@ def parse_list_page(html: str) -> list[ListCard]:
             objet=re.sub(r"^Objet\s*:\s*", "", _text(objet)),
             detail=_text(info),
             buyer=re.sub(r"^Acheteur public\s*:\s*", "", _text(buyer)),
-            places=_text(lieu),
+            places=_current_places(_text(lieu)),
         ))
     return cards
 

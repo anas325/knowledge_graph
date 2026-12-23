@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-23 | [Search the portal's older place codes too](2026-12-23-older-place-codes.md) |
 | 2026-12-23 | [Compare nine answers with web search](2026-12-23-web-comparison.md) |
 | 2026-12-23 | [Link planned contracts to notices](2026-12-23-plan-links.md) |
 | 2026-12-23 | [Match planned contracts to communes](2026-12-23-plan-places.md) |

@@ -22,6 +22,19 @@ search:
     6554: BERRECHID
     6555: SETTAT
     6556: SIDI BENNOUR
+    # Older codes some buyers still use. The portal's place selector no longer lists them and the codes
+    # above do not return their notices. Found by trying codes on 2026-12-23; the current name of each
+    # label is in tenders/parser.py. No notice was on display for Nouaceur or Médiouna under an old
+    # code, so theirs are unknown.
+    45: Province d'El Jadida
+    47: Province de Settat
+    49: Province de Benslimane
+    63: Préfecture de Mohammadia
+    65: Préfecture d'Ain Chok hay Hassani
+    67: Wialaya de Casablanca Anfa          # sic
+    68: Préfecture d'Ain Sebaa hay Mohmmedi # sic
+    6487: Province de Berrechid
+    6488: Sidi Bennour
 
 # Buyers' multi-year plans (tenders/upcoming.py --plans). The region's own buyers are picked by name;
 # these national builders are added because they also build here (portal service codes).

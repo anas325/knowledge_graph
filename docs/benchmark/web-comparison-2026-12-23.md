@@ -60,9 +60,9 @@ Corrected in the answers file:
 
 - **Three road awards left out of question 12:** RR301 in two sections, 43.4M and 44.1M (1042577, 1038958), and RN1, 32.4M (1064013).
   We held all three.
-- **Our place filter hides tenders.** The portal still uses older labels such as "Province de Berrechid", which its place filter does
+- **Our place filter hid tenders (fixed the same day).** The portal still uses older labels such as "Province de Berrechid", which its current codes do
   not return. A nationwide search found 11 hidden notices in the region, 9 closing after 23 December and worth 16.0M together, none
-  above 10M. Question 11 stands; questions 7 and 9 change slightly. See `docs/backlog/hidden-place-labels.md`.
+  above 10M. Question 11 stands; questions 7 and 9 change slightly. See `docs/journal/2026-12-23-older-place-codes.md`.
 - **The small-firms flag is on the portal and we ignored it.** Of the 127 notices stored, 23 are marked reserved, none in Berrechid.
 
 ## What it means

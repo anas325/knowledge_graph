@@ -103,7 +103,8 @@ One row per announced result.
 | `fetched_at` | When we stored it |
 
 Read with `parse_list_page("<div>" + list_html + "</div>")` and `parse_detail(detail_html)` in `tenders/parser.py`.
-The place of execution is at province level and is sometimes wrong. A few results are published twice.
+The place of execution is at province level and is sometimes wrong. Some buyers use older labels ("Province de Berrechid"); the
+HTML keeps them, and `tenders/parser.py` gives them their current name when read. A few results are published twice.
 
 ### tender_documents_raw
 
