@@ -62,3 +62,6 @@ The version goes up when the prompt, the value checks or the OCR text change.
   place 51/54 (94%). See [the check](2026-12-23-check-on-unseen-notices.md).
 - **v9, same 60 notices (no longer unseen):** amounts 54/54, winners 54/54 clean, usable 51/54. All 215 awards: gate
   195 (91%), 178 (83%) without portal-only places. See [names as printed](2026-12-23-winner-names-as-printed.md).
+- **v9, 131 new notices from 2023 to 2026, never used for tuning:** gate 101/102 (99%), 79 (77%) without portal-only places. 31 compared
+  with their scans: amounts 31/31 right, one more amount missed (934469), 3 winner names misread. All 317 awards: gate 296 (93%),
+  257 (81%) without portal-only places. See [older awards extracted](2026-12-24-older-awards-extracted.md).

@@ -12,3 +12,6 @@ All are in `plan-tables-v2` / `plan-items-v2`.
 - **Later years not recognised:** 32556 (Oulad Azzouz) has "سنة 2027" and "سنة 2028" headings, but none of its lines
   carry those years.
 - **33510 (regional utility):** poor scan, 12 unreliable lines, and the main buyer of water works.
+- **Title cut to the buyer's name, then linked as "clear":** 32959 line 13 reads only "hospitalo-universitaire ibn rochd casablanca", so
+  `plan_links.py` matched it to award 1032308 (waterproofing). A plan line holding only the buyer's name should not count as a match.
+  Found 2026-12-24.
