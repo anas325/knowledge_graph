@@ -2,19 +2,23 @@
 
 Read-only. Serves http://127.0.0.1:8765 (MONITOR_PORT to change), bound to localhost only.
 The page polls /api/status every 10 s; the tender gate (heavier) is recomputed in the background, at most
-once a minute and one at a time, so a slow gate never delays the page.
+once a minute and one at a time, so a slow gate never delays the page. Selecting a row of the latest
+extractions reads /api/extraction (result + page text) and /api/document (the stored file itself).
 
 Usage: uv run python -m monitor.server
 """
 
+import io
 import json
 import os
 import sys
 import threading
 import time
+import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, quote, urlsplit
 
 from db import pg
 from tenders.parser import parse_list_page
@@ -75,7 +79,7 @@ def tenders(conn) -> dict:
         """SELECT count(*) FILTER (WHERE created_at > now() - interval '10 minutes'), max(created_at)
            FROM tender_extractions WHERE model = %s AND prompt_version = %s""", (model, PROMPT_VERSION)).fetchone()
     latest = conn.execute(
-        """SELECT n.list_html, e.created_at, e.result
+        """SELECT n.list_html, e.created_at, e.result, n.org_acronyme, n.ref_consultation
            FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
            WHERE e.model = %s AND e.prompt_version = %s
            ORDER BY e.created_at DESC LIMIT 8""", (model, PROMPT_VERSION)).fetchall()
@@ -92,10 +96,10 @@ def tenders(conn) -> dict:
         "eta_min": round(pending / per_min) if per_min and pending else None,
         "last_extraction": _iso(recent[1]),
         "latest": [{
-            "ref": card.reference, "buyer": card.buyer, "at": _iso(at), "locality": r.get("locality"),
+            "org": org, "id": ref, "ref": card.reference, "buyer": card.buyer, "at": _iso(at), "locality": r.get("locality"),
             "lots": [{"outcome": l["outcome"], "winner": l["winner"], "amount": l["amount_mad"],
                       "winner_ok": l["winner_grounded"], "amount_ok": l["amount_grounded"]} for l in settled_lots(r)],
-        } for list_html, at, r in latest for card in [parse_list_page(f"<div>{list_html}</div>")[0]]],
+        } for list_html, at, r, org, ref in latest for card in [parse_list_page(f"<div>{list_html}</div>")[0]]],
         "runs": [{"model": m, "prompt_version": p, "count": c, "last": _iso(t)} for m, p, c, t in runs],
     }
 
@@ -140,6 +144,75 @@ def collection(conn) -> dict:
                       step("Extracted (AI)", done, done_10, done_last)]}
 
 
+def _zip_members(content: bytes) -> list[str]:
+    """Files inside a zip, named as in tender_document_text.member; [] for any other file (.docx included)."""
+    if not zipfile.is_zipfile(io.BytesIO(content)):
+        return []
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        names = z.namelist()
+    return [] if "word/document.xml" in names else [n for n in names if not n.endswith("/")]
+
+
+def _inline_type(content: bytes) -> str | None:
+    """Content type of a file the browser can show, judged by its first bytes; None = download only."""
+    for magic, ctype in ((b"%PDF", "application/pdf"), (b"\xff\xd8\xff", "image/jpeg"),
+                         (b"\x89PNG", "image/png"), (b"GIF8", "image/gif")):
+        if content.startswith(magic):
+            return ctype
+    return None
+
+
+def _read_member(content: bytes, member: str) -> bytes | None:
+    if not member:
+        return content
+    if member not in _zip_members(content):
+        return None
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        return z.read(member)
+
+
+def extraction(conn, org: str, ref: str) -> dict | None:
+    """One notice: its extraction (current model and prompt version), its files and the text read from them."""
+    from tenders.extract import PROMPT_VERSION, _llm_cfg, settled_lots
+    cfg = _llm_cfg(None)
+    row = conn.execute(
+        """SELECT n.list_html, e.result, e.created_at
+           FROM tender_extractions e JOIN tender_notices_raw n USING (org_acronyme, ref_consultation)
+           WHERE e.org_acronyme = %s AND e.ref_consultation = %s AND e.model = %s AND e.prompt_version = %s""",
+        (org, ref, cfg["model"], PROMPT_VERSION)).fetchone()
+    if not row:
+        return None
+    list_html, result, at = row
+    card = parse_list_page(f"<div>{list_html}</div>")[0]
+    files = []
+    for avis, name, content in conn.execute(
+            """SELECT id_avis, file_name, content FROM tender_documents_raw
+               WHERE org_acronyme = %s AND ref_consultation = %s ORDER BY id_avis""", (org, ref)):
+        content = bytes(content)
+        for member in _zip_members(content) or [""]:
+            ctype = _inline_type(_read_member(content, member))
+            files.append({"avis": avis, "member": member, "name": member or name or avis,
+                          "kind": "pdf" if ctype == "application/pdf" else "image" if ctype else "other"})
+    pages = conn.execute(
+        """SELECT d.id_avis, t.member, t.page, t.engine, t.text
+           FROM tender_documents_raw d JOIN tender_document_text_best t USING (org_acronyme, id_avis)
+           WHERE d.org_acronyme = %s AND d.ref_consultation = %s
+           ORDER BY d.id_avis, t.member, t.page""", (org, ref)).fetchall()
+    return {"org": org, "id": ref, "ref": card.reference, "buyer": card.buyer, "object": card.objet,
+            "places": card.places, "at": _iso(at), "model": cfg["model"], "prompt_version": PROMPT_VERSION,
+            "result": result, "lots": settled_lots(result), "files": files,
+            "max_text_chars": cfg.get("max_text_chars", 12000),   # extract.py cuts the joined pages here
+            "pages": [{"avis": a, "member": m, "page": p, "engine": e, "text": t} for a, m, p, e, t in pages]}
+
+
+def document(conn, org: str, avis: str, member: str) -> tuple[str, bytes] | None:
+    """(file name, bytes) of a stored notice file, or of one file inside a stored zip."""
+    row = conn.execute("SELECT file_name, content FROM tender_documents_raw WHERE org_acronyme = %s AND id_avis = %s",
+                       (org, avis)).fetchone()
+    content = _read_member(bytes(row[1]), member) if row else None
+    return None if content is None else (member.rsplit("/", 1)[-1] or row[0] or avis, content)
+
+
 def _refresh_gate() -> None:
     try:
         from tenders.extract import gate_stats
@@ -179,21 +252,48 @@ def status() -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/":
+        url = urlsplit(self.path)
+        arg = lambda name: parse_qs(url.query).get(name, [""])[0]
+        if url.path == "/":
             self._send(200, "text/html; charset=utf-8", PAGE.read_bytes())
-        elif self.path == "/api/status":
+        elif url.path == "/api/status":
+            self._json(status)
+        elif url.path == "/api/extraction":
+            def detail():
+                with pg.connect() as conn:
+                    return extraction(conn, arg("org"), arg("id"))
+            self._json(detail)
+        elif url.path == "/api/document":
             try:
-                body, code = json.dumps(status(), default=str).encode(), 200
+                with pg.connect() as conn:
+                    found = document(conn, arg("org"), arg("avis"), arg("member"))
             except Exception as e:
-                body, code = json.dumps({"error": str(e)}).encode(), 500
-            self._send(code, "application/json", body)
+                return self._send(500, "text/plain; charset=utf-8", str(e).encode())
+            if not found:
+                return self._send(404, "text/plain", b"not found")
+            name, content = found
+            ctype = _inline_type(content)
+            self._send(200, ctype or "application/octet-stream", content, {
+                "Content-Disposition": f"{'inline' if ctype else 'attachment'}; filename*=UTF-8''{quote(name, safe='')}"})
         else:
             self._send(404, "text/plain", b"not found")
 
-    def _send(self, code, ctype, body):
+    def _json(self, make):
+        try:
+            data = make()
+            code = 200 if data is not None else 404
+            body = json.dumps(data if data is not None else {"error": "not found"}, default=str).encode()
+        except Exception as e:
+            code, body = 500, json.dumps({"error": str(e)}).encode()
+        self._send(code, "application/json", body)
+
+    def _send(self, code, ctype, body, headers=None):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")   # stored files come from the web
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
