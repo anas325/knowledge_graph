@@ -365,6 +365,7 @@ def extract(limit: int | None, model: str | None = None) -> None:
         model=cfg["model"],
         temperature=0,
         request_timeout=cfg.get("request_timeout", 300),
+        max_tokens=cfg.get("max_tokens", 4000),   # a runaway answer fails here instead of blocking the queue
         reasoning_effort=cfg.get("reasoning_effort"),       # Ollama: "none" turns thinking off
         extra_body={"reasoning": cfg["reasoning"]} if cfg.get("reasoning") else None,  # OpenRouter
         max_retries=0,   # retried below with long waits: free models are often overloaded upstream

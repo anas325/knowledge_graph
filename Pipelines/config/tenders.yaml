@@ -60,6 +60,8 @@ llm:
   # free tier: 20 req/min, 50/day (1000/day after $10 of credits)
   reasoning: {enabled: false}   # OpenRouter: no thinking tokens (faster; answers were no better with it)
   request_timeout: 300
+  max_tokens: 4000           # cap on one answer (longest good one is about 1,000): the model sometimes never stops writing,
+                             # and request_timeout misses it because data keeps arriving
   max_text_chars: 12000      # notice text sent per call (first pages first)
   delay_seconds: 4           # between calls (free tier: 20 requests/min)
   retry_waits: [60, 180]     # seconds to wait before each retry when the provider is overloaded (429)
