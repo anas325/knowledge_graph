@@ -65,3 +65,6 @@ The version goes up when the prompt, the value checks or the OCR text change.
 - **v9, 131 new notices from 2023 to 2026, never used for tuning:** gate 101/102 (99%), 79 (77%) without portal-only places. 31 compared
   with their scans: amounts 31/31 right, one more amount missed (934469), 3 winner names misread. All 317 awards: gate 296 (93%),
   257 (81%) without portal-only places. See [older awards extracted](2026-12-24-older-awards-extracted.md).
+- **v9, all awards on display (1,422 extracted):** gate 1,066/1,191 (90%), 974 (82%) without portal-only places. 24 random new notices
+  compared with their scans: **amounts 17/20 right**, winners 18/20. Reversed Arabic numbers and amounts built from dates pass the
+  grounding check. See [the full collection](2026-12-25-full-collection-extracted.md).
