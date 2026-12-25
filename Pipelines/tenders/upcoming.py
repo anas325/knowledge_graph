@@ -124,6 +124,12 @@ class OpenNotice:
     versions: int
 
 
+def open_place(card: ListCard, title: str) -> Match:
+    provinces = card.places.split(",")
+    place = match_commune(None, provinces, title, card.buyer, title)
+    return place if place.outcome == "commune" else town_in_title(title, provinces) or place
+
+
 def open_notices(conn) -> list[OpenNotice]:
     """Consultations in the latest complete listing whose deadline has not passed, in their newest version."""
     rows = conn.execute(
@@ -140,11 +146,9 @@ def open_notices(conn) -> list[OpenNotice]:
             continue
         lots = parse_lots(lots_html) if lots_html else []
         works = [l.estimate_mad for l in lots if l.category == "Travaux" and l.estimate_mad]
-        provinces = card.places.split(",")
-        place = match_commune(None, provinces, card.objet, card.buyer, card.objet)
         out.append(OpenNotice(
             card, facts.deadline, facts.estimate_mad or (sum(works) or None), lots,
-            place if place.outcome == "commune" else town_in_title(card.objet, provinces) or place, versions))
+            open_place(card, card.objet), versions))
     return out
 
 

@@ -20,7 +20,8 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Result files](#tender_documents_raw) | `tender_documents_raw` | Tender portal, files attached to a result | `tenders.pipeline` | raw |
 | [Text of result files](#tender_document_text) | `tender_document_text` | OCR or PDF/Word text of those files | `tenders.ocr` | derived |
 | [Award facts](#tender_extractions) | `tender_extractions` | LLM reading of that text | `tenders.extract` | derived |
-| [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.awards` | silver |
+| [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.build` | silver |
+| [Clean open notices and plans](#silver-open-notices-and-plans) | `silver.*` (6 tables) | Open notices, planned contracts, plus the correction files | `silver.build` | silver |
 | [Open notices](#tender_open_raw) | `tender_open_raw` | Tender portal, consultations still open for bids | `tenders.upcoming` | raw |
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
@@ -30,7 +31,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Census](#census_population) | `census_population` | `seed/communes.csv` | `seed.load` | seed |
 | [Communes](#seedcommunescsv) | `seed/communes.csv` | HCP 2024 census, legal population | `seed.build_communes` | seed |
 | [Place aliases](#seedplace_aliasescsv), [facilities](#seedfacility_aliasescsv) | `seed/*_aliases.csv` | Entered by hand | by hand | seed |
-| [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv` | Read on the scans; decided by hand | by hand | seed |
+| [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv), [plan corrections](#seedplan_correctionscsv), [plan links](#seedplan_link_decisionscsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv`, `seed/plan_corrections.csv`, `seed/plan_link_decisions.csv` | Read on the scans; decided by hand | by hand | seed |
 | [Graph](#graph-falkordb) | FalkorDB | The above | `rss`, `gdelt`, `seed.load` | derived |
 
 **Kinds.** *Raw*: as published, append-only (a trigger rejects updates). *Derived*: computed from raw, also
@@ -192,7 +193,7 @@ computes it on read.
 
 ## Silver: clean awards
 
-Written by `silver.awards` in the PostgreSQL schema `silver`, from the bronze award tables and two hand-kept CSVs. Use these tables
+Written by `silver.build` in the PostgreSQL schema `silver`, from the bronze award tables and two hand-kept CSVs. Use these tables
 for totals and links, not `tender_extractions`: they correct amounts and winners and count a tender published twice once.
 Column types are in `db/schema.sql`.
 
@@ -211,7 +212,7 @@ numbers, no conflicting winner).
 | `reference`, `title`, `procedure` | The buyer's reference, full title and procedure, from the portal |
 | `outcome` | `awarded` (at least one lot), `unsuccessful`, `cancelled`, `unclear`, or `not_extracted` (no extraction yet, or no readable text) |
 | `is_construction` | LLM judgement |
-| `opening_date` | Bid opening, only when found in the text |
+| `opening_date` | Bid opening, only when found in the text; dropped when after publication or more than three years before it |
 | `first_published`, `last_published` | Portal dates of its publications |
 | `place_code`, `place_name` | HCP code and name of the commune or province |
 | `place_level` | `commune`, `arrondissement`, `prefecture_arrondissements` or `province`; otherwise why there is no code: `none`, `multi_place`, `region`, `province_only`, `outside_region`, `unmatched` |
@@ -265,11 +266,93 @@ One row per winner of a lot; several for a joint bid.
 
 ### silver.buyers
 
+Shared by awards, open notices and plans.
+
 | Column | Meaning |
 | --- | --- |
 | `buyer_id` | `org_acronyme:` + normalised name, because one portal code can cover several buyers |
 | `name` | As printed on the portal |
 | `commune_code` | HCP code when the buyer is itself a commune or arrondissement |
+
+## Silver: open notices and plans
+
+Written by `silver.build` with the awards, in one transaction. Rules only, no LLM.
+
+**Adding up plans.** Sum `planned_contracts.estimate_mad` where `issue IS NULL`. Choose `category` and `year`, and leave out
+`place_level` `outside_region` and `national` for the region. Most lines have no estimate, so a sum is a lower bound.
+
+### silver.open_notices
+
+One row per consultation, from its newest version.
+
+| Column | Meaning |
+| --- | --- |
+| `notice_id` | `org_acronyme:ref_consultation` |
+| `buyer_id` | -> `silver.buyers` |
+| `reference`, `title`, `procedure`, `published_at` | From the portal |
+| `status` | At the latest complete listing: `open`, `closed` (deadline passed), `withdrawn` (gone before its deadline) |
+| `deadline`, `first_deadline` | Latest and first deadline seen, Morocco time; they differ when the buyer moved it |
+| `estimate_mad`, `estimate_rule` | Buyer's estimate, tax included; from the `notice` or the `sum_of_lots` |
+| `place_*` | As in `silver.tenders` |
+| `tender_id` | -> `silver.tenders`, once its result is published |
+| `first_seen`, `last_seen` | When our collector listed it |
+
+`silver.open_lots`: one row per lot of a notice (`notice_id`, `lot_no`, `title`, `category`, `estimate_mad`).
+
+### silver.plans
+
+| Column | Meaning |
+| --- | --- |
+| `plan_key` | `org_acronyme:plan_id` |
+| `buyer_id`, `year`, `published_at`, `file_name` | From the portal's list |
+| `status` | `read`, `no_lines` (nothing recognised), `not_read` (file kind not supported) |
+| `lines` | Lines read |
+| `pages_unread` | Pages with a table of five rows or more that gave no line. Lines can also be missing on pages that gave some |
+
+### silver.planned_contracts
+
+One row per line of a plan (all of `tender_plan_items`, current version).
+
+| Column | Meaning |
+| --- | --- |
+| `planned_id` | `org_acronyme:plan_id:item` |
+| `plan_key`, `buyer_id` | -> `silver.plans`, `silver.buyers` |
+| `object`, `project` | What is planned; words cut at a line end are joined |
+| `issue` | Leave the line out of counts: `unreadable` (OCR noise), `no_subject` ("Travaux" alone), `row_cut` (end of the line before), `repeated` (same contract on another line). Empty = usable |
+| `category` | `travaux`, `fournitures`, `services` |
+| `category_rule` | `own_words` (a study or purchase listed under works), `no_heading`, `by_hand`; empty = the plan's heading |
+| `year`, `year_rule` | Year planned for; `year_in_period` when the line's own date contradicts the heading, `by_hand` |
+| `month_from`, `month_to` | `YYYY-MM` |
+| `month_rule` | `ocr_repaired`, `read_in_amount_column` |
+| `month_kind` | What the date is: `launch`, `bid_opening`, `execution`; empty = not stated |
+| `procedure` | `open`, `simplified`, `purchase_order`, `negotiated`, `architects`, `contest`, `agreement`, `several` |
+| `small_firms` | Reserved for small firms and cooperatives; empty = not stated |
+| `estimate_mad`, `estimate_text` | Estimate to use, and the cell as printed |
+| `estimate_status` | `confirmed` (typed file, or read by hand), `single_reading` (scan), `rejected`, `missing` |
+| `estimate_rule` | `by_hand`, `sum_of_lots`, `arabic_order`, `spacing_repaired`; why there is none: `unreadable`, `no_number`, `date_in_amount_column`, `printed_as_zero`, `price_per_month` |
+| `place_*` | From `tenders/plan_places.py`; levels as in `silver.tenders`, plus `national` |
+| `scanned` | Read by OCR |
+
+### silver.plan_checks, silver.plan_links
+
+`plan_checks` has one row per award and open notice: was it in its buyer's plan? `plan_links` gives the planned contracts
+(several when the plan repeats the line, and a planned contract can have several notices when a tender is relaunched).
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `notice_key` | `award` -> `silver.tenders.tender_id`; `open` -> `silver.open_notices.notice_id` |
+| `year` | Year bids were opened, else of publication |
+| `outcome` | See below |
+| `score`, `how` | Share of the titles in common, and the evidence; `read by hand` for a decision in `seed/plan_link_decisions.csv` |
+
+| `outcome` | Meaning |
+| --- | --- |
+| `clear`, `likely` | Linked. Use only `clear` in counts |
+| `not_in_plan` | The plan was read and names works, but not this one. The line may also have been missed by OCR |
+| `plan_in_arabic` | Not compared: the plan is in Arabic and the notice in French |
+| `plan_names_no_works` | The plan we hold lists no works |
+| `no_plan_for_year` | We hold only plans for later years |
+| `no_plan` | We hold no plan of this buyer |
 
 ## PostgreSQL: what is coming next
 
@@ -447,12 +530,33 @@ Values read by eye on the scan. They replace what was extracted, in silver only.
 
 ### seed/company_aliases.csv
 
-Decisions on company names that look alike (`silver.awards --review` lists them).
+Decisions on company names that look alike (`silver.build --review` lists them).
 
 | Column | Meaning |
 | --- | --- |
 | `name`, `same_as` | The two names; `same_as` is the one to keep |
 | `decision` | `same` merges them; `different` stops the pair from being suggested again |
+| `note` | Why |
+
+### seed/plan_corrections.csv
+
+Corrections to plan lines, applied in silver only.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `plan_id`, `item_from`, `item_to` | The lines, as numbered in `tender_plan_items` |
+| `field`, `value` | `year`, `estimate`, `category`, `object`: the value on the page. `joins`: the line is the end of item `value`. `repeats`: it is the same contract as `planned_id` `value` |
+| `note` | When it was read, and what was wrong |
+
+### seed/plan_link_decisions.csv
+
+Links between a notice and a planned contract decided by reading both texts.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `ref_consultation` | The award (its source publication, `is_source`) or open notice |
+| `plan_id`, `item` | The planned contract |
+| `decision` | `same` links them; `different` rules the line out |
 | `note` | Why |
 
 ### docs/journal/2026-12-23-unseen-notices-readings.csv

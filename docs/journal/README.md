@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-25 | [Open notices and plans in silver, linked to awards](2026-12-25-silver-open-and-planned.md) |
 | 2026-12-25 | [A silver layer for awards; Python now, dbt for gold](2026-12-25-silver-awards.md) |
 | 2026-12-25 | [Every award on display extracted; amounts need fixing](2026-12-25-full-collection-extracted.md) |
 | 2026-12-24 | [Extract the 133 awards found under older place codes](2026-12-24-older-awards-extracted.md) |

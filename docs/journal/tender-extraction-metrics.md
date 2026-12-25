@@ -71,3 +71,5 @@ The version goes up when the prompt, the value checks or the OCR text change.
 - **Silver rules over v9 (1,422 extracted):** 991 of 1,263 awarded lots confirmed, 269 single reading, 3 without an amount. 30 random
   amounts confirmed by both readings, compared with their scans: 30/30 right. The 60 hand-read notices: amounts 54/54, winners 54/54. See
   [the silver layer](2026-12-25-silver-awards.md).
+- **Plan lines (`plan-items-v2`) in silver:** 54 of 55 scanned estimates of 20M MAD or more right; on 12 random scanned pages all values read were
+  right and 88 of 93 lines were read. See [open notices and plans](2026-12-25-silver-open-and-planned.md).

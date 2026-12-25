@@ -221,8 +221,9 @@ class Matcher:
         # A short plan line fully found in a long title counts for more than the reverse.
         return max(2 * plan * notice / (plan + notice), 0.65 * plan if shared >= 2 * MIN_WEIGHT else 0), shared, plan
 
-    def link(self, n: Notice) -> Link:
-        items = self.by_buyer.get(buyer_key(n.org, n.buyer))
+    def link(self, n: Notice, excluded: frozenset = frozenset()) -> Link:
+        """`excluded`: keys of plan lines that a person ruled out for this notice."""
+        items = [i for i in self.by_buyer.get(buyer_key(n.org, n.buyer), []) if i.key not in excluded]
         if not items:
             return Link(n, "no plan")
         text = _text(n.title)

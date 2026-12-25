@@ -1,33 +1,19 @@
 """
-Build the silver layer for awards: one row per tender, lot, winner, company and buyer, cleaned and linked.
+Silver rows for awards: one per tender, lot, winner, company and buyer, cleaned and linked.
 
-Bronze = the tables written by tenders.pipeline, tenders.ocr and tenders.extract; they are only read here. Silver is
-rebuilt whole in one transaction from bronze and the hand-kept CSVs (seed/award_corrections.csv,
-seed/company_aliases.csv), so the same input always gives the same tables. No LLM, no network.
-
-Usage:
-    cd Pipelines
-    uv run python -m silver.awards              # rebuild, then print the report
-    uv run python -m silver.awards --report     # counts and totals of the stored tables
-    uv run python -m silver.awards --review     # rebuild, then list what a person should look at
+Bronze = the tables written by tenders.pipeline, tenders.ocr and tenders.extract; they are only read here, with the
+hand-kept seed/award_corrections.csv and seed/company_aliases.csv. Run through silver.build, which writes the tables.
 """
 
-import argparse
 import csv
 import re
-import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
 from common.names import normalize_name
-from db import pg
 from seed.match import match_commune
 from silver import amounts
 from silver.companies import acronym_pairs, company_key, load_aliases, look_alikes, resolve, split_winner
@@ -37,6 +23,7 @@ from tenders.parser import detail_title, parse_list_page
 CORRECTIONS = Path(__file__).parents[1] / "seed" / "award_corrections.csv"
 TABLES = ("lot_winners", "company_names", "companies", "lots", "tender_notices", "tenders", "buyers")
 SAME_TITLE = 0.9
+LONGEST = timedelta(days=3 * 365)      # between bid opening and the published result
 
 
 @dataclass
@@ -161,13 +148,21 @@ def _source(group: list[Notice]) -> Notice:
 
 # --- build -----------------------------------------------------------------------------
 
-def build(conn) -> dict[str, list]:
-    review: dict[str, list] = defaultdict(list)
+def _opening(src: Notice) -> date | None:
+    """Bid-opening date, unless the result's own date contradicts it (OCR gives 2095, or a day after publication)."""
+    day = next((d for l in src.lots if l.get("opening_grounded") and (d := parse_day(l["opening_date"]))), None)
+    ok = day and (not src.published or src.published - LONGEST <= day <= src.published)
+    return day if ok else None
+
+
+def build(conn, review: dict[str, list]) -> tuple[dict[str, list], list[tuple[str, Notice]]]:
+    """(rows per table, [(tender_id, the publication used)])."""
     same, different = load_aliases()
     notices = load_bronze(conn, same)
     out: dict[str, list[tuple]] = {t: [] for t in TABLES}
     buyers: dict[str, tuple] = {}
     spellings: dict[str, Counter] = defaultdict(Counter)
+    sources = []
     for group in group_notices(notices, review):
         src = _source(group)
         tender_id = f"{src.org}:{min(int(n.ref) for n in group)}"
@@ -183,7 +178,8 @@ def build(conn) -> dict[str, list]:
         outcome = next((o for o in ("awarded", "unclear", "cancelled", "unsuccessful") if o in outcomes),
                        "unclear" if r else "not_extracted")
         dates = [n.published for n in group if n.published]
-        opening = next((d for l in src.lots if l.get("opening_grounded") and (d := parse_day(l["opening_date"]))), None)
+        opening = _opening(src)
+        sources.append((tender_id, src))
         out["tenders"].append((
             tender_id, buyer_id, src.reference, src.title, src.procedure, outcome, r["is_construction_works"] if r else None,
             opening, min(dates, default=None), max(dates, default=None), place.code, place.name,
@@ -222,18 +218,7 @@ def build(conn) -> dict[str, list]:
     best = {c: n for c, n, _ in out["companies"]}
     review["look-alike companies"] = [f"{r}  {best[a]}  |  {best[b]}" for r, a, b in look_alikes(list(best), different)]
     review["short name in brackets is another company"] = [f"{best[a]}  |  {best[b]}" for a, b in acronym_pairs(best, different)]
-    with conn.transaction():
-        conn.execute("TRUNCATE " + ", ".join(f"silver.{t}" for t in TABLES))
-        for t in reversed(TABLES[1:]):
-            _insert(conn, t, out[t])
-        _insert(conn, "lot_winners", out["lot_winners"])
-    return review
-
-
-def _insert(conn, table: str, rows: list[tuple]) -> None:
-    if rows:
-        with conn.cursor() as cur:
-            cur.executemany(f"INSERT INTO silver.{table} VALUES ({', '.join(['%s'] * len(rows[0]))})", rows)
+    return out, sources
 
 
 # --- report ----------------------------------------------------------------------------
@@ -255,20 +240,3 @@ def report(conn) -> None:
           f"with single readings {float(both) / 1e6:,.1f} M MAD")
     print("Place of awarded tenders: " + ", ".join(f"{p} {n}" for p, n in q(
         "SELECT place_level, count(*) FROM silver.tenders WHERE outcome = 'awarded' GROUP BY 1 ORDER BY 2 DESC")))
-
-
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--report", action="store_true", help="only print the counts of the stored tables")
-    ap.add_argument("--review", action="store_true", help="rebuild, then list what a person should look at")
-    args = ap.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")
-    with pg.connect() as conn:
-        pg.ensure_schema(conn)
-        if not args.report:
-            todo = build(conn)
-            for title, items in todo.items():
-                print(f"{title}: {len(items)}")
-                if args.review:
-                    print("".join(f"  {x}\n" for x in items), end="")
-        report(conn)

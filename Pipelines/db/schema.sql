@@ -309,3 +309,94 @@ CREATE TABLE IF NOT EXISTS silver.lot_winners (
     PRIMARY KEY (tender_id, lot_no, member_no),
     FOREIGN KEY (tender_id, lot_no) REFERENCES silver.lots
 );
+
+-- Open notices and buyers' plans, cleaned (silver/upcoming.py), and the plan line each notice came from (silver/plan_match.py).
+CREATE TABLE IF NOT EXISTS silver.open_notices (
+    notice_id      text PRIMARY KEY,    -- org_acronyme:ref_consultation
+    buyer_id       text NOT NULL REFERENCES silver.buyers,
+    reference      text,
+    title          text NOT NULL,
+    procedure      text,
+    status         text NOT NULL,       -- at the latest complete listing: open | closed (deadline passed) | withdrawn (gone before its deadline)
+    published_at   date,
+    deadline       timestamp,           -- Morocco time, newest version
+    first_deadline timestamp,           -- as first seen; differs when the buyer moved it
+    estimate_mad   numeric,             -- buyer's estimate, tax included
+    estimate_rule  text,                -- notice | sum_of_lots; NULL = none given
+    place_code     text,
+    place_name     text,
+    place_level    text NOT NULL,       -- as in silver.tenders
+    place_how      text,
+    place_printed  text,                -- place of execution, as the portal lists it
+    tender_id      text REFERENCES silver.tenders,   -- its result, once published
+    first_seen     timestamptz,
+    last_seen      timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS silver.open_lots (
+    notice_id    text    NOT NULL REFERENCES silver.open_notices,
+    lot_no       integer NOT NULL,
+    title        text    NOT NULL,
+    category     text,
+    estimate_mad numeric,
+    PRIMARY KEY (notice_id, lot_no)
+);
+
+CREATE TABLE IF NOT EXISTS silver.plans (
+    plan_key       text PRIMARY KEY,    -- org_acronyme:plan_id
+    buyer_id       text NOT NULL REFERENCES silver.buyers,
+    year           integer NOT NULL,    -- year it is listed under
+    published_at   date,
+    file_name      text,
+    status         text NOT NULL,       -- read | no_lines (nothing recognised) | not_read (file kind not supported)
+    lines          integer NOT NULL,
+    pages_unread   integer NOT NULL     -- pages with a table of five rows or more that gave no line: lines are missing
+);
+
+CREATE TABLE IF NOT EXISTS silver.planned_contracts (
+    planned_id      text PRIMARY KEY,   -- org_acronyme:plan_id:item
+    plan_key        text NOT NULL REFERENCES silver.plans,
+    buyer_id        text NOT NULL REFERENCES silver.buyers,
+    object          text NOT NULL,
+    project         text,
+    issue           text,               -- unreadable | no_subject | row_cut (end of the line before) | repeated (same contract on another line): leave out; NULL = usable
+    category        text,               -- travaux | fournitures | services
+    category_rule   text,               -- own_words | no_heading | by_hand; NULL = as the plan's headings say
+    year            integer,            -- year planned for
+    year_rule       text,               -- year_in_period | by_hand; NULL = heading of the table
+    month_from      text,               -- YYYY-MM
+    month_to        text,
+    month_rule      text,               -- ocr_repaired | read_in_amount_column
+    month_kind      text,               -- launch | bid_opening | execution; NULL = not stated
+    procedure       text,               -- open | simplified | purchase_order | negotiated | architects | contest | agreement | several
+    small_firms     boolean,            -- reserved for small firms and cooperatives; NULL = not stated
+    estimate_mad    numeric,            -- NULL when rejected or missing
+    estimate_status text NOT NULL,      -- confirmed (typed file, or read by hand) | single_reading (scan) | rejected | missing
+    estimate_rule   text,
+    estimate_text   text,               -- cell as printed
+    place_code      text,
+    place_name      text,
+    place_level     text NOT NULL,      -- commune | arrondissement | ... | province | region | national | outside_region | multi_place
+    place_how       text,
+    place_printed   text,
+    scanned         boolean NOT NULL    -- read by OCR
+);
+
+-- One row per award (tender) and open notice: was it in the buyer's plan?
+CREATE TABLE IF NOT EXISTS silver.plan_checks (
+    kind        text NOT NULL,          -- award | open
+    notice_key  text NOT NULL,          -- silver.tenders.tender_id | silver.open_notices.notice_id
+    year        integer,                -- year of bid opening, else of publication
+    outcome     text NOT NULL,          -- clear | likely | not_in_plan | plan_in_arabic | plan_names_no_works | no_plan_for_year | no_plan
+    score       numeric,
+    how         text,
+    PRIMARY KEY (kind, notice_key)
+);
+
+CREATE TABLE IF NOT EXISTS silver.plan_links (
+    kind        text NOT NULL,
+    notice_key  text NOT NULL,
+    planned_id  text NOT NULL REFERENCES silver.planned_contracts,
+    PRIMARY KEY (kind, notice_key, planned_id),
+    FOREIGN KEY (kind, notice_key) REFERENCES silver.plan_checks
+);

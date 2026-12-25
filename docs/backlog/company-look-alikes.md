@@ -1,7 +1,7 @@
 # Companies that look alike: which are the same
 
 **Status:** decided 2026-12-25: all 25 groups merged, in `Pipelines/seed/company_aliases.csv`. This page is kept as the record of why.
-To undo a merge, remove its line there and rerun `silver.awards`; new look-alikes appear in `silver.awards --review`. The opinions come from the names and the works won, not from a company register.
+To undo a merge, remove its line there and rerun `silver.build`; new look-alikes appear in `silver.build --review`. The opinions come from the names and the works won, not from a company register.
 
 | Company | Merged into it | Why |
 | --- | --- | --- |
