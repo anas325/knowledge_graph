@@ -9,12 +9,13 @@ A cell is null when it belongs to a merged cell that started above or to its lef
 - Word .docx, Excel .xlsx/.xls: read directly.
 - PDF with a text layer: ruled tables found by pdfplumber. Pages with Arabic take their words from
   PDFium, because pdfplumber returns Arabic letters in reverse order.
-- Scans and photos: the grid is found with OpenCV (tenders/tables.py) and each cell read by Tesseract (fra+ara).
+- Scans and photos: tables are rebuilt from their ruled lines (tenders/ruled.py) and each cell read by Tesseract;
+  Arabic cells are read several ways (tenders/arabic.py).
 - Zip archives: every file inside. Old Word .doc is not handled and is reported.
 
 Usage:
     cd Pipelines
-    uv run python -m tenders.plan_tables [--limit N] [--no-ocr] [--plan ID]
+    uv run python -m tenders.plan_tables [--limit N] [--no-ocr] [--plan ID] [--workers N]
 """
 
 import argparse
@@ -24,7 +25,7 @@ import logging
 import os
 import re
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import Iterator
 from xml.etree import ElementTree
@@ -43,10 +44,12 @@ from tqdm import tqdm
 load_dotenv()
 
 from db import pg
+from tenders import arabic as ar
 from tenders.ocr import _PDFIUM_LOCK, WORKERS, ocr_image, osd_rotation, pdf_images, pdf_text_pages, tesseract_cmd
+from tenders.ruled import bounds, page_columns, ruled_tables, straighten, without_lines
 from tenders.tables import _deskew, _find_rows
 
-VERSION = "plan-tables-v2"      # bump when the reading changes; results are kept per version
+VERSION = "plan-tables-v4"      # bump when the reading changes; results are kept per version
 TABLE_GAP = 45                  # pixels at 300 dpi between the rows of two different tables
 MAX_PLAN_CELLS = 1500
 MIN_COLUMN = 8                  # points
@@ -256,7 +259,7 @@ def _clean_lines(text: str) -> str:
 
 
 def scan_tables(gray: np.ndarray) -> list[list]:
-    """Tables on an upright, level page: for each, rows of cell boxes (x, y, w, h) by column.
+    """Tables made of closed cells: for each, rows of cell boxes (x, y, w, h) by column. The fallback of ruled_tables.
 
     A box spanning several rows is returned for each of them, so a merged place or month reaches every line.
     """
@@ -288,32 +291,48 @@ def scan_tables(gray: np.ndarray) -> list[list]:
 
 def _scan_page(img: Image.Image, cmd: str) -> list[Block]:
     deg = osd_rotation(img, cmd)
-    gray = _deskew(np.array((img.rotate(-deg, expand=True) if deg else img).convert("L")))
+    gray = straighten(_deskew(np.array((img.rotate(-deg, expand=True) if deg else img).convert("L"))))
     page = Image.fromarray(gray)
     # One language per page: with both, stray Arabic letters turn up in French cells.
     sample = ocr_image(page.resize((page.width // 2, page.height // 2)), cmd)
     arabic, latin = (len(re.findall(p, sample)) for p in (r"[\u0621-\u064a]", r"[A-Za-zÀ-ÿ]"))
     langs = "ara+fra" if arabic > latin else "fra"
     read: dict = {None: ""}
-    blocks, top = [], 0
-    for table in scan_tables(gray):
-        boxes = [b for row in table for b in row if b]
-        y0, y1 = min(b[1] for b in boxes), max(b[1] + b[3] for b in boxes)
-        if y0 - top > 30 and (text := _clean_lines(ocr_image(page.crop((0, top, page.width, y0)), cmd, langs, 6))):
+    found = ruled_tables(gray, scan_tables(gray))
+    blocks, clean = [], Image.fromarray(without_lines(gray, found))
+    for left, right, tables in page_columns(found, page.width):
+        top, first = 0, len(blocks)
+        for table in tables:
+            boxes = {b for row in table for b in row if b}
+            y0, y1 = bounds(table)
+            if y0 - top > 30 and (text := _clean_lines(ocr_image(page.crop((left, top, right, y0)), cmd, langs, 6))):
+                blocks.append({"text": text})
+            for b in boxes - read.keys():
+                x, y, w, h = b
+                cell = clean.crop((x, y, x + w, y + h))
+                if not _has_ink(cell):
+                    read[b] = ""
+                    continue
+                if arabic > latin:
+                    read[b] = _clean(ar.read_cell(cell, cmd))
+                    continue
+                if h < 60:      # one line of small print: Tesseract reads it better enlarged
+                    cell = cell.resize((cell.width * 2, cell.height * 2), Image.Resampling.LANCZOS)
+                read[b] = _clean(ocr_image(cell, cmd, langs, 6))
+            # In a row, a box already used by the column to its left is one merged cell, not two.
+            blocks.append({"table": [[None if i and b and b == row[i - 1] else read[b] for i, b in enumerate(row)]
+                                     for row in table]})
+            top = y1
+        if page.height - top > 60 and (text := _clean_lines(
+                ocr_image(page.crop((left, top, right, page.height)), cmd, langs, 6 if len(blocks) > first else 3))):
             blocks.append({"text": text})
-        for b in set(boxes) - read.keys():
-            x, y, w, h = b
-            cell = page.crop((x + 3, y + 3, x + w - 3, y + h - 3))
-            if h < 60:      # one line of small print: Tesseract reads it better enlarged
-                cell = cell.resize((cell.width * 2, cell.height * 2), Image.Resampling.LANCZOS)
-            read[b] = _clean(ocr_image(cell, cmd, langs, 6))
-        # In a row, a box already used by the column to its left is one merged cell, not two.
-        blocks.append({"table": [[None if i and b and b == row[i - 1] else read[b] for i, b in enumerate(row)]
-                                 for row in table]})
-        top = y1
-    if page.height - top > 60 and (text := _clean_lines(ocr_image(page.crop((0, top, page.width, page.height)), cmd, langs, 6 if blocks else 3))):
-        blocks.append({"text": text})
     return blocks
+
+
+def _has_ink(cell: Image.Image) -> bool:
+    """False for an empty cell: Tesseract would invent letters from the grain of the paper."""
+    a = np.asarray(cell)[4:-4, 4:-4]
+    return a.size > 0 and int((a < np.median(a) - 45).sum()) > 25
 
 
 # --- one file ----------------------------------------------------------------------
@@ -373,7 +392,7 @@ def read_plan(name: str, content: bytes, cmd: str | None) -> Iterator[tuple[str,
                         yield n, page, engine, blocks
 
 
-def main(limit: int | None, ocr: bool, plan: str | None) -> None:
+def main(limit: int | None, ocr: bool, plan: str | None, workers: int = WORKERS) -> None:
     cmd = tesseract_cmd() if ocr else None
     with pg.connect() as conn:
         pg.ensure_schema(conn)
@@ -394,8 +413,11 @@ def main(limit: int | None, ocr: bool, plan: str | None) -> None:
                 return [], f"{type(e).__name__}: {str(e)[:150]}"
 
         done, skipped = 0, []
-        with ThreadPoolExecutor(WORKERS) as pool:
-            for doc, (pages, why) in tqdm(zip(docs, pool.map(read, docs)), total=len(docs)):
+        with ThreadPoolExecutor(workers) as pool:
+            jobs = {pool.submit(read, doc): doc for doc in docs}
+            for job in tqdm(as_completed(jobs), total=len(jobs)):      # saved as soon as read: one slow scan holds up no other
+                doc = jobs.pop(job)
+                pages, why = job.result()
                 if why:
                     skipped.append((doc[1], doc[2], why))
                     continue
@@ -416,7 +438,8 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-ocr", action="store_true", help="skip files with scanned pages (fast)")
     ap.add_argument("--plan", help="only this plan_id")
+    ap.add_argument("--workers", type=int, default=WORKERS, help="files read at once")
     args = ap.parse_args()
     if not os.getenv("DATABASE_URL"):
         raise SystemExit("Missing environment variable: DATABASE_URL")
-    main(args.limit, not args.no_ocr, args.plan)
+    main(args.limit, not args.no_ocr, args.plan, args.workers)

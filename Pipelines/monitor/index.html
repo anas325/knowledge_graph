@@ -108,6 +108,12 @@
     </section>
 
     <section class="card span-12">
+      <div class="run-head"><h2>Buyers' plans</h2><span class="meta" id="plan-files"></span></div>
+      <div class="steps" id="plan-steps"></div>
+      <div class="kv" id="plan-kv"></div>
+    </section>
+
+    <section class="card span-12">
       <div class="run-head">
         <h2>Tender extraction</h2>
         <span class="meta" id="run-model"></span>
@@ -188,6 +194,14 @@ function ago(iso) {
 
 const dur = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
 
+function renderPlans(p, stepRow) {
+  const [read, lines] = p.steps;
+  $("plan-files").textContent = `${fmt(p.files)} files stored · ${read.version} · ${lines.version}`;
+  $("plan-steps").innerHTML = p.steps.map(s => stepRow(s, s.goal)).join("");
+  const was = s => s.before ? ` <span class="muted">(${esc(s.before.version)}: ${fmt(s.before.rows)})</span>` : "";
+  $("plan-kv").innerHTML = `<span>Pages read <b>${fmt(read.rows)}</b>${was(read)}</span><span>Planned contracts <b>${fmt(lines.rows)}</b>${was(lines)}</span><span>Last file read <b>${ago(read.last)}</b></span>`;
+}
+
 function render(d) {
   const t = d.tenders, f = t.funnel;
   $("run-model").textContent = `${t.model} · ${t.prompt_version}`;
@@ -204,12 +218,15 @@ function render(d) {
 
   const col = d.collection, run = col.run;
   $("col-run").textContent = run ? `${run.finished ? "download finished " + ago(run.finished) : "download started " + ago(run.started)}` : "no run recorded yet";
-  $("col-steps").innerHTML = col.steps.map(s => {
+  const stepRow = (s, goal) => {
     const live = s.last && Date.now() - new Date(s.last) < 5 * 60e3;
     const pill = !s.left ? '<span class="pill ok">complete</span>' : live ? '<span class="pill ok">running</span>' : '<span class="pill warn">waiting</span>';
     const pace = s.eta_min != null ? `${s.per_min.toFixed(1)} / min · ~${dur(s.eta_min)} left` : s.left ? `${fmt(s.left)} left` : "";
-    return `<div class="row"><span>${s.label}</span><div class="bar"><span style="width:${col.goal ? 100 * s.done / col.goal : 0}%"></span></div><span class="r"><b>${fmt(s.done)}</b> <span class="muted">of ${fmt(col.goal)}</span></span><span class="muted r">${pace}</span><span class="r">${pill}</span></div>`;
-  }).join("");
+    return `<div class="row"><span>${s.label}</span><div class="bar"><span style="width:${goal ? 100 * s.done / goal : 0}%"></span></div><span class="r"><b>${fmt(s.done)}</b> <span class="muted">of ${fmt(goal)}</span></span><span class="muted r">${pace}</span><span class="r">${pill}</span></div>`;
+  };
+  $("col-steps").innerHTML = col.steps.map(s => stepRow(s, col.goal)).join("");
+  if (d.plans) renderPlans(d.plans, stepRow);
+  else $("plan-files").textContent = "restart the monitor to see this";   // page newer than the running server
   $("col-kv").innerHTML = (run ? `<span>On the portal <b>${fmt(run.on_display)}</b></span><span>Fetched this run <b>${fmt(run.fetched)} of ${fmt(run.to_fetch)}</b></span><span>Failed downloads <b>${fmt(run.failed)}</b></span>` : "")
     + `<span>Extracted today (UTC) <b>${fmt(col.extracted_today)}</b> · free limit 1,000 requests a day</span>`;
 

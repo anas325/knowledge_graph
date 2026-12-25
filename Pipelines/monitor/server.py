@@ -144,6 +144,35 @@ def collection(conn) -> dict:
                       step("Extracted (AI)", done, done_10, done_last)]}
 
 
+def plans(conn) -> dict:
+    """Buyers' plan files through the two steps: read (tables per page), then turned into planned contracts.
+    Counts are for the current version of each step; `before` is the version it replaces."""
+    from tenders.plan_items import VERSION as ITEMS
+    from tenders.plan_tables import VERSION as TABLES
+    files = conn.execute("SELECT count(*) FROM tender_plan_files_raw").fetchone()[0]
+
+    def step(label, table, version):
+        done, rows, last, per_min = conn.execute(
+            f"""WITH p AS (SELECT count(*) AS n, max(created_at) AS at FROM {table} WHERE version = %s
+                           GROUP BY org_acronyme, plan_id)
+                SELECT count(*), coalesce(sum(n), 0)::int, max(at),
+                       count(*) FILTER (WHERE at > now() - interval '10 minutes')
+                       / least(10, greatest(1, extract(epoch FROM now() - min(at)) / 60))::float FROM p""",
+            (version,)).fetchone()
+        before = conn.execute(
+            f"""SELECT version, count(*), count(DISTINCT (org_acronyme, plan_id)) FROM {table} WHERE version <> %s
+                GROUP BY 1 ORDER BY max(created_at) DESC LIMIT 1""", (version,)).fetchone()
+        # Files that no version could read (old Word format) are not waited for.
+        goal = max(done, before[2]) if before else files
+        left = goal - done
+        return {"label": label, "version": version, "done": done, "goal": goal, "left": left, "rows": rows,
+                "last": _iso(last), "per_min": per_min, "eta_min": round(left / per_min) if per_min and left else None,
+                "before": {"version": before[0], "rows": before[1]} if before else None}
+
+    return {"files": files, "steps": [step("Files read", "tender_plan_tables", TABLES),
+                                      step("Lines extracted", "tender_plan_items", ITEMS)]}
+
+
 def _zip_members(content: bytes) -> list[str]:
     """Files inside a zip, named as in tender_document_text.member; [] for any other file (.docx included)."""
     if not zipfile.is_zipfile(io.BytesIO(content)):
@@ -244,7 +273,7 @@ def status() -> dict:
     with pg.connect() as conn:
         out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
                "tables": tables(conn), "tenders": tenders(conn),
-               "collection": collection(conn)}
+               "collection": collection(conn), "plans": plans(conn)}
     out["gate"] = gate()
     out["graph"] = graph()
     return out

@@ -1,17 +1,12 @@
 org_acronyme,plan_id,item_from,item_to,field,value,note
 h5r,33023,5,5,estimate,3159871.00,scan 2026-12-25: OCR read 31 553 871
-a1z,32211,3,3,estimate,720000.00,scan 2026-12-25: OCR read 120 000
-q9t,32959,13,13,joins,12,end of line 12, cut by the page break
-z7x,33015,132,132,joins,131,end of line 131, cut by the page break
-g3h,33296,15,15,joins,14,end of line 14, cut by the page break
-p1v,32206,22,22,joins,21,end of line 21, cut by the page break
-o8p,32960,4,4,repeats,o8p:32960:3,one row on the scan, read twice
-o8p,32941,35,35,repeats,o8p:32941:13,printed twice by the buyer
-z7x,33015,30,30,repeats,z7x:32990:1,also in the faculty's own plan
-z7x,33015,31,31,repeats,z7x:32990:2,also in the faculty's own plan
-z7x,33015,131,131,repeats,z7x:32990:3,also in the faculty's own plan
-z7x,33015,133,133,repeats,z7x:32990:4,also in the faculty's own plan
-z7x,33015,134,134,repeats,z7x:32990:5,also in the faculty's own plan
-z7x,33015,135,135,repeats,z7x:32990:6,also in the faculty's own plan
-z7x,33015,136,136,repeats,z7x:32990:7,also in the faculty's own plan
-z7x,33015,226,226,repeats,z7x:32990:8,also in the faculty's own plan
+p1v,32206,32,32,joins,31,"end of line 31, cut by the page break"
+o8p,32941,37,37,repeats,o8p:32941:14,printed twice by the buyer
+z7x,33015,29,29,repeats,z7x:32990:1,also in the faculty's own plan
+z7x,33015,30,30,repeats,z7x:32990:2,also in the faculty's own plan
+z7x,33015,129,129,repeats,z7x:32990:3,also in the faculty's own plan
+z7x,33015,130,130,repeats,z7x:32990:4,also in the faculty's own plan
+z7x,33015,131,131,repeats,z7x:32990:5,also in the faculty's own plan
+z7x,33015,132,132,repeats,z7x:32990:6,also in the faculty's own plan
+z7x,33015,133,133,repeats,z7x:32990:7,also in the faculty's own plan
+z7x,33015,223,223,repeats,z7x:32990:14,also in the faculty's own plan

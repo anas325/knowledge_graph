@@ -73,3 +73,5 @@ The version goes up when the prompt, the value checks or the OCR text change.
   [the silver layer](2026-12-25-silver-awards.md).
 - **Plan lines (`plan-items-v2`) in silver:** 54 of 55 scanned estimates of 20M MAD or more right; on 12 random scanned pages all values read were
   right and 88 of 93 lines were read. See [open notices and plans](2026-12-25-silver-open-and-planned.md).
+- **Plan lines (`plan-items-v7`, `plan-tables-v4`):** on 11 random scanned pages, checked just before the last fixes, 86 of 89 contracts were found (Arabic 59 of 62)
+  and 43 of 48 estimates read, none wrong. 11,006 lines instead of 10,074. See [plan lines that were missed](2026-12-25-plan-lines-missed.md).

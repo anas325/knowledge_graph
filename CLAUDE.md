@@ -70,6 +70,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── check.py           # extraction vs the hand-read notices (docs/journal CSV); --against lists changes between versions
 │   │   ├── upcoming.py        # open consultations + buyers' plans → raw store; --report
 │   │   ├── plan_tables.py     # plan files → text + tables per page (Word, Excel, PDF, scans)
+│   │   ├── ruled.py           # scanned plan tables: page straightened, rows and columns rebuilt from the ruled lines (OpenCV)
+│   │   ├── arabic.py          # Arabic cells of scanned plans: several Tesseract readings, the most confident kept
 │   │   ├── plan_items.py      # plan tables → one row per planned contract (rules, no LLM); --report
 │   │   ├── plan_places.py     # planned contract → seed commune or province, from buyer, place, project, object
 │   │   ├── plan_links.py      # award or open notice → the planned contract it came from (rules, no LLM); --list, --missed
@@ -95,7 +97,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   └── companies.py       # winner name → company key; joint bids → members; look-alikes to approve
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB); also serves one extraction and its stored file
-│   │   └── index.html         # the page: award collection and extraction progress/ETA, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
+│   │   └── index.html         # the page: award collection and extraction progress/ETA, progress of reading buyers' plans, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)

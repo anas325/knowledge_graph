@@ -1,6 +1,6 @@
 # Open notices and plans in silver, linked to awards
 
-**Date:** 2026-12-25
+**Date:** 2026-12-25. Figures are for `plan-items-v2`; newer ones in [the plan lines that were missed](2026-12-25-plan-lines-missed.md).
 
 **Decision.** Silver now also holds open notices, buyers' plans and planned contracts, with one shared list of buyers. For every award and
 open notice it records whether the works were in the buyer's plan. One command, `silver.build`, replaces `silver.awards` and rebuilds
