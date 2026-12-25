@@ -81,7 +81,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   └── facility_aliases.csv  # hand-checked facilities (stadium, logistics centre...) -> commune, each with a source
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB)
-│   │   └── index.html         # the page: extraction progress/ETA, gate, tender funnel, table freshness, graph counts
+│   │   └── index.html         # the page: award collection and extraction progress/ETA, gate, tender funnel, table freshness, graph counts
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)

@@ -46,6 +46,10 @@
   .funnel .track { height: 16px; background: var(--line); border-radius: 4px; overflow: hidden; }
   .funnel .track span { display: block; height: 100%; background: var(--accent); opacity: .85; }
   .funnel .n { text-align: right; font-weight: 600; }
+  .steps .row { display: grid; grid-template-columns: 120px 1fr 110px 190px 90px; gap: 14px; align-items: center; margin: 10px 0; }
+  .steps .bar { margin: 0; }
+  .steps .r { text-align: right; }
+  @media (max-width: 860px) { .steps .row { grid-template-columns: 1fr auto; gap: 4px 12px; } .steps .bar { grid-column: 1 / -1; } }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -70,6 +74,12 @@
   <div id="error" class="err-box"></div>
 
   <div class="grid">
+    <section class="card span-12">
+      <div class="run-head"><h2>Award collection</h2><span class="meta" id="col-run"></span></div>
+      <div class="steps" id="col-steps"></div>
+      <div class="kv" id="col-kv"></div>
+    </section>
+
     <section class="card span-12">
       <div class="run-head">
         <h2>Tender extraction</h2>
@@ -138,6 +148,8 @@ function ago(iso) {
   return Math.round(s / 86400) + " d ago";
 }
 
+const dur = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
+
 function render(d) {
   const t = d.tenders, f = t.funnel;
   $("run-model").textContent = `${t.model} · ${t.prompt_version}`;
@@ -151,6 +163,17 @@ function render(d) {
   const active = t.last_extraction && (Date.now() - new Date(t.last_extraction)) < 5 * 60e3;
   $("run-state").innerHTML = t.pending === 0 ? '<span class="pill ok">complete</span>'
     : active ? '<span class="pill ok">running</span>' : '<span class="pill warn">not running</span>';
+
+  const col = d.collection, run = col.run;
+  $("col-run").textContent = run ? `${run.finished ? "download finished " + ago(run.finished) : "download started " + ago(run.started)}` : "no run recorded yet";
+  $("col-steps").innerHTML = col.steps.map(s => {
+    const live = s.last && Date.now() - new Date(s.last) < 5 * 60e3;
+    const pill = !s.left ? '<span class="pill ok">complete</span>' : live ? '<span class="pill ok">running</span>' : '<span class="pill warn">waiting</span>';
+    const pace = s.eta_min != null ? `${s.per_min.toFixed(1)} / min · ~${dur(s.eta_min)} left` : s.left ? `${fmt(s.left)} left` : "";
+    return `<div class="row"><span>${s.label}</span><div class="bar"><span style="width:${col.goal ? 100 * s.done / col.goal : 0}%"></span></div><span class="r"><b>${fmt(s.done)}</b> <span class="muted">of ${fmt(col.goal)}</span></span><span class="muted r">${pace}</span><span class="r">${pill}</span></div>`;
+  }).join("");
+  $("col-kv").innerHTML = (run ? `<span>On the portal <b>${fmt(run.on_display)}</b></span><span>Fetched this run <b>${fmt(run.fetched)} of ${fmt(run.to_fetch)}</b></span><span>Failed downloads <b>${fmt(run.failed)}</b></span>` : "")
+    + `<span>Extracted today (UTC) <b>${fmt(col.extracted_today)}</b> · free limit 1,000 requests a day</span>`;
 
   const g = d.gate;
   if (g && !g.error) {

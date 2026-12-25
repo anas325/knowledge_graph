@@ -49,10 +49,12 @@ def collect(limit: int) -> None:
         # 1. Walk the result pages first (PRADO paging is stateful), then fetch details.
         cards = []
         seen = set()
+        on_display = None
         try:
             for page in portal.search(search["announce_type"], search["category"],
                                       list(search["places"])):
                 if page.total is not None and not cards and not seen:
+                    on_display = page.total
                     print(f"=== Tender portal === {page.total} results on display")
                 new_on_page = 0
                 for card in parse_list_page(page.html):
@@ -73,6 +75,8 @@ def collect(limit: int) -> None:
         print(f"{len(seen)} results listed, {len(cards)} new to fetch")
 
         # 2. Detail page and notice files for each new result.
+        run_id = conn.execute("INSERT INTO tender_collect_runs (on_display, to_fetch) VALUES (%s, %s) RETURNING id",
+                              (on_display, len(cards))).fetchone()[0]
         n_docs = n_failed = 0
         try:
             for card in tqdm(cards):
@@ -81,7 +85,9 @@ def collect(limit: int) -> None:
                     n_docs += _fetch_one(portal, conn, card, have_docs, search["announce_type"])
                 except requests.RequestException as e:
                     n_failed += 1  # not marked done: the next run retries it
+                    conn.execute("UPDATE tender_collect_runs SET failed = %s WHERE id = %s", (n_failed, run_id))
                     tqdm.write(f"  [WARN] {org}/{ref}: {e}")
+            conn.execute("UPDATE tender_collect_runs SET finished_at = now() WHERE id = %s", (run_id,))
         except PortalBlocked as e:
             print(f"[STOP] {e}")
         print(f"Done. Stored {n_docs} files; {n_failed} results failed and will be retried.")

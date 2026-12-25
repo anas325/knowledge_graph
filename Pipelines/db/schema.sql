@@ -54,6 +54,16 @@ CREATE TABLE IF NOT EXISTS tender_documents_raw (
 CREATE INDEX IF NOT EXISTS tender_documents_raw_notice_idx
     ON tender_documents_raw (org_acronyme, ref_consultation);
 
+-- Pipeline state: one row per run of the award collector, so the monitor can show progress (not raw data, may be updated).
+CREATE TABLE IF NOT EXISTS tender_collect_runs (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    started_at  timestamptz NOT NULL DEFAULT now(),
+    on_display  integer,                    -- results the portal says it displays; NULL if it gave no total
+    to_fetch    integer     NOT NULL,       -- results not stored yet when the run began fetching
+    failed      integer     NOT NULL DEFAULT 0,  -- left for the next run
+    finished_at timestamptz                 -- NULL while running, or if the run was cut short
+);
+
 -- Open consultations (bids still possible). A notice can change while open (deadline, estimate),
 -- so each distinct version of its result card is one row; the newest is the current one.
 CREATE TABLE IF NOT EXISTS tender_open_raw (

@@ -100,6 +100,46 @@ def tenders(conn) -> dict:
     }
 
 
+def collection(conn) -> dict:
+    """Award results through the three steps: downloaded, read (OCR), extracted. Rates cover the last 10 minutes,
+    or the time since the run began if that is shorter."""
+    from tenders.extract import PROMPT_VERSION, _llm_cfg
+    model = _llm_cfg(None)["model"]
+    run = conn.execute(
+        """SELECT started_at, on_display, to_fetch, failed, finished_at,
+                  (SELECT count(*) FROM tender_notices_raw n WHERE n.fetched_at >= r.started_at)
+           FROM tender_collect_runs r ORDER BY id DESC LIMIT 1""").fetchone()
+    stored, stored_10, stored_last = conn.execute(
+        """SELECT count(*), count(*) FILTER (WHERE fetched_at > now() - interval '10 minutes'), max(fetched_at)
+           FROM tender_notices_raw""").fetchone()
+    read, read_10, read_last = conn.execute(
+        """SELECT count(*), count(*) FILTER (WHERE at > now() - interval '10 minutes'), max(at) FROM (
+               SELECT min(t.created_at) AS at FROM tender_documents_raw d
+               JOIN tender_document_text t ON t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
+               GROUP BY d.org_acronyme, d.ref_consultation) x""").fetchone()
+    done, done_10, done_last, today = conn.execute(
+        """SELECT count(*), count(*) FILTER (WHERE created_at > now() - interval '10 minutes'), max(created_at),
+                  count(*) FILTER (WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')
+           FROM tender_extractions WHERE model = %s AND prompt_version = %s""", (model, PROMPT_VERSION)).fetchone()
+    to_get = max(run[2] - run[5] - run[3], 0) if run and not run[4] else 0
+    goal = stored + to_get
+
+    age = (datetime.now(timezone.utc) - run[0]).total_seconds() / 60 if run else 10
+    window = min(10, max(age, 1))
+
+    def step(label, n, last_10, last):
+        left = max(goal - n, 0)
+        per_min = last_10 / window
+        return {"label": label, "done": n, "left": left, "per_min": per_min, "last": _iso(last),
+                "eta_min": round(left / per_min) if per_min and left else None}
+
+    return {"goal": goal, "extracted_today": today,
+            "run": {"started": _iso(run[0]), "on_display": run[1], "to_fetch": run[2], "failed": run[3],
+                    "finished": _iso(run[4]), "fetched": run[5]} if run else None,
+            "steps": [step("Downloaded", stored, stored_10, stored_last), step("Read (OCR)", read, read_10, read_last),
+                      step("Extracted (AI)", done, done_10, done_last)]}
+
+
 def _refresh_gate() -> None:
     try:
         from tenders.extract import gate_stats
@@ -130,7 +170,8 @@ def graph() -> dict:
 def status() -> dict:
     with pg.connect() as conn:
         out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
-               "tables": tables(conn), "tenders": tenders(conn)}
+               "tables": tables(conn), "tenders": tenders(conn),
+               "collection": collection(conn)}
     out["gate"] = gate()
     out["graph"] = graph()
     return out
@@ -162,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"Pipeline monitor on http://127.0.0.1:{PORT} (Ctrl+C to stop)")
     server.serve_forever()
 

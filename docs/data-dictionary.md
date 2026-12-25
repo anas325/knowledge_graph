@@ -16,6 +16,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [GDELT rows](#gdelt_gkg_raw) | `gdelt_gkg_raw` | GDELT 2.0 GKG, filtered to Morocco | `gdelt.pipeline` | raw |
 | [GDELT files done](#gdelt_files) | `gdelt_files` | - | `gdelt.pipeline` | state |
 | [Award results](#tender_notices_raw) | `tender_notices_raw` | Tender portal, final results | `tenders.pipeline` | raw |
+| [Award collector runs](#tender_collect_runs) | `tender_collect_runs` | - | `tenders.pipeline` | state |
 | [Result files](#tender_documents_raw) | `tender_documents_raw` | Tender portal, files attached to a result | `tenders.pipeline` | raw |
 | [Text of result files](#tender_document_text) | `tender_document_text` | OCR or PDF/Word text of those files | `tenders.ocr` | derived |
 | [Award facts](#tender_extractions) | `tender_extractions` | LLM reading of that text | `tenders.extract` | derived |
@@ -105,6 +106,19 @@ One row per announced result.
 Read with `parse_list_page("<div>" + list_html + "</div>")` and `parse_detail(detail_html)` in `tenders/parser.py`.
 The place of execution is at province level and is sometimes wrong. Some buyers use older labels ("Province de Berrechid"); the
 HTML keeps them, and `tenders/parser.py` gives them their current name when read. A few results are published twice.
+
+### tender_collect_runs
+
+State: one row per run of the award collector, written once its list of results is complete. The monitor uses it for progress.
+
+| Column | Meaning |
+| --- | --- |
+| `id` | Primary key |
+| `started_at` | When the run began fetching |
+| `on_display` | Results the portal said it displays; empty if it gave no total |
+| `to_fetch` | Results not stored yet at that moment |
+| `failed` | Results that failed, left for the next run |
+| `finished_at` | When it ended; empty while running, or if it was cut short |
 
 ### tender_documents_raw
 
