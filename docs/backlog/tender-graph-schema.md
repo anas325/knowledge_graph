@@ -8,10 +8,11 @@ news extraction is checked (PRD milestone 2).
 
 ## Wait for
 
-- [ ] All award results on display are collected. On 2026-12-25: 1,234 stored of about 1,462.
-- [ ] They are read by OCR and extracted with the current prompt version. On 2026-12-25: 426 with `award-v9`.
-- [ ] The gate (winner, amount and place) is measured again on the full set. Last figure: 296 of 317 awards (93%).
-- [ ] The open questions at the end of this page are answered from the full set.
+- [x] All award results on display are collected: 1,462 on 2026-12-25.
+- [ ] They are read by OCR and extracted with the current prompt version. On 2026-12-25: 1,422 with `award-v9`, 24 pending, 16 without
+  readable text.
+- [x] The gate (winner, amount and place) is measured again on the full set: 1,066 of 1,191 awards (90%).
+- [ ] The open questions at the end of this page are answered from the full set. Questions 1 to 3 are; load from `silver.*`.
 
 ## Shape
 
@@ -76,12 +77,13 @@ A reading on paper, not a test. Numbers refer to `docs/benchmark/questions.md`.
 
 ## Open questions
 
-1. **What identifies a Tender?** A result has a different `ref_consultation` from its consultation, and one
+1. **What identifies a Tender?** *Awards (2026-12-25): `silver.tenders.tender_id`. Organisation + buyer + reference is not unique (AO03/2023
+   has two winners), so title and winner are compared too. Open: joining an open notice, and planned contracts.* A result has a different `ref_consultation` from its consultation, and one
    `org_acronyme` can cover several buyers. Candidate key: `org_acronyme` + buyer + the buyer's own reference. Check on
    the full set that it is unique, and that it joins an open notice to its result. Planned contracts have no reference
    and would use `org_acronyme` + `plan_id` + `item`, but `item` can change when the plan rules change version.
-2. **How many buyer names are variants of one buyer?** Decides whether buyers need an alias file before loading.
-3. **How are joint winners split into members?** "Groupement GTR & GTIC" is one name today, and "&" can also be part of
+2. **How many buyer names are variants of one buyer?** *None seen among the 133 award buyers; key is `silver.buyers.buyer_id`.* Decides whether buyers need an alias file before loading.
+3. **How are joint winners split into members?** *By `silver/companies.py`: split only when the notice says "groupement" or repeats "Société"; otherwise the name stays whole.* "Groupement GTR & GTIC" is one name today, and "&" can also be part of
    a company's name.
 4. **Where does the type of works live?** A `:Sector` node (in the PRD's list, no seed yet) or a property. Most
    questions about planned works need it.

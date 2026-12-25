@@ -228,3 +228,84 @@ CREATE OR REPLACE TRIGGER tender_extractions_append_only
     BEFORE UPDATE ON tender_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER census_population_append_only
     BEFORE UPDATE ON census_population FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+
+-- ---------------------------------------------------------------------------------------------
+-- SILVER: awards cleaned and linked (silver/awards.py). Everything above is the bronze layer.
+-- Rebuilt whole from bronze + the CSVs in seed/ on every run, in one transaction, so nothing here
+-- is a source: fix the rules or the CSVs, never these rows.
+-- ---------------------------------------------------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS silver;
+
+CREATE TABLE IF NOT EXISTS silver.buyers (
+    buyer_id     text PRIMARY KEY,      -- org_acronyme:normalised name
+    org_acronyme text NOT NULL,
+    name         text NOT NULL,         -- as printed on the portal
+    commune_code text                   -- HCP code when the buyer is a commune or arrondissement
+);
+
+CREATE TABLE IF NOT EXISTS silver.tenders (
+    tender_id       text PRIMARY KEY,   -- org_acronyme:lowest ref_consultation of its publications
+    buyer_id        text NOT NULL REFERENCES silver.buyers,
+    reference       text,               -- the buyer's own reference
+    title           text NOT NULL,
+    procedure       text,
+    outcome         text NOT NULL,      -- awarded | unsuccessful | cancelled | unclear | not_extracted
+    is_construction boolean,            -- LLM judgement
+    opening_date    date,
+    first_published date,
+    last_published  date,
+    place_code      text,               -- HCP code (of the province when place_level = 'province')
+    place_name      text,
+    place_level     text NOT NULL,      -- commune | arrondissement | prefecture_arrondissements | province | or why there is none
+    place_how       text,               -- evidence used by seed.match
+    place_printed   text                -- the place as read in the notice
+);
+
+CREATE TABLE IF NOT EXISTS silver.tender_notices (
+    org_acronyme     text NOT NULL,
+    ref_consultation text NOT NULL,
+    tender_id        text NOT NULL REFERENCES silver.tenders,
+    published_at     date,
+    is_source        boolean NOT NULL,  -- the publication whose lots, place and dates are used
+    PRIMARY KEY (org_acronyme, ref_consultation)
+);
+
+CREATE TABLE IF NOT EXISTS silver.lots (
+    tender_id             text    NOT NULL REFERENCES silver.tenders,
+    lot_no                integer NOT NULL,   -- position in the notice, 1-based
+    lot_label             text,
+    outcome               text    NOT NULL,
+    amount_mad            numeric,            -- NULL when rejected or missing; the maximum of a min/max contract
+    amount_min_mad        numeric,
+    includes_tax          boolean,
+    amount_other_currency text,
+    amount_status         text,               -- confirmed | single_reading | rejected | missing; NULL when not awarded
+    amount_rule           text,               -- why (silver/amounts.py)
+    amount_bronze         numeric,            -- as extracted, before any rule
+    PRIMARY KEY (tender_id, lot_no)
+);
+
+CREATE TABLE IF NOT EXISTS silver.companies (
+    company_id text PRIMARY KEY,        -- key of the name without legal form, spaces or marks
+    name       text NOT NULL,           -- most frequent spelling
+    status     text NOT NULL            -- candidate until matched to a verified company
+);
+
+CREATE TABLE IF NOT EXISTS silver.company_names (
+    name       text PRIMARY KEY,        -- spelling seen
+    company_id text NOT NULL REFERENCES silver.companies,
+    how        text NOT NULL            -- same_key | approved_alias
+);
+
+CREATE TABLE IF NOT EXISTS silver.lot_winners (
+    tender_id      text    NOT NULL,
+    lot_no         integer NOT NULL,
+    company_id     text    NOT NULL REFERENCES silver.companies,
+    member_no      integer NOT NULL,
+    is_group       boolean NOT NULL,    -- joint bid: every member shows the whole lot, so count amounts per lot
+    group_size     integer NOT NULL,    -- 1 with is_group = members not separated
+    name           text    NOT NULL,    -- this member as cleaned
+    winner_printed text,                -- the whole winner cell as read
+    PRIMARY KEY (tender_id, lot_no, member_no),
+    FOREIGN KEY (tender_id, lot_no) REFERENCES silver.lots
+);

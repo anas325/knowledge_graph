@@ -20,6 +20,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Result files](#tender_documents_raw) | `tender_documents_raw` | Tender portal, files attached to a result | `tenders.pipeline` | raw |
 | [Text of result files](#tender_document_text) | `tender_document_text` | OCR or PDF/Word text of those files | `tenders.ocr` | derived |
 | [Award facts](#tender_extractions) | `tender_extractions` | LLM reading of that text | `tenders.extract` | derived |
+| [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.awards` | silver |
 | [Open notices](#tender_open_raw) | `tender_open_raw` | Tender portal, consultations still open for bids | `tenders.upcoming` | raw |
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
@@ -29,11 +30,13 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Census](#census_population) | `census_population` | `seed/communes.csv` | `seed.load` | seed |
 | [Communes](#seedcommunescsv) | `seed/communes.csv` | HCP 2024 census, legal population | `seed.build_communes` | seed |
 | [Place aliases](#seedplace_aliasescsv), [facilities](#seedfacility_aliasescsv) | `seed/*_aliases.csv` | Entered by hand | by hand | seed |
+| [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv` | Read on the scans; decided by hand | by hand | seed |
 | [Graph](#graph-falkordb) | FalkorDB | The above | `rss`, `gdelt`, `seed.load` | derived |
 
 **Kinds.** *Raw*: as published, append-only (a trigger rejects updates). *Derived*: computed from raw, also
 append-only, one row per engine or prompt version. *State*: pipeline bookkeeping, may be updated.
 *Seed*: reference data; the CSV files in Git are the original.
+*Silver*: cleaned and linked, rebuilt whole on every run, so never edit its rows. The raw and derived award tables are its **bronze** layer.
 
 ## Conventions
 
@@ -186,6 +189,87 @@ What the LLM read from a result, one row per result, model and prompt version. *
 
 The amount is the winning bid, not money paid. The matched commune is not stored: `seed.match.match_commune()`
 computes it on read.
+
+## Silver: clean awards
+
+Written by `silver.awards` in the PostgreSQL schema `silver`, from the bronze award tables and two hand-kept CSVs. Use these tables
+for totals and links, not `tender_extractions`: they correct amounts and winners and count a tender published twice once.
+Column types are in `db/schema.sql`.
+
+**Adding up amounts.** Sum `silver.lots.amount_mad` where `outcome = 'awarded'`. Do not sum over `lot_winners`: in a joint bid every
+member shows the whole lot. State whether `single_reading` amounts are included.
+
+### silver.tenders
+
+One row per tender, after merging repeat publications (same organisation, buyer and reference, nearly the same title with the same
+numbers, no conflicting winner).
+
+| Column | Meaning |
+| --- | --- |
+| `tender_id` | `org_acronyme:` + the lowest `ref_consultation` of its publications |
+| `buyer_id` | -> `silver.buyers` |
+| `reference`, `title`, `procedure` | The buyer's reference, full title and procedure, from the portal |
+| `outcome` | `awarded` (at least one lot), `unsuccessful`, `cancelled`, `unclear`, or `not_extracted` (no extraction yet, or no readable text) |
+| `is_construction` | LLM judgement |
+| `opening_date` | Bid opening, only when found in the text |
+| `first_published`, `last_published` | Portal dates of its publications |
+| `place_code`, `place_name` | HCP code and name of the commune or province |
+| `place_level` | `commune`, `arrondissement`, `prefecture_arrondissements` or `province`; otherwise why there is no code: `none`, `multi_place`, `region`, `province_only`, `outside_region`, `unmatched` |
+| `place_how` | Evidence (`seed.match`). Filter on it to leave out places known only from the portal |
+| `place_printed` | The place as read in the notice |
+
+### silver.tender_notices
+
+One row per portal notice: `org_acronyme` + `ref_consultation` -> `tender_id`, with `published_at`. `is_source` marks the publication
+whose lots, place and dates are used: the latest one that was extracted.
+
+### silver.lots
+
+| Column | Meaning |
+| --- | --- |
+| `tender_id`, `lot_no` | Tender, and position of the lot in the notice (from 1; not the printed lot number) |
+| `lot_label` | Lot as printed |
+| `outcome` | `awarded`, `unsuccessful`, `cancelled`, `unclear` |
+| `amount_mad` | Amount to use; empty when rejected or missing. The maximum of a min/max contract |
+| `amount_min_mad`, `includes_tax`, `amount_other_currency` | As in `tender_extractions` |
+| `amount_status` | How far to trust it, see below. Empty when not awarded |
+| `amount_rule` | The rule behind the status |
+| `amount_bronze` | The amount as extracted, before any rule |
+
+| `amount_status` | `amount_rule` |
+| --- | --- |
+| `confirmed` | `read_on_scan`, `read_on_scan_of_repeat` (read by hand), `both_readings`, `same_in_repeat_publication` |
+| `single_reading` | `one_of_two_readings`, `no_table_to_compare`, `arabic_order` (digit groups put back in order), `publications_disagree` (latest used), `from_repeat_publication` |
+| `rejected` | `not_in_text`, `made_from_date`, `digit_groups_unclear` (may be 100 times too large), `too_small` (under 10,000 MAD), `too_large_for_one_reading` (over 1 billion MAD) |
+| `missing` | `not_read`, `other_currency` |
+
+### silver.lot_winners
+
+One row per winner of a lot; several for a joint bid.
+
+| Column | Meaning |
+| --- | --- |
+| `tender_id`, `lot_no`, `member_no` | Lot, and the member's position |
+| `company_id` | -> `silver.companies` |
+| `is_group`, `group_size` | Joint bid, and its number of members. Size 1 with `is_group` = members not separated |
+| `name`, `winner_printed` | This member's name, and the whole winner cell as read |
+
+### silver.companies, silver.company_names
+
+| Column | Meaning |
+| --- | --- |
+| `company_id` | The name in lower case without legal form, "Société"/"Sté", a trailing town or short name in brackets, spaces and marks. It changes when an alias is approved, so do not store it elsewhere |
+| `companies.name` | Most frequent spelling |
+| `companies.status` | `candidate`: not yet matched to a verified company |
+| `company_names.name`, `how` | Each spelling seen, and why it belongs to the company: `same_key` or `approved_alias` |
+
+### silver.buyers
+
+| Column | Meaning |
+| --- | --- |
+| `buyer_id` | `org_acronyme:` + normalised name, because one portal code can cover several buyers |
+| `name` | As printed on the portal |
+| `commune_code` | HCP code when the buyer is itself a commune or arrondissement |
 
 ## PostgreSQL: what is coming next
 
@@ -349,6 +433,27 @@ Known facilities, checked by hand.
 | `code` | HCP code of its commune |
 | `confidence` | `high` or `medium` |
 | `source` | Evidence, with links |
+
+### seed/award_corrections.csv
+
+Values read by eye on the scan. They replace what was extracted, in silver only.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `ref_consultation`, `lot_no` | The lot, as numbered in `silver.lots` |
+| `amount_mad` | Amount on the scan; empty = not corrected. An amount equal to the extracted one confirms it |
+| `winner` | Winner on the scan; empty = not corrected. Write a joint bid as `GROUPEMENT A et STE B` |
+| `note` | When it was read, and what was wrong |
+
+### seed/company_aliases.csv
+
+Decisions on company names that look alike (`silver.awards --review` lists them).
+
+| Column | Meaning |
+| --- | --- |
+| `name`, `same_as` | The two names; `same_as` is the one to keep |
+| `decision` | `same` merges them; `different` stops the pair from being suggested again |
+| `note` | Why |
 
 ### docs/journal/2026-12-23-unseen-notices-readings.csv
 

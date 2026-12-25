@@ -20,7 +20,9 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
    `tenders/upcoming.py` collects what is coming next, raw only: works consultations still open for bids in the region (estimate, deadline and place are page text, no OCR or LLM), and buyers' multi-year purchase plans (list for the whole country, files for the region's buyers and the national builders under `plans:` in the config). `tenders/plan_tables.py` reads the plan files (Word, Excel, PDF, scans) into text and tables (`tender_plan_tables`), and `tenders/plan_items.py` turns those into one row per planned contract (`tender_plan_items`) by rules on the French and Arabic column titles, with no LLM. `tenders/plan_places.py` links each planned contract to a seed commune or province when read (buyer first, then the place cell, project and object); nothing is stored. `tenders/plan_links.py` links each stored award or open notice to the planned contract it came from (same buyer, title words, then road, lot, year and amount checks), also when read; a planned contract without a link may still have been published, because results are only a sample.
 
-4. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
+4. **Silver layer for awards** (`Pipelines/silver`): the award tables above are the **bronze** layer and stay untouched; `silver.awards` rebuilds clean, linked tables from them in the PostgreSQL schema `silver` (tenders, lots, winners, companies, buyers), with a trust status on every amount. Rules in Python, no LLM; hand readings and company aliases are CSVs in `seed/`. Read award totals from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
+
+5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
 
 **Not built yet (see the PRD milestones):** graph loading for tenders, sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
@@ -78,7 +80,13 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
 │   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
 │   │   ├── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
+│   │   ├── award_corrections.csv  # amounts and winners read by eye on the scans; override the extraction in silver
+│   │   ├── company_aliases.csv  # company names decided to be the same or different
 │   │   └── facility_aliases.csv  # hand-checked facilities (stadium, logistics centre...) -> commune, each with a source
+│   ├── silver/
+│   │   ├── awards.py          # entry point: bronze awards + CSVs → silver.* (rebuilt whole); --report, --review
+│   │   ├── amounts.py         # amount status: confirmed, single_reading, rejected, missing
+│   │   └── companies.py       # winner name → company key; joint bids → members; look-alikes to approve
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB); also serves one extraction and its stored file
 │   │   └── index.html         # the page: award collection and extraction progress/ETA, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
@@ -117,6 +125,9 @@ cd Pipelines && uv run python -m tenders.plan_items              # plan tables t
 cd Pipelines && uv run python -m tenders.plan_links              # notices linked to planned contracts; --list / --missed to check by hand
 cd Pipelines && uv run python -m tenders.upcoming --report       # what is open, by deadline and place
 
+# Silver layer: clean awards, rebuilt from bronze in one transaction (run after tenders.extract)
+cd Pipelines && uv run python -m silver.awards                  # --review lists doubtful amounts and look-alike companies; --report only prints counts
+
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
 cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   # only to regenerate communes.csv from HCP
@@ -153,6 +164,7 @@ LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and
 ## Storage
 
 - **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; engine `... cells` means tables were also read cell by cell, `... rotN` that the page was turned upright; readers use the view `tender_document_text_best`, which prefers them) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. Read lots through `extract.settled_lots()`: it re-derives the clean winner from `winner_printed`, so name-cleaning fixes need no new LLM run. "Grounded" means the value is in the text, not that OCR read it right: `amount_readings_agree: false` marks amounts found in only one of the two readings (cells, whole page). `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
+- **PostgreSQL (silver):** schema `silver`, derived from the bronze award tables. Not append-only: every run truncates and refills it, so fix a rule or a CSV, never a row. Sum amounts per lot, not per winner (joint bids repeat the lot).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 

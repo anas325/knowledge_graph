@@ -68,3 +68,6 @@ The version goes up when the prompt, the value checks or the OCR text change.
 - **v9, all awards on display (1,422 extracted):** gate 1,066/1,191 (90%), 974 (82%) without portal-only places. 24 random new notices
   compared with their scans: **amounts 17/20 right**, winners 18/20. Reversed Arabic numbers and amounts built from dates pass the
   grounding check. See [the full collection](2026-12-25-full-collection-extracted.md).
+- **Silver rules over v9 (1,422 extracted):** 991 of 1,263 awarded lots confirmed, 269 single reading, 3 without an amount. 30 random
+  amounts confirmed by both readings, compared with their scans: 30/30 right. The 60 hand-read notices: amounts 54/54, winners 54/54. See
+  [the silver layer](2026-12-25-silver-awards.md).
