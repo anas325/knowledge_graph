@@ -597,7 +597,7 @@ Corrections to plan lines, applied in silver only.
 | Column | Meaning |
 | --- | --- |
 | `org_acronyme`, `plan_id`, `item_from`, `item_to` | The lines, as numbered in `tender_plan_items` |
-| `field`, `value` | `year`, `estimate`, `category`, `object`: the value on the page. `joins`: the line is the end of item `value`. `repeats`: it is the same contract as `planned_id` `value` |
+| `field`, `value` | `year`, `estimate`, `category`, `object`, `small_firms` (`yes` or `no`): the value on the page. `joins`: the line is the end of item `value`. `repeats`: it is the same contract as `planned_id` `value` |
 | `note` | When it was read, and what was wrong |
 
 ### seed/plan_link_decisions.csv

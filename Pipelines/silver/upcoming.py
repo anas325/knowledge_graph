@@ -24,7 +24,8 @@ from tenders.plan_tables import VERSION as TABLES_VERSION
 from tenders.upcoming import _cfg, open_place
 
 CORRECTIONS = Path(__file__).parents[1] / "seed" / "plan_corrections.csv"
-FIELDS = {"year": int, "estimate": float, "category": str, "object": str, "joins": int, "repeats": str}
+FIELDS = {"year": int, "estimate": float, "category": str, "object": str, "joins": int, "repeats": str,
+          "small_firms": {"yes": True, "no": False}.__getitem__}
 MAROC = ZoneInfo("Africa/Casablanca")
 
 
@@ -181,7 +182,8 @@ def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list
             planned_id = f"{key}:{item}"
             out["planned_contracts"].append((
                 planned_id, key, buyer_id, obj, project, problem, category, cat_rule, line_year, y_rule, m_from, m_to, m_rule,
-                rules.period_kind(per_label) if m_from else None, rules.procedure(procedure), rules.small_firms(reserved),
+                rules.period_kind(per_label) if m_from else None, rules.procedure(procedure),
+                hand.get("small_firms", rules.small_firms(reserved)),
                 amount, status, rule, _clean(est_text), *_place(plan_place(buyer, place, project, obj, buyers.national)), place, ocr))
             if ocr and status == rules.SINGLE and (amount or 0) >= 20e6 and not problem:
                 review["large estimates read once on a scan"].append(f"{planned_id} {amount:,.0f}  {est_text}  {obj[:80]}")

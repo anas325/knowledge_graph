@@ -10,3 +10,6 @@ z7x,33015,131,131,repeats,z7x:32990:5,also in the faculty's own plan
 z7x,33015,132,132,repeats,z7x:32990:6,also in the faculty's own plan
 z7x,33015,133,133,repeats,z7x:32990:7,also in the faculty's own plan
 z7x,33015,223,223,repeats,z7x:32990:14,also in the faculty's own plan
+h5r,32464,3,3,small_firms,yes,scan 2026-12-26: yes/no cells do not line up with the rows; the yes is beside this one
+h5r,32464,6,7,category,services,scan 2026-12-26: listed under services (architects)
+h5r,33241,3,3,category,travaux,scan 2026-12-26: listed as works; tracks and water connections
