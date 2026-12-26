@@ -22,7 +22,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
 
-5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
+5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, under `:Province` and `:Region` nodes, with population figures in `census_population`.
 
 **Not built yet (see the PRD milestones):** buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
@@ -205,18 +205,19 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (Article)-[:MENTIONS {confidence, extracted_by: "llm" | "gdelt", extracted_at}]->(Company)
 (Article)-[:MENTIONS_PERSON {extracted_at}]->(Person)
 (Commune)-[:PART_OF]->(Commune)                    # arrondissement -> préfecture d'arrondissements -> city commune
+(Commune)-[:PART_OF]->(Province {id, name, verified: true})-[:PART_OF]->(Region {id, name, verified: true})   # one path up from any place
 
 # Tenders (silver/graph.py); all properties in docs/data-dictionary.md
 (:Buyer {id})  (:Tender {id, stage: planned | open | closed | withdrawn | result, outcome, ...})  (:Lot {id, amount_mad, amount_status, ...})
 (:Sector {id, name, verified: true})               # nine types of works, seed/sectors.csv
-(Buyer)-[:ISSUED]->(Tender)-[:LOCATED_IN]->(Commune)
+(Buyer)-[:ISSUED]->(Tender)-[:LOCATED_IN]->(Commune | Province | Region)   # one per tender, the most precise place known
 (Company)-[:WON]->(Lot)-[:PART_OF]->(Tender)-[:HAS_TYPE]->(Sector)
 (Tender)-[:PLANNED_AS]->(Tender {stage: "planned"})
 ```
 
 - RSS extraction picks up only articles published by a `:Feed` with no `analyzed_at`, so GDELT-only articles are never sent to the LLM. A URL seen by both pipelines is one `:Article`.
 - Every Company is `candidate` until seed data and matching exist (PRD milestone 3). GDELT organizations include non-companies (universities, ministries, groups) and need that matching.
-- The PRD's target node types are Buyer, Company, Tender, Lot, Project, Commune, Sector, Event and Article, with seed nodes carrying a stable ID and `verified: true`. `Feed` and `Source` are provenance, not extracted entities. `Person` exists only for people in public roles. New node types must follow the PRD.
+- The PRD's target node types are Buyer, Company, Tender, Lot, Project, Commune, Province, Region, Sector, Event and Article, with seed nodes carrying a stable ID and `verified: true`. `Feed` and `Source` are provenance, not extracted entities. `Person` exists only for people in public roles. New node types must follow the PRD.
 
 ## PRD rules that constrain code
 

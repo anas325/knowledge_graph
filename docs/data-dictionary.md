@@ -616,6 +616,8 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen`; `tender_key` = `silver.companies.company_id` when it won a tender |
 | `:Person` | `normalized_name` | `name`, `role`; people in public business or government roles only |
 | `:Commune` | `id` (HCP code) | `name`, `name_ar`, `kind`, `province_code`, `province`, `region_code`, `region`, `verified` (always true), `source` |
+| `:Province` | `id` (HCP code) | `name`, `verified`, `source`; the 75 provinces and préfectures |
+| `:Region` | `id` (HCP code) | `name`, `verified`, `source`; the 12 regions, Casablanca-Settat is `6` |
 | `:Buyer` | `id` (`silver.buyers.buyer_id`) | `name`, `org_acronyme`, `commune_code`; only buyers with a tender in the graph |
 | `:Tender` | `id` | See below |
 | `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. Results only: an open notice has no lots here |
@@ -629,7 +631,7 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `stage` | `planned`; `open`, `closed` (deadline passed, no result yet) or `withdrawn`, as of the last listing, so also compare `deadline` with today; `result` |
 | `outcome` | Results only, as in `silver.tenders` |
 | `portal_refs` | Every portal notice of this tender, `org_acronyme:ref_consultation` |
-| `place_name`, `place_level`, `place_how` | As in silver. Without a commune there is no `LOCATED_IN`; use `province_code` |
+| `place_name`, `place_level`, `place_how` | As in silver. `LOCATED_IN` carries the same place as a link |
 | `province_code` | HCP code of the province, whether the place is a commune or a province |
 | `deadline`, `first_deadline`, `estimate_mad`, `estimate_rule` | From the call for bids; for planned contracts `estimate_mad` with `estimate_status` |
 | `opening_date`, `first_published`, `is_construction` | Results only |
@@ -639,7 +641,7 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | Relation | Meaning | Properties |
 | --- | --- | --- |
 | `(:Buyer)-[:ISSUED]->(:Tender)` | Publishes or plans it | Shared ones |
-| `(:Tender)-[:LOCATED_IN]->(:Commune)` | Place known to the commune or arrondissement | `how` |
+| `(:Tender)-[:LOCATED_IN]->(:Commune)`, `(:Province)` or `(:Region)` | The most precise place known, one per tender; none when national or outside the region. The region means "somewhere in it": several places, or none named. For everything in a province or region, follow `PART_OF` upwards: `-[:LOCATED_IN]->()-[:PART_OF*0..4]->(:Region)` | `how` |
 | `(:Lot)-[:PART_OF]->(:Tender)` | Lot of a result; one even when the tender is not split | Shared ones |
 | `(:Company)-[:WON]->(:Lot)` | Won it, alone or in a joint bid | `winner_printed`, `joint_bid`, `group_size` |
 | `(:Tender)-[:HAS_TYPE]->(:Sector)` | Type of works; may have several | `word` that gave the type |
@@ -659,5 +661,6 @@ News and communes:
 | `(:Article)-[:MENTIONS]->(:Company)` | The article names the company | `extracted_by` (`llm` or `gdelt`), `extracted_at`, `confidence` (LLM only) |
 | `(:Article)-[:MENTIONS_PERSON]->(:Person)` | The article names the person | `extracted_at` |
 | `(:Commune)-[:PART_OF]->(:Commune)` | Arrondissement to préfecture d'arrondissements to city | - |
+| `(:Commune)-[:PART_OF]->(:Province)-[:PART_OF]->(:Region)` | Only a commune that is not part of a city is linked to the province, so there is one path up | - |
 
 A label or property appears in the graph only once its pipeline has written it.

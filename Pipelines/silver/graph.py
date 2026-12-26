@@ -2,10 +2,10 @@
 Load the tender part of the graph from silver: buyers, tenders, lots, winners, places, types of works, plans.
 
 The tender part is removed and written again on every run, so the graph always equals silver. Never touched: news (:Article, :Feed,
-:Source, :Person), communes, and companies that a news article mentions. Everything is read and checked before anything is removed;
+:Source, :Person), communes, provinces, regions, and companies that a news article mentions. Everything is read and checked before anything is removed;
 if a run stops half way, run it again.
 
-  (:Buyer)-[:ISSUED]->(:Tender)-[:LOCATED_IN]->(:Commune)
+  (:Buyer)-[:ISSUED]->(:Tender)-[:LOCATED_IN]->(:Commune | :Province | :Region)      the most precise place known, one per tender
   (:Company)-[:WON]->(:Lot)-[:PART_OF]->(:Tender)-[:HAS_TYPE]->(:Sector)
   (:Tender)-[:PLANNED_AS]->(:Tender {stage: "planned"})
 
@@ -42,6 +42,10 @@ PORTAL = "https://www.marchespublics.gov.ma/index.php?page=entreprise.Entreprise
 BATCH = 500
 OWN_NODES = ("Tender", "Lot", "Buyer")          # only this loader writes them
 ON_THE_MAP = ("commune", "arrondissement", "prefecture_arrondissements")
+REGION = "6"                                    # Casablanca-Settat: every call and result comes from a search on its provinces
+# Place levels with no single commune or province: linked to the region, with the reason.
+REGION_ONLY = {"region": "region or area named", "multi_place": "several places", "province_only": "several places",
+               "none": "portal search area", "unmatched": "portal search area"}
 IN_REGION = (*ON_THE_MAP, "province", "region", "multi_place")
 
 # Share found right when read by hand (docs/journal). Anything not measured carries no confidence.
@@ -85,8 +89,13 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
                 "province_code": province.get(code, code) if code else None}
 
     def locate(tid: str, r: dict) -> None:
-        if r["place_level"] in ON_THE_MAP:
-            rels["LOCATED_IN"].append({"from": tid, "to": r["place_code"], "how": r["place_how"], "extracted_by": "seed.match", **facts[tid]})
+        level, fact = r["place_level"], {"from": tid, "extracted_by": "seed.match", **facts[tid]}
+        if level in ON_THE_MAP:
+            rels["LOCATED_IN"].append({**fact, "to": r["place_code"], "how": r["place_how"]})
+        elif level == "province":
+            rels["LOCATED_IN Province"].append({**fact, "to": r["place_code"], "how": r["place_how"]})
+        elif level in REGION_ONLY:
+            rels["LOCATED_IN Region"].append({**fact, "to": REGION, "how": r["place_how"] or REGION_ONLY[level]})
 
     with (SECTORS.parent / "communes.csv").open(encoding="utf-8") as f:
         province = {r["code"]: r["province_code"] for r in csv.DictReader(f)}
@@ -188,9 +197,10 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
     return nodes, rels
 
 
-# relation -> (label, key) at each end
+# relation -> (label, key) at each end; a word after the relation tells apart the same relation to another label
 ENDS = {
     "ISSUED": (("Buyer", "id"), ("Tender", "id")), "LOCATED_IN": (("Tender", "id"), ("Commune", "id")),
+    "LOCATED_IN Province": (("Tender", "id"), ("Province", "id")), "LOCATED_IN Region": (("Tender", "id"), ("Region", "id")),
     "PART_OF": (("Lot", "id"), ("Tender", "id")), "WON": (("Company", "tender_key"), ("Lot", "id")),
     "HAS_TYPE": (("Tender", "id"), ("Sector", "id")), "PLANNED_AS": (("Tender", "id"), ("Tender", "id")),
 }
@@ -203,9 +213,9 @@ def _batches(rows: list):
 
 def check_input(graph, nodes: dict, rels: dict) -> None:
     """Stop before removing anything if a key is repeated or a relation would point nowhere."""
-    communes = {r[0] for r in graph.query("MATCH (c:Commune) RETURN c.id").result_set}
+    places = {label: {r[0] for r in graph.query(f"MATCH (c:{label}) RETURN c.id").result_set} for label in ("Commune", "Province", "Region")}
     with SECTORS.open(encoding="utf-8") as f:
-        ids = {"Commune": communes, "Sector": {r["sector"] for r in csv.DictReader(f)}}
+        ids = {**places, "Sector": {r["sector"] for r in csv.DictReader(f)}}
     for label, key in (("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Company", "tender_key"), ("Company", "normalized_name")):
         found = [n[key] for n in nodes[label]]
         if len(found) != len(set(found)):
@@ -216,7 +226,7 @@ def check_input(graph, nodes: dict, rels: dict) -> None:
         lost = [r for r in rels[name] if r["from"] not in ids[a] or r["to"] not in ids[b]]
         if lost:
             raise SystemExit(f"{len(lost)} {name} relations have no node to point to, e.g. {lost[0]['from']} -> {lost[0]['to']}"
-                             + (" (run seed.load first?)" if b == "Commune" else ""))
+                             + (" (run seed.load first?)" if b in places else ""))
 
 
 def _match_news_companies(graph, companies: list[dict]) -> int:
@@ -256,7 +266,7 @@ def load(graph, nodes: dict, rels: dict) -> None:
     for name, ((a, a_key), (b, b_key)) in ENDS.items():
         for batch in _batches(rels[name]):
             rows = [{"a": r["from"], "b": r["to"], "p": _plain({k: v for k, v in r.items() if k not in ("from", "to")})} for r in batch]
-            graph.query(f"UNWIND $rows AS r MATCH (a:{a} {{{a_key}: r.a}}), (b:{b} {{{b_key}: r.b}}) CREATE (a)-[x:{name}]->(b) SET x = r.p",
+            graph.query(f"UNWIND $rows AS r MATCH (a:{a} {{{a_key}: r.a}}), (b:{b} {{{b_key}: r.b}}) CREATE (a)-[x:{name.split()[0]}]->(b) SET x = r.p",
                         {"rows": rows})
 
 
@@ -266,7 +276,7 @@ def check(graph, nodes: dict, rels: dict) -> bool:
     rows = [(f":{label}", len(nodes[label]), one(f"MATCH (n:{label}) RETURN count(n)")) for label in OWN_NODES]
     rows.append((":Company with a win", len(nodes["Company"]), one("MATCH (c:Company)-[:WON]->() RETURN count(DISTINCT c)")))
     for name, ((a, _), (b, _)) in ENDS.items():
-        rows.append((name, len(rels[name]), one(f"MATCH (:{a})-[r:{name}]->(:{b}) RETURN count(r)")))
+        rows.append((name, len(rels[name]), one(f"MATCH (:{a})-[r:{name.split()[0]}]->(:{b}) RETURN count(r)")))
     rows.append(("awarded, MAD", round(sum(float(l["amount_mad"] or 0) for l in nodes["Lot"] if l["outcome"] == "awarded")),
                  round(one("MATCH (l:Lot {outcome: 'awarded'}) RETURN sum(l.amount_mad)"))))
     print(f"\n{'':22}{'silver':>16}{'graph':>16}")

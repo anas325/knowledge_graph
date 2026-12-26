@@ -98,12 +98,12 @@ Data quality comes before the agent: every later step inherits extraction and ma
 
 ### Extraction and matching
 
-- Use fixed node types only: Buyer, Company, Tender, Lot, Project, Commune, Sector, Event, Article.
+- Use fixed node types only: Buyer, Company, Tender, Lot, Project, Commune, Province, Region, Sector, Event, Article.
 - Match entities in three steps: alias table, then embedding similarity, then an LLM for unclear cases.
 - Match names across French, Arabic and spelling variants, so “AWB” and “Attijariwafa bank” become one node.
 - Merge the same story from several outlets into one event with several sources.
 - Create unknown companies and projects as `candidate`. Flag unknown communes as probable matching errors.
-- Link a fact to the most precise place the source supports: a commune when one is named or known (a hand-checked facility list counts), otherwise the province (HCP province code) at lower confidence. Province is a place level, not a new node type.
+- Link a fact to the most precise place the source supports: a commune when one is named or known (a hand-checked facility list counts), otherwise the province (HCP province code) at lower confidence, otherwise the region. A city is a commune.
 
 ### Seed data
 

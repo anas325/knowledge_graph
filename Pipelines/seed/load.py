@@ -2,7 +2,9 @@
 
 Communes come from seed/communes.csv (built by seed.build_communes from the HCP 2024 census).
 Graph: (:Commune {id, name, name_ar, kind, province, region, verified: true}) with
-(:Commune)-[:PART_OF]->(:Commune) from arrondissement to préfecture d'arrondissements to city.
+(:Commune)-[:PART_OF]->(:Commune) from arrondissement to préfecture d'arrondissements to city, then
+(:Commune)-[:PART_OF]->(:Province {id, name, verified})-[:PART_OF]->(:Region {id, name, verified}).
+Province covers provinces and préfectures. A city is a :Commune.
 PostgreSQL: census_population, one row per HCP code and census year.
 
 Idempotent: graph writes MERGE on id; census rows are inserted once per (code, year).
@@ -27,7 +29,7 @@ def read_communes() -> list[dict]:
 
 def load_graph(rows: list[dict]) -> None:
     graph = get_graph()
-    ensure_unique_constraints(graph, [("Commune", "id")])
+    ensure_unique_constraints(graph, [("Commune", "id"), ("Province", "id"), ("Region", "id")])
     for i in range(0, len(rows), BATCH):
         graph.query(
             """
@@ -48,6 +50,26 @@ def load_graph(rows: list[dict]) -> None:
         MERGE (c)-[:PART_OF]->(p)
         """,
         {"rows": links},
+    )
+    # Only the top of each commune's own chain is linked to the province, so there is one path up from any place.
+    graph.query(
+        """
+        UNWIND $rows AS r
+        MERGE (g:Region {id: r.region_code})
+        SET g.name = r.region, g.verified = true, g.source = $source
+        MERGE (p:Province {id: r.province_code})
+        SET p.name = r.province, p.verified = true, p.source = $source
+        MERGE (p)-[:PART_OF]->(g)
+        """,
+        {"rows": list({r["province_code"]: r for r in rows}.values()), "source": SOURCE},
+    )
+    graph.query(
+        """
+        UNWIND $rows AS r
+        MATCH (c:Commune {id: r.code}), (p:Province {id: r.province_code})
+        MERGE (c)-[:PART_OF]->(p)
+        """,
+        {"rows": [r for r in rows if not r["parent_code"]]},
     )
 
 
@@ -75,7 +97,10 @@ def main() -> None:
     load_graph(rows)
     count = get_graph().query("MATCH (c:Commune {verified: true}) RETURN count(c)").result_set[0][0]
     parts = get_graph().query("MATCH (:Commune)-[r:PART_OF]->(:Commune) RETURN count(r)").result_set[0][0]
-    print(f"{len(rows)} seed rows: {count} verified Commune nodes, {parts} PART_OF links, "
+    above = get_graph().query("""MATCH (c:Commune)-[:PART_OF*1..4]->(g:Region) RETURN count(DISTINCT c), count(c)""").result_set[0]
+    size = [get_graph().query(f"MATCH (n:{label}) RETURN count(n)").result_set[0][0] for label in ("Province", "Region")]
+    print(f"{len(rows)} seed rows: {count} verified Commune nodes, {parts} PART_OF links between them, "
+          f"{size[0]} provinces, {size[1]} regions, {above[0]} communes reach a region by {above[1]} paths, "
           f"{total} census_population rows.")
 
 
