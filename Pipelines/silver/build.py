@@ -45,9 +45,9 @@ def build(conn) -> dict[str, list]:
     out = defaultdict(list, out)
     buyers = upcoming.Buyers(out["buyers"])
     opened = upcoming.open_rows(conn, buyers, out["tenders"], out)
-    planned = upcoming.plan_rows(conn, buyers, out, review)
+    planned, newest = upcoming.plan_rows(conn, buyers, out, review)
     out["buyers"] = list(buyers.rows.values())
-    plan_match.match_rows(_award_notices(sources, out["tenders"], out["lots"]) + opened, planned, buyers.national, out, review)
+    plan_match.match_rows(_award_notices(sources, out["tenders"], out["lots"]) + opened, planned, newest, buyers.national, out, review)
     out["work_types"] = work_types.type_rows(out["tenders"], out["open_notices"], out["planned_contracts"])
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("TRUNCATE " + ", ".join(f"silver.{t}" for t in TABLES))

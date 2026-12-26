@@ -139,18 +139,18 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
         locate(tid, o)
 
     # --- planned contracts: works in the region, and any other line a notice is linked to ---
-    for p in q("""SELECT p.*, l.published_at, f.fetched_at FROM silver.planned_contracts p JOIN silver.plans l USING (plan_key)
-                  JOIN tender_plan_files_raw f ON f.org_acronyme || ':' || f.plan_id = p.plan_key
-                  WHERE (p.issue IS NULL AND p.category = 'travaux' AND p.place_level = ANY(%s))
+    for p in q("""SELECT p.*, l.published_at, l.first_seen, l.last_seen FROM silver.planned_contracts p JOIN silver.plans l USING (plan_key)
+                  WHERE (p.issue IS NULL AND p.valid_to IS NULL AND p.category = 'travaux' AND p.place_level = ANY(%s))
                      OR p.planned_id IN (SELECT planned_id FROM silver.plan_links) ORDER BY p.planned_id""", list(IN_REGION)):
         tid = p["planned_id"]
         tender_of["planned", tid] = tid
         fact = {"source": f"plan {p['plan_key']}", "event_date": p["month_from"] or (str(p["year"]) if p["year"] else None),
-                "published_at": p["published_at"], "first_seen": p["fetched_at"], "last_confirmed": p["fetched_at"]}
+                "published_at": p["published_at"], "first_seen": p["first_seen"], "last_confirmed": p["last_seen"]}
         tender({"id": tid, "stage": "planned", "title": p["object"], "project": p["project"], "category": p["category"],
                 "budget_year": p["year"], "month_from": p["month_from"], "month_to": p["month_to"], "month_kind": p["month_kind"],
                 "procedure": p["procedure"], "small_firms": p["small_firms"], "estimate_mad": p["estimate_mad"],
-                "estimate_status": p["estimate_status"], "published_at": p["published_at"], "scanned": p["scanned"], **place(p)},
+                "estimate_status": p["estimate_status"], "published_at": p["published_at"], "scanned": p["scanned"], "in_force": p["valid_to"] is None,
+                **place(p)},
                p["buyer_id"], fact)
         locate(tid, p)
 

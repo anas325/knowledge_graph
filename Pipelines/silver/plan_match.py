@@ -16,19 +16,22 @@ OUTCOMES = {"no match": "not_in_plan", "plan in Arabic": "plan_in_arabic", "plan
 NEAR = 0.40             # likeness from which a person should look at an unlinked pair
 
 
-def _decisions() -> dict[tuple[str, str], dict[tuple, str]]:
+def _decisions(newest: dict[str, str]) -> dict[tuple[str, str], dict[tuple, str]]:
+    """A decision about a line that a newer plan repeats holds for the newer line."""
     out = defaultdict(dict)
     with DECISIONS.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["decision"] not in ("same", "different"):
                 raise ValueError(f"plan_link_decisions.csv: unknown decision {r['decision']}")
-            out[(r["org_acronyme"], r["ref_consultation"])][(r["org_acronyme"], r["plan_id"], int(r["item"]))] = r["decision"]
+            planned_id = ":".join((r["org_acronyme"], r["plan_id"], r["item"]))
+            org, plan, item = newest.get(planned_id, planned_id).split(":")
+            out[(r["org_acronyme"], r["ref_consultation"])][(org, plan, int(item))] = r["decision"]
     return out
 
 
-def match_rows(notices: list[tuple[str, Notice]], planned: list[Planned], national: frozenset[str],
+def match_rows(notices: list[tuple[str, Notice]], planned: list[Planned], newest: dict[str, str], national: frozenset[str],
                out: dict[str, list], review: dict[str, list]) -> None:
-    matcher, by_key, decided = Matcher(planned, [n.title for _, n in notices], national), {i.key: i for i in planned}, _decisions()
+    matcher, by_key, decided = Matcher(planned, [n.title for _, n in notices], national), {i.key: i for i in planned}, _decisions(newest)
     if missing := {k for d in decided.values() for k in d} - by_key.keys():
         raise ValueError(f"plan_link_decisions.csv names plan lines that do not exist or are unusable: {sorted(missing)}")
     if missing := decided.keys() - {(n.org, n.ref) for _, n in notices}:

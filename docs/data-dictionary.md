@@ -28,6 +28,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
 | [Buyers' plans, files](#tender_plan_files_raw) | `tender_plan_files_raw` | The plan files of the region's buyers | `tenders.upcoming --plans` | raw |
+| [Plans, when listed](#tender_plans_seen) | `tender_plans_seen` | The portal's list of plans | `tenders.upcoming --plans` | state |
 | [Plan tables](#tender_plan_tables) | `tender_plan_tables` | The plan files | `tenders.plan_tables` | derived |
 | [Planned contracts](#tender_plan_items) | `tender_plan_items` | The plan tables | `tenders.plan_items` | derived |
 | [Census](#census_population) | `census_population` | `seed/communes.csv` | `seed.load` | seed |
@@ -293,7 +294,7 @@ Shared by awards, open notices and plans.
 
 Written by `silver.build` with the awards, in one transaction. Rules only, no LLM.
 
-**Adding up plans.** Sum `planned_contracts.estimate_mad` where `issue IS NULL`. Choose `category` and `year`, and leave out
+**Adding up plans.** Sum `planned_contracts.estimate_mad` where `issue IS NULL AND valid_to IS NULL` (older versions are kept too). Choose `category` and `year`, and leave out
 `place_level` `outside_region` and `national` for the region. Most lines have no estimate, so a sum is a lower bound.
 
 ### silver.open_notices
@@ -323,10 +324,13 @@ One row per consultation, from its newest version.
 | `status` | `read`, `no_lines` (nothing recognised), `not_read` (file kind not supported) |
 | `lines` | Lines read |
 | `pages_unread` | Pages with a table of five rows or more that gave no line. Lines can also be missing on pages that gave some |
+| `first_seen`, `last_seen`, `listed` | From `tender_plans_seen`; `listed`: still on the portal at the latest listing |
+| `version_no`, `replaces` | Version among those we hold, and the `plan_key` of the one before (same buyer and year) |
+| `replaces_how` | `whole` (repeats at least half of the old lines: the full plan again) or `changes` (only what is new or different); empty = replaces none, or not known |
 
 ### silver.planned_contracts
 
-One row per line of a plan (all of `tender_plan_items`, current version).
+One row per line of a plan (all of `tender_plan_items`, current version of the rules), for every version of the plan.
 
 | Column | Meaning |
 | --- | --- |
@@ -347,6 +351,10 @@ One row per line of a plan (all of `tender_plan_items`, current version).
 | `estimate_rule` | `by_hand`, `sum_of_lots`, `arabic_order`, `spacing_repaired`; why there is none: `unreadable`, `no_number`, `date_in_amount_column`, `printed_as_zero`, `price_per_month` |
 | `place_*` | From `tenders/plan_places.py`; levels as in `silver.tenders`, plus `national` |
 | `scanned` | Read by OCR |
+| `valid_from`, `valid_to` | When the file was published, and when a newer file ended the line. Empty `valid_to` = in force |
+| `end_reason` | `updated` (a newer file repeats the contract) or `dropped` (the newer file is the whole plan and leaves it out) |
+| `previous_id`, `next_id` | The same contract in the version before and after |
+| `changes` | What differs from the version before: `object`, `category`, `year`, `period`, `procedure`, `estimate`, `place`; empty list = nothing, null = no earlier version. On scans it can be an OCR difference |
 
 ### silver.plan_checks, silver.plan_links
 
@@ -435,7 +443,16 @@ One row per plan on the portal's list, **for the whole country**.
 | `fetched_at` | When we stored it |
 
 The portal lists one file per buyer and year. That file can be an amendment holding only the changed lines, so a
-stored plan is **not necessarily the buyer's full plan**.
+stored plan is **not necessarily the buyer's full plan**. A changed plan gets a new `plan_id` and the old one leaves the list; both stay here.
+
+### tender_plans_seen
+
+State: when each plan was on the list. `last_seen` stops when the buyer replaces or removes it.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `plan_id` | Primary key; same as `tender_plans_raw` |
+| `first_seen`, `last_seen` | First and latest listing it appeared in |
 
 ### tender_plan_files_raw
 
@@ -590,7 +607,7 @@ Links between a notice and a planned contract decided by reading both texts.
 | Column | Meaning |
 | --- | --- |
 | `org_acronyme`, `ref_consultation` | The award (its source publication, `is_source`) or open notice |
-| `plan_id`, `item` | The planned contract |
+| `plan_id`, `item` | The planned contract; when a newer plan repeats it, the decision holds for the newer line |
 | `decision` | `same` links them; `different` rules the line out |
 | `note` | Why |
 
@@ -636,6 +653,7 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `deadline`, `first_deadline`, `estimate_mad`, `estimate_rule` | From the call for bids; for planned contracts `estimate_mad` with `estimate_status` |
 | `opening_date`, `first_published`, `is_construction` | Results only |
 | `budget_year`, `month_from`, `month_to`, `month_kind`, `project`, `category`, `small_firms`, `scanned` | Planned contracts only |
+| `in_force` | Planned contracts only: false when a newer plan dropped the line (kept because a notice is linked to it) |
 | `title`, `reference`, `procedure`, `published_at` | As in silver |
 
 | Relation | Meaning | Properties |

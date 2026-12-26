@@ -209,6 +209,12 @@ def collect_plans(limit: int = 0) -> None:
             """INSERT INTO tender_plans_raw (org_acronyme, plan_id, year, buyer, list_html)
                VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
             [(e.org_acronyme, e.plan_id, e.year, e.buyer, e.html) for e in entries])
+        # A changed plan is a new file with a new number, and the old one leaves the list: its last_seen stops here.
+        conn.execute("""INSERT INTO tender_plans_seen SELECT org_acronyme, plan_id, fetched_at, fetched_at FROM tender_plans_raw
+                        ON CONFLICT DO NOTHING""")
+        conn.execute("""UPDATE tender_plans_seen s SET last_seen = now()
+                        FROM unnest(%s::text[], %s::text[]) AS l (org, plan) WHERE (s.org_acronyme, s.plan_id) = (l.org, l.plan)""",
+                     ([e.org_acronyme for e in entries], [e.plan_id for e in entries]))
 
         wanted = {e.plan_id: in_region(e.buyer, plans_cfg["extra_buyers"]) for e in entries}
         unsure = [e.buyer for e in entries if wanted[e.plan_id] is None]

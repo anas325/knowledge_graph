@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 from common.names import normalize_name
 from seed.match import Match, match_commune
 from silver import plan_lines as rules
+from silver import plan_versions as versions
 from silver.awards import _same_title
 from tenders.parser import detail_title, parse_list_page, parse_lots, parse_open_card, parse_plan_list
 from tenders.plan_items import VERSION as ITEMS_VERSION
@@ -118,8 +119,9 @@ def _corrections() -> dict[tuple[str, str], list[dict]]:
     return out
 
 
-def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list]) -> list[Planned]:
-    """Fills plans and planned_contracts; returns the usable lines as the matcher wants them."""
+def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list]) -> tuple[list[Planned], dict[str, str]]:
+    """Fills plans and planned_contracts. Returns the usable lines as the matcher wants them, each contract once in its
+    newest version, and for the older ones the id of that version."""
     items = defaultdict(list)
     for org, plan, *rest in conn.execute(
             """SELECT org_acronyme, plan_id, item, member, page, budget_year, category, section, object, nature, place, procedure,
@@ -134,16 +136,20 @@ def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list
         tables[(org, plan)].add((member, page))
     lines = [(r[6], r[18] == "tesseract") for rs in items.values() for r in rs]
     words = rules.vocabulary([t for t, ocr in lines if not ocr], [t for t, ocr in lines if ocr])
-    fixes, planned = _corrections(), []
-    for org, plan, year, buyer, list_html, file_name in conn.execute(
-            """SELECT p.org_acronyme, p.plan_id, p.year, p.buyer, p.list_html, f.file_name
+    fixes, planned, held = _corrections(), [], []
+    for org, plan, year, buyer, list_html, file_name, first_seen, last_seen in conn.execute(
+            """SELECT p.org_acronyme, p.plan_id, p.year, p.buyer, p.list_html, f.file_name, s.first_seen, s.last_seen
                FROM tender_plans_raw p JOIN tender_plan_files_raw f USING (org_acronyme, plan_id)
+                    LEFT JOIN tender_plans_seen s USING (org_acronyme, plan_id)
                ORDER BY p.org_acronyme, p.plan_id::bigint""").fetchall():
         key, buyer_id, rows = f"{org}:{plan}", buyers.of_plan(org, buyer), items[(org, plan)]
         entry = next(iter(parse_plan_list(f"<table>{list_html}</table>")), None)
         read = conn.execute("SELECT 1 FROM tender_plan_tables WHERE (org_acronyme, plan_id) = (%s, %s) LIMIT 1", (org, plan)).fetchone()
         unread = len(tables[(org, plan)] - {(r[1], r[2]) for r in rows})
-        out["plans"].append((key, buyer_id, year, entry and entry.published_at and entry.published_at.date(), file_name,
+        published = entry.published_at.date() if entry and entry.published_at else None
+        version = versions.Plan(key, buyer_id, year, published or first_seen and first_seen.date(), first_seen, last_seen)
+        held.append(version)
+        out["plans"].append((key, buyer_id, year, published, file_name,
                              "read" if rows else "no_lines" if read else "not_read", len(rows), unread))
         if unread or not rows:
             review["plans with pages that gave no line"].append(f"{key} {buyer[:70]}: {unread} pages, {len(rows)} lines read")
@@ -180,12 +186,34 @@ def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list
             if ocr and status == rules.SINGLE and (amount or 0) >= 20e6 and not problem:
                 review["large estimates read once on a scan"].append(f"{planned_id} {amount:,.0f}  {est_text}  {obj[:80]}")
             if not problem:
+                version.lines.append(versions.line(out["planned_contracts"][-1], year, version.since))
                 planned.append(Planned((org, plan, item), buyer, line_year or year, category, project, obj, place, amount, m_from, m_to))
         if unused := [f for f in mine if not any(int(f["item_from"]) <= r[0] <= int(f["item_to"]) for r in rows)]:
             raise ValueError(f"plan_corrections.csv names lines that do not exist: {unused}")
     if any(fixes.values()):
         raise ValueError(f"plan_corrections.csv names plans that do not exist: {[k for k, v in fixes.items() if v]}")
-    return planned
+    newest = _add_versions(conn, held, out, review)
+    return [i for i in planned if ":".join(map(str, i.key)) not in newest], newest
+
+
+def _add_versions(conn, held: list[versions.Plan], out: dict[str, list], review: dict[str, list]) -> dict[str, str]:
+    """Completes the rows of plans and planned_contracts with their versions."""
+    review["plans replaced by a newer file"] += versions.link(held)
+    # The newer file is listed but we do not have it: the lines we hold stay in force until we do.
+    review["plans replaced by a file we could not download"] += [f"{org}:{old} {buyer[:70]}: now {new}" for org, old, new, buyer in conn.execute(
+        """SELECT o.org_acronyme, o.plan_id, n.plan_id, o.buyer
+           FROM tender_plans_raw o JOIN tender_plan_files_raw USING (org_acronyme, plan_id) JOIN tender_plans_seen os USING (org_acronyme, plan_id)
+                JOIN tender_plans_raw n ON (n.org_acronyme, n.buyer, n.year) = (o.org_acronyme, o.buyer, o.year)
+                JOIN tender_plans_seen ns ON (ns.org_acronyme, ns.plan_id) = (n.org_acronyme, n.plan_id) AND ns.first_seen > os.last_seen
+           WHERE NOT EXISTS (SELECT 1 FROM tender_plan_files_raw f WHERE (f.org_acronyme, f.plan_id) = (n.org_acronyme, n.plan_id))""")]
+    latest = dict(conn.execute("SELECT year, max(last_seen) FROM tender_plans_raw JOIN tender_plans_seen USING (org_acronyme, plan_id) GROUP BY 1").fetchall())
+    plan, line = {p.key: p for p in held}, {x.id: x for p in held for x in p.lines}
+    out["plans"] = [(*r, p.first_seen, p.last_seen, p.last_seen and p.last_seen == latest[p.year], p.version_no, p.replaces, p.replaces_how)
+                    for r in out["plans"] for p in [plan[r[0]]]]
+    out["planned_contracts"] = [
+        (*r, x.valid_from, x.valid_to, x.end_reason, x.previous_id, x.next_id, x.changes) if (x := line.get(r[0])) else
+        (*r, plan[r[1]].since, None, None, None, None, None) for r in out["planned_contracts"]]
+    return versions.newest(held)
 
 
 # --- report --------------------------------------------------------------------------------
@@ -201,10 +229,13 @@ def report(conn) -> None:
     print("\n=== Silver plans ===")
     print("  plans: " + row("SELECT status, count(*) FROM silver.plans GROUP BY 1 ORDER BY 2 DESC")
           + f"; pages that gave no line: {q('SELECT sum(pages_unread) FROM silver.plans')[0][0]}")
+    print("  versions: {} plans no longer listed, {} replaced by a newer file; lines updated {}, dropped {}".format(*q(
+        """SELECT count(*) FILTER (WHERE NOT listed), count(replaces), (SELECT count(*) FROM silver.planned_contracts WHERE end_reason = 'updated'),
+                  (SELECT count(*) FROM silver.planned_contracts WHERE end_reason = 'dropped') FROM silver.plans""")[0]))
     print("  lines: " + row("SELECT coalesce(issue, 'usable'), count(*) FROM silver.planned_contracts GROUP BY 1 ORDER BY 2 DESC"))
-    print("  usable, by category: " + row("SELECT coalesce(category, '?'), count(*) FROM silver.planned_contracts WHERE issue IS NULL GROUP BY 1 ORDER BY 2 DESC"))
-    print("  usable, by year: " + row("SELECT coalesce(year::text, '?'), count(*) FROM silver.planned_contracts WHERE issue IS NULL GROUP BY 1 ORDER BY 1"))
+    print("  in force, by category: " + row("SELECT coalesce(category, '?'), count(*) FROM silver.planned_contracts WHERE issue IS NULL AND valid_to IS NULL GROUP BY 1 ORDER BY 2 DESC"))
+    print("  in force, by year: " + row("SELECT coalesce(year::text, '?'), count(*) FROM silver.planned_contracts WHERE issue IS NULL AND valid_to IS NULL GROUP BY 1 ORDER BY 1"))
     print("  estimates: " + row("SELECT estimate_status, count(*) FROM silver.planned_contracts GROUP BY 1 ORDER BY 2 DESC"))
     n, e, total = q("""SELECT count(*), count(estimate_mad), sum(estimate_mad) FROM silver.planned_contracts
-                       WHERE issue IS NULL AND category = 'travaux' AND place_level NOT IN ('outside_region', 'national')""")[0]
+                       WHERE issue IS NULL AND valid_to IS NULL AND category = 'travaux' AND place_level NOT IN ('outside_region', 'national')""")[0]
     print(f"  works in Casablanca-Settat: {n}, {e} with an estimate, {float(total or 0) / 1e6:,.1f} M MAD")

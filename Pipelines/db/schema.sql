@@ -121,6 +121,16 @@ CREATE TABLE IF NOT EXISTS tender_plan_files_raw (
     PRIMARY KEY (org_acronyme, plan_id)
 );
 
+-- State, not raw: when each plan was on the portal's list. A buyer that changes its plan uploads a new file with a new
+-- plan_id and the old one leaves the list; both files stay in tender_plan_files_raw.
+CREATE TABLE IF NOT EXISTS tender_plans_seen (
+    org_acronyme text NOT NULL,
+    plan_id      text NOT NULL,
+    first_seen   timestamptz NOT NULL,
+    last_seen    timestamptz NOT NULL,
+    PRIMARY KEY (org_acronyme, plan_id)
+);
+
 -- Plan files read into text and tables, one row per page or sheet (tenders/plan_tables.py). Derived,
 -- append-only: blocks = [{"text": ...} | {"table": [[cell, ...], ...]}] in reading order.
 CREATE TABLE IF NOT EXISTS tender_plan_tables (
@@ -365,6 +375,14 @@ CREATE TABLE IF NOT EXISTS silver.plans (
     lines          integer NOT NULL,
     pages_unread   integer NOT NULL     -- pages with a table of five rows or more that gave no line: lines are missing
 );
+-- Versions (silver/plan_versions.py)
+ALTER TABLE silver.plans
+    ADD COLUMN IF NOT EXISTS first_seen   timestamptz,
+    ADD COLUMN IF NOT EXISTS last_seen    timestamptz,
+    ADD COLUMN IF NOT EXISTS listed       boolean,      -- on the portal at the latest listing of its year
+    ADD COLUMN IF NOT EXISTS version_no   integer,      -- among the versions we hold; 1 = replaces none of them
+    ADD COLUMN IF NOT EXISTS replaces     text,         -- plan_key of the version before
+    ADD COLUMN IF NOT EXISTS replaces_how text;         -- whole (the full plan again) | changes (only what is new or different); NULL = not known
 
 CREATE TABLE IF NOT EXISTS silver.planned_contracts (
     planned_id      text PRIMARY KEY,   -- org_acronyme:plan_id:item
@@ -394,6 +412,14 @@ CREATE TABLE IF NOT EXISTS silver.planned_contracts (
     place_printed   text,
     scanned         boolean NOT NULL    -- read by OCR
 );
+-- Versions: a line counts today when issue IS NULL AND valid_to IS NULL
+ALTER TABLE silver.planned_contracts
+    ADD COLUMN IF NOT EXISTS valid_from   date,         -- when the file was published
+    ADD COLUMN IF NOT EXISTS valid_to     date,         -- when a newer file updated or dropped the line; NULL = in force
+    ADD COLUMN IF NOT EXISTS end_reason   text,         -- updated | dropped
+    ADD COLUMN IF NOT EXISTS previous_id  text,         -- the same contract in the version before
+    ADD COLUMN IF NOT EXISTS next_id      text,         -- the same contract in the version after
+    ADD COLUMN IF NOT EXISTS changes      text[];       -- object, category, year, period, procedure, estimate, place; empty = repeated as it was
 
 -- One row per award (tender) and open notice: was it in the buyer's plan?
 CREATE TABLE IF NOT EXISTS silver.plan_checks (

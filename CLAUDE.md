@@ -94,6 +94,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── awards.py          # tenders, lots, winners, companies
 │   │   ├── upcoming.py        # open notices, plans, planned contracts; shared buyers
 │   │   ├── plan_lines.py      # rules for one plan line: category, period, estimate, readable or not
+│   │   ├── plan_versions.py   # which plan file replaced which, and each line's dates in force (SCD type 2)
 │   │   ├── plan_match.py      # award or open notice → planned contract, with hand decisions
 │   │   ├── graph.py           # entry point: silver → tender part of the graph (removed and rewritten); --check compares the two
 │   │   ├── work_types.py      # title words → one or more of the nine types of works
@@ -136,7 +137,7 @@ cd Pipelines && uv run python -m tenders.extract --model <id> --limit 10   # try
 cd Pipelines && uv run python -m tenders.extract --report       # milestone-4 gate on the sample
 cd Pipelines && uv run python -m tenders.check --against award-v8   # current version vs 60 hand-read notices, and vs another version
 cd Pipelines && uv run python -m tenders.upcoming                # open consultations: new and changed ones
-cd Pipelines && uv run python -m tenders.upcoming --plans        # buyers' multi-year plans (portal keeps only the latest file per buyer)
+cd Pipelines && uv run python -m tenders.upcoming --plans        # buyers' multi-year plans (the portal keeps only the latest file per buyer; we keep every version)
 cd Pipelines && uv run python -m tenders.plan_tables             # plan files to tables (--no-ocr skips scans)
 cd Pipelines && uv run python -m tenders.plan_items              # plan tables to planned contracts; --report for coverage
 cd Pipelines && uv run python -m tenders.plan_links              # notices linked to planned contracts; --list / --missed to check by hand
@@ -182,7 +183,7 @@ LLM endpoint and model are set under `llm:` in `config/rss_feeds.yaml` (RSS) and
 ## Storage
 
 - **PostgreSQL (raw):** `raw_articles` (RSS, full text) and `gdelt_gkg_raw` (every GKG column, as published). Both are append-only: inserts use `ON CONFLICT DO NOTHING`, and a trigger rejects any UPDATE. `tender_notices_raw` (result card + detail page HTML, keyed by portal `org_acronyme` + `ref_consultation`) and `tender_documents_raw` (attached notice files as bytes) follow the same rule, as do `tender_document_text` (page text per document, zip member and engine; engine `... cells` means tables were also read cell by cell, `... rotN` that the page was turned upright; readers use the view `tender_document_text_best`, which prefers them) and `tender_extractions` (LLM result as JSON with grounding flags, per model and prompt version). Both are derived, but append-only so every value traces to the engine and prompt that produced it; bump `PROMPT_VERSION` in `extract.py` when the prompt changes. Read lots through `extract.settled_lots()`: it re-derives the clean winner from `winner_printed`, so name-cleaning fixes need no new LLM run. "Grounded" means the value is in the text, not that OCR read it right: `amount_readings_agree: false` marks amounts found in only one of the two readings (cells, whole page). `census_population` holds seed census figures per HCP code and year (append-only, loaded from `seed/communes.csv`). `gdelt_files` is pipeline state, not raw data. The schema is applied on every pipeline start (`db/pg.py ensure_schema`).
-- **PostgreSQL (silver):** schema `silver`, derived from the bronze tender tables. Not append-only: every run truncates and refills it, so fix a rule or a CSV, never a row. Sum amounts per lot, not per winner (joint bids repeat the lot).
+- **PostgreSQL (silver):** schema `silver`, derived from the bronze tender tables. Not append-only: every run truncates and refills it, so fix a rule or a CSV, never a row. Plans keep every version: count planned contracts with `issue IS NULL AND valid_to IS NULL`. Sum amounts per lot, not per winner (joint bids repeat the lot).
 - **FalkorDB (graph):** entities and relations only, no article text. Rows link to graph nodes by article URL (`raw_articles.url` and `gdelt_gkg_raw.url` = `:Article {url}`).
 - Write order is raw store, then graph, then state, so a crash leaves work to redo instead of a gap.
 
