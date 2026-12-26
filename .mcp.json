@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "morocco-graph": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PROJECT_DIR:-.}/Pipelines", "python", "-m", "agent_tools.server"]
+    }
+  }
+}
