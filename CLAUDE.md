@@ -16,15 +16,15 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 1. **Moroccan media** (`Pipelines/rss`): live RSS feeds plus full-text scrapers, and an interim LLM extraction of companies and of people in public roles.
 2. **GDELT 2.0 GKG** (`Pipelines/gdelt`): live 15-minute files filtered to Morocco. No LLM; GDELT organizations become candidate companies.
-3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL), no graph writes yet: PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`, and `tenders/tables.py` reads the ruled result table cell by cell (OpenCV grid), stored as `[TABLE ROW] header: value | ...` lines before the page text. A PDF text layer over a full-page image is the scanner's own poor OCR and is ignored. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`. When the notice names no place, the matcher falls back to the buyer's own commune, then the portal's place of execution if it is a single province; `Match.how` records the evidence, and the report shows the gate with and without portal-only places.
+3. **Tender portal sample** (`Pipelines/tenders`): scraper for marchespublics.gov.ma award results (Travaux, Casablanca-Settat). Raw only (PostgreSQL); the graph is loaded from silver (item 4): PRD milestone 4 gates the full pipeline on a 200-result sample. Result notices are mostly scanned PDFs; `tenders/ocr.py` reads them with Tesseract (fra+ara) into `tender_document_text`, and `tenders/tables.py` reads the ruled result table cell by cell (OpenCV grid), stored as `[TABLE ROW] header: value | ...` lines before the page text. A PDF text layer over a full-page image is the scanner's own poor OCR and is ignored. `tenders/extract.py` asks an LLM (OpenRouter free `nvidia/nemotron-3.5-super-vl:free` by default) for winner, amount and bid-opening date per lot, then marks each value grounded only if it is found in the text; results go to `tender_extractions`. `--report` measures the milestone-4 gate (winner + amount + commune or province), matching each extracted locality to a seed commune with `seed/match.py`. When the notice names no place, the matcher falls back to the buyer's own commune, then the portal's place of execution if it is a single province; `Match.how` records the evidence, and the report shows the gate with and without portal-only places.
 
    `tenders/upcoming.py` collects what is coming next, raw only: works consultations still open for bids in the region (estimate, deadline and place are page text, no OCR or LLM), and buyers' multi-year purchase plans (list for the whole country, files for the region's buyers and the national builders under `plans:` in the config). `tenders/plan_tables.py` reads the plan files (Word, Excel, PDF, scans) into text and tables (`tender_plan_tables`), and `tenders/plan_items.py` turns those into one row per planned contract (`tender_plan_items`) by rules on the French and Arabic column titles, with no LLM. `tenders/plan_places.py` links each planned contract to a seed commune or province when read (buyer first, then the place cell, project and object); nothing is stored. `tenders/plan_links.py` links each stored award or open notice to the planned contract it came from (same buyer, title words, then road, lot, year and amount checks), also when read; a planned contract without a link may still have been published, because results are only a sample.
 
-4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
+4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
 
 5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, with population figures in `census_population`.
 
-**Not built yet (see the PRD milestones):** graph loading for tenders, sector/buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
+**Not built yet (see the PRD milestones):** buyer/company seed data, entity matching, the full PRD extraction schema, and the MCP server.
 
 The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
 
@@ -75,6 +75,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── plan_items.py      # plan tables → one row per planned contract (rules, no LLM); --report
 │   │   ├── plan_places.py     # planned contract → seed commune or province, from buyer, place, project, object
 │   │   ├── plan_links.py      # award or open notice → the planned contract it came from (rules, no LLM); --list, --missed
+│   │   ├── daily.py           # entry point: the whole tender chain, one step after the other, with retries and a record of failures
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   ├── seed/
 │   │   ├── communes.csv       # seed: HCP 2024 communes/arrondissements, code + names + province/region + population
@@ -82,6 +83,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── load.py            # seed CSVs -> verified graph nodes + census_population (idempotent)
 │   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
 │   │   ├── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
+│   │   ├── sectors.csv        # the nine types of works
 │   │   ├── award_corrections.csv  # amounts and winners read by eye on the scans; override the extraction in silver
 │   │   ├── company_aliases.csv  # company names decided to be the same or different
 │   │   ├── plan_corrections.csv  # plan lines read by eye: values, rows cut by a page break, repeats
@@ -93,11 +95,14 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── upcoming.py        # open notices, plans, planned contracts; shared buyers
 │   │   ├── plan_lines.py      # rules for one plan line: category, period, estimate, readable or not
 │   │   ├── plan_match.py      # award or open notice → planned contract, with hand decisions
+│   │   ├── graph.py           # entry point: silver → tender part of the graph (removed and rewritten); --check compares the two
+│   │   ├── work_types.py      # title words → one or more of the nine types of works
 │   │   ├── amounts.py         # amount status: confirmed, single_reading, rejected, missing
 │   │   └── companies.py       # winner name → company key; joint bids → members; look-alikes to approve
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB); also serves one extraction and its stored file
 │   │   └── index.html         # the page: award collection and extraction progress/ETA, progress of reading buyers' plans, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
+│   ├── scripts/schedule_daily.ps1  # registers the daily tender run in Windows Task Scheduler
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
 └── services/docker-compose.yml  # local FalkorDB + PostgreSQL + pgAdmin (servers in pgadmin-servers.json)
@@ -118,6 +123,10 @@ cd Pipelines && uv run python -m rss.pipeline --no-extract   # fetch + store onl
 # Live GDELT pipeline (resumable; --lookback-hours N to catch up)
 cd Pipelines && uv run python -m gdelt.pipeline
 
+# Daily tender run: every step below plus silver and the graph, in order (recorded in pipeline_runs, logs in Pipelines/logs)
+cd Pipelines && uv run python -m tenders.daily                  # --no-collect skips the portal
+cd Pipelines && powershell -ExecutionPolicy Bypass -File scripts/schedule_daily.ps1   # Windows Task Scheduler, 09:00; -At, -Remove
+
 # Tender portal (resumable; portal open 07:30-midnight Morocco time; 3 s between requests)
 cd Pipelines && uv run python -m tenders.pipeline --limit 200   # newest results first; --limit 0 = all on display
 cd Pipelines && uv run python -m tenders.pipeline --report      # what the stored sample contains
@@ -135,6 +144,7 @@ cd Pipelines && uv run python -m tenders.upcoming --report       # what is open,
 
 # Silver layer: awards, open notices, plans and their links, rebuilt from bronze in one transaction (after any bronze run)
 cd Pipelines && uv run python -m silver.build                   # --review lists doubtful amounts, look-alike companies and links; --report only prints counts
+cd Pipelines && uv run python -m silver.graph                   # then the tender part of the graph, compared with silver; --check only compares
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
@@ -144,7 +154,7 @@ cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   
 cd Pipelines && uv run python -m monitor.server   # http://127.0.0.1:8765 (MONITOR_PORT to change)
 ```
 
-No scheduler exists yet; runs are manual.
+The daily tender run is scheduled on the local PC with Windows Task Scheduler; news and GDELT runs are manual.
 
 ## Configuration
 
@@ -185,7 +195,7 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (:Source {domain})                                 # GDELT provenance
 (:Article {url, title, published_at, language, feed_url, analyzed_at,
            gkg_record_id, gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count})
-(:Company {normalized_name, name, status: "candidate", first_seen, last_seen})
+(:Company {normalized_name, name, status: "candidate", first_seen, last_seen, tender_key})   # tender_key = silver company_id
 (:Person {normalized_name, name, role})            # public business/government roles only
 (:Commune {id, name, name_ar, kind, province_code, province, region_code, region, verified: true, source})
                                                    # seed; id = HCP code; kind = commune | prefecture_arrondissements | arrondissement
@@ -195,11 +205,18 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (Article)-[:MENTIONS {confidence, extracted_by: "llm" | "gdelt", extracted_at}]->(Company)
 (Article)-[:MENTIONS_PERSON {extracted_at}]->(Person)
 (Commune)-[:PART_OF]->(Commune)                    # arrondissement -> préfecture d'arrondissements -> city commune
+
+# Tenders (silver/graph.py); all properties in docs/data-dictionary.md
+(:Buyer {id})  (:Tender {id, stage: planned | open | closed | withdrawn | result, outcome, ...})  (:Lot {id, amount_mad, amount_status, ...})
+(:Sector {id, name, verified: true})               # nine types of works, seed/sectors.csv
+(Buyer)-[:ISSUED]->(Tender)-[:LOCATED_IN]->(Commune)
+(Company)-[:WON]->(Lot)-[:PART_OF]->(Tender)-[:HAS_TYPE]->(Sector)
+(Tender)-[:PLANNED_AS]->(Tender {stage: "planned"})
 ```
 
 - RSS extraction picks up only articles published by a `:Feed` with no `analyzed_at`, so GDELT-only articles are never sent to the LLM. A URL seen by both pipelines is one `:Article`.
 - Every Company is `candidate` until seed data and matching exist (PRD milestone 3). GDELT organizations include non-companies (universities, ministries, groups) and need that matching.
-- The PRD's target node types are Buyer, Company, Tender, Project, Commune, Sector, Event and Article, with seed nodes carrying a stable ID and `verified: true`. `Feed` and `Source` are provenance, not extracted entities. `Person` exists only for people in public roles. New node types must follow the PRD.
+- The PRD's target node types are Buyer, Company, Tender, Lot, Project, Commune, Sector, Event and Article, with seed nodes carrying a stable ID and `verified: true`. `Feed` and `Source` are provenance, not extracted entities. `Person` exists only for people in public roles. New node types must follow the PRD.
 
 ## PRD rules that constrain code
 

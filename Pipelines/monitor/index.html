@@ -102,6 +102,11 @@
 
   <div class="grid">
     <section class="card span-12">
+      <div class="run-head"><h2>Daily run</h2><span class="meta" id="daily-when"></span></div>
+      <div class="kv" id="daily-steps"></div>
+    </section>
+
+    <section class="card span-12">
       <div class="run-head"><h2>Award collection</h2><span class="meta" id="col-run"></span></div>
       <div class="steps" id="col-steps"></div>
       <div class="kv" id="col-kv"></div>
@@ -202,7 +207,19 @@ function renderPlans(p, stepRow) {
   $("plan-kv").innerHTML = `<span>Pages read <b>${fmt(read.rows)}</b>${was(read)}</span><span>Planned contracts <b>${fmt(lines.rows)}</b>${was(lines)}</span><span>Last file read <b>${ago(read.last)}</b></span>`;
 }
 
+function renderDaily(steps, staleHours) {
+  if (!steps || !steps.length) { $("daily-when").textContent = "no daily run recorded yet"; $("daily-steps").innerHTML = ""; return; }
+  const late = Date.now() - new Date(steps[0].run_at) > staleHours * 3600e3;
+  $("daily-when").innerHTML = `latest started ${ago(steps[0].run_at)}` + (late ? ' <span class="pill warn">overdue</span>' : "");
+  const cls = { ok: "ok", failed: "bad", skipped: "warn" };
+  $("daily-steps").innerHTML = steps.map(s => {
+    const took = s.seconds < 60 ? s.seconds + " s" : dur(Math.round(s.seconds / 60));
+    return `<span>${esc(s.step)} <span class="pill ${cls[s.status] || "warn"}">${esc(s.status)}</span> <span class="muted">${took}${s.problem ? " · " + esc(s.problem) : ""}</span></span>`;
+  }).join("");
+}
+
 function render(d) {
+  renderDaily(d.daily, d.stale_hours);
   const t = d.tenders, f = t.funnel;
   $("run-model").textContent = `${t.model} · ${t.prompt_version}`;
   $("run-count").textContent = fmt(f.extracted);

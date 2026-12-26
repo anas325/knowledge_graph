@@ -1,0 +1,288 @@
+"""
+Load the tender part of the graph from silver: buyers, tenders, lots, winners, places, types of works, plans.
+
+The tender part is removed and written again on every run, so the graph always equals silver. Never touched: news (:Article, :Feed,
+:Source, :Person), communes, and companies that a news article mentions. Everything is read and checked before anything is removed;
+if a run stops half way, run it again.
+
+  (:Buyer)-[:ISSUED]->(:Tender)-[:LOCATED_IN]->(:Commune)
+  (:Company)-[:WON]->(:Lot)-[:PART_OF]->(:Tender)-[:HAS_TYPE]->(:Sector)
+  (:Tender)-[:PLANNED_AS]->(:Tender {stage: "planned"})
+
+Amounts sit on the lot, once, also for joint bids. Totals are computed in PostgreSQL, not here.
+
+Usage:
+    cd Pipelines
+    uv run python -m silver.graph              # rebuild the tender part, then compare it with silver
+    uv run python -m silver.graph --check      # only compare
+"""
+
+import argparse
+import csv
+import sys
+from collections import defaultdict
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from psycopg.rows import dict_row
+
+from common.names import normalize_name
+from db import pg
+from db.db import ensure_unique_constraints, get_graph
+from silver.companies import company_key
+from tenders.extract import PROMPT_VERSION
+
+SECTORS = Path(__file__).parents[1] / "seed" / "sectors.csv"
+PORTAL = "https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseDetailsConsultation&refConsultation={}&orgAcronyme={}"
+BATCH = 500
+OWN_NODES = ("Tender", "Lot", "Buyer")          # only this loader writes them
+ON_THE_MAP = ("commune", "arrondissement", "prefecture_arrondissements")
+IN_REGION = (*ON_THE_MAP, "province", "region", "multi_place")
+
+# Share found right when read by hand (docs/journal). Anything not measured carries no confidence.
+CONFIDENCE = {
+    "winner": 0.95,             # 100 of 105 winners: 54/54, 28/31, 18/20
+    "clear": 0.97,              # 74 of 76 links
+    "likely": 0.79,             # 22 of 28 links
+    "type": 0.95,               # 4 wrong types on 100 titles
+}
+
+
+def _plain(row: dict) -> dict:
+    """Values FalkorDB can hold; empty ones left out."""
+    out = {}
+    for k, v in row.items():
+        if v is None or v == []:
+            continue
+        out[k] = float(v) if isinstance(v, Decimal) else v.isoformat() if isinstance(v, (date, datetime)) else v
+    return out
+
+
+def read(conn) -> tuple[dict[str, list], dict[str, list]]:
+    """Nodes and relations to write, from silver only."""
+    def q(sql: str, *args) -> list[dict]:
+        with conn.cursor(row_factory=dict_row) as cur:
+            return cur.execute(sql, args).fetchall()
+
+    nodes: dict[str, list] = defaultdict(list)
+    rels: dict[str, list] = defaultdict(list)
+    facts: dict[str, dict] = {}                 # tender id -> source and dates shared by its relations
+    tender_of: dict[tuple[str, str], str] = {}  # (kind, silver key) -> tender id in the graph
+
+    def tender(row: dict, buyer: str, fact: dict) -> None:
+        facts[row["id"]] = fact
+        nodes["Tender"].append(row)
+        rels["ISSUED"].append({"from": buyer, "to": row["id"], "extracted_by": "portal", "confidence": 1.0, **fact})
+
+    def place(r: dict) -> dict:
+        code = r["place_code"]
+        return {"place_name": r["place_name"], "place_level": r["place_level"], "place_how": r["place_how"],
+                "province_code": province.get(code, code) if code else None}
+
+    def locate(tid: str, r: dict) -> None:
+        if r["place_level"] in ON_THE_MAP:
+            rels["LOCATED_IN"].append({"from": tid, "to": r["place_code"], "how": r["place_how"], "extracted_by": "seed.match", **facts[tid]})
+
+    with (SECTORS.parent / "communes.csv").open(encoding="utf-8") as f:
+        province = {r["code"]: r["province_code"] for r in csv.DictReader(f)}
+
+    # --- calls for bids, kept aside when their result is published: they become one tender ---
+    opened = q("SELECT * FROM silver.open_notices ORDER BY notice_id")
+    call_of = {o["tender_id"]: o for o in opened if o["tender_id"]}
+
+    def call(o: dict) -> dict:
+        return {"estimate_mad": o["estimate_mad"], "estimate_rule": o["estimate_rule"], "deadline": o["deadline"],
+                "first_deadline": o["first_deadline"]}
+
+    # --- results ---
+    for t in q("""SELECT t.*, n.refs, n.source, n.first_seen, n.last_confirmed FROM silver.tenders t JOIN (
+                      SELECT s.tender_id, array_agg(s.org_acronyme || ':' || s.ref_consultation ORDER BY s.published_at, 1) AS refs,
+                             max(s.ref_consultation) FILTER (WHERE s.is_source) AS source,
+                             min(r.fetched_at) AS first_seen, max(r.fetched_at) AS last_confirmed
+                      FROM silver.tender_notices s JOIN tender_notices_raw r USING (org_acronyme, ref_consultation) GROUP BY 1) n
+                  USING (tender_id) ORDER BY tender_id"""):
+        tid, o = t["tender_id"], call_of.get(t["tender_id"])
+        tender_of["award", tid] = tid
+        fact = {"source": PORTAL.format(t["source"] or t["refs"][-1].split(":")[1], tid.split(":")[0]),
+                "event_date": t["opening_date"] or t["last_published"], "published_at": t["last_published"],
+                "first_seen": min(t["first_seen"], o["first_seen"]) if o else t["first_seen"], "last_confirmed": t["last_confirmed"]}
+        tender({"id": tid, "stage": "result", "outcome": t["outcome"], "title": t["title"], "reference": t["reference"],
+                "procedure": t["procedure"], "is_construction": t["is_construction"], "opening_date": t["opening_date"],
+                "published_at": t["last_published"], "first_published": t["first_published"],
+                "portal_refs": t["refs"] + ([o["notice_id"]] if o else []), **place(t), **(call(o) if o else {})}, t["buyer_id"], fact)
+        locate(tid, t)
+
+    for o in opened:
+        tid = o["tender_id"] or o["notice_id"]
+        tender_of["open", o["notice_id"]] = tid
+        if o["tender_id"]:
+            continue
+        org, ref = tid.split(":")
+        fact = {"source": PORTAL.format(ref, org), "event_date": o["deadline"].date() if o["deadline"] else None,
+                "published_at": o["published_at"], "first_seen": o["first_seen"], "last_confirmed": o["last_seen"]}
+        tender({"id": tid, "stage": o["status"], "title": o["title"], "reference": o["reference"], "procedure": o["procedure"],
+                "published_at": o["published_at"], "portal_refs": [tid], **place(o), **call(o)}, o["buyer_id"], fact)
+        locate(tid, o)
+
+    # --- planned contracts: works in the region, and any other line a notice is linked to ---
+    for p in q("""SELECT p.*, l.published_at, f.fetched_at FROM silver.planned_contracts p JOIN silver.plans l USING (plan_key)
+                  JOIN tender_plan_files_raw f ON f.org_acronyme || ':' || f.plan_id = p.plan_key
+                  WHERE (p.issue IS NULL AND p.category = 'travaux' AND p.place_level = ANY(%s))
+                     OR p.planned_id IN (SELECT planned_id FROM silver.plan_links) ORDER BY p.planned_id""", list(IN_REGION)):
+        tid = p["planned_id"]
+        tender_of["planned", tid] = tid
+        fact = {"source": f"plan {p['plan_key']}", "event_date": p["month_from"] or (str(p["year"]) if p["year"] else None),
+                "published_at": p["published_at"], "first_seen": p["fetched_at"], "last_confirmed": p["fetched_at"]}
+        tender({"id": tid, "stage": "planned", "title": p["object"], "project": p["project"], "category": p["category"],
+                "budget_year": p["year"], "month_from": p["month_from"], "month_to": p["month_to"], "month_kind": p["month_kind"],
+                "procedure": p["procedure"], "small_firms": p["small_firms"], "estimate_mad": p["estimate_mad"],
+                "estimate_status": p["estimate_status"], "published_at": p["published_at"], "scanned": p["scanned"], **place(p)},
+               p["buyer_id"], fact)
+        locate(tid, p)
+
+    issuers = {r["from"] for r in rels["ISSUED"]}
+    nodes["Buyer"] = [{"id": b["buyer_id"], "name": b["name"], "org_acronyme": b["org_acronyme"], "commune_code": b["commune_code"]}
+                      for b in q("SELECT * FROM silver.buyers ORDER BY buyer_id") if b["buyer_id"] in issuers]
+
+    # --- lots and winners ---
+    joint = {(w["tender_id"], w["lot_no"]): w["group_size"] for w in q("SELECT * FROM silver.lot_winners WHERE is_group")}
+    lot_id = lambda r: f"{r['tender_id']}#{r['lot_no']}"  # noqa: E731
+    for l in q("SELECT * FROM silver.lots ORDER BY tender_id, lot_no"):
+        size = joint.get((l["tender_id"], l["lot_no"]))
+        nodes["Lot"].append({"id": lot_id(l), "lot_no": l["lot_no"], "label": l["lot_label"], "outcome": l["outcome"],
+                             "amount_mad": l["amount_mad"], "amount_min_mad": l["amount_min_mad"], "includes_tax": l["includes_tax"],
+                             "amount_other_currency": l["amount_other_currency"], "amount_status": l["amount_status"],
+                             "joint_bid": bool(size)})
+        rels["PART_OF"].append({"from": lot_id(l), "to": l["tender_id"], "extracted_by": PROMPT_VERSION, **facts[l["tender_id"]]})
+    for w in q("SELECT * FROM silver.lot_winners ORDER BY tender_id, lot_no, member_no"):
+        rels["WON"].append({"from": w["company_id"], "to": lot_id(w), "winner_printed": w["winner_printed"], "joint_bid": w["is_group"],
+                            "group_size": w["group_size"], "extracted_by": PROMPT_VERSION, "confidence": CONFIDENCE["winner"],
+                            **facts[w["tender_id"]]})
+    seen: dict[str, list] = defaultdict(list)
+    for r in rels["WON"]:
+        seen[r["from"]].append(r["first_seen"])
+    nodes["Company"] = [{"tender_key": c["company_id"], "normalized_name": normalize_name(c["name"]), "name": c["name"],
+                         "first_seen": min(seen[c["company_id"]]), "last_seen": max(seen[c["company_id"]])}
+                        for c in q("SELECT * FROM silver.companies ORDER BY company_id") if c["company_id"] in seen]
+
+    # --- types of works, and the plan each notice came from ---
+    done = set()
+    for w in q("SELECT * FROM silver.work_types ORDER BY kind, item_key, sector"):
+        tid = tender_of.get((w["kind"], w["item_key"]))
+        if tid and (tid, w["sector"]) not in done:
+            done.add((tid, w["sector"]))
+            rels["HAS_TYPE"].append({"from": tid, "to": w["sector"], "word": w["word"], "extracted_by": "silver.work_types",
+                                     "confidence": CONFIDENCE["type"], **facts[tid]})
+    for l in q("SELECT * FROM silver.plan_links JOIN silver.plan_checks USING (kind, notice_key) ORDER BY kind, notice_key, planned_id"):
+        tid = tender_of[l["kind"], l["notice_key"]]
+        if (tid, l["planned_id"]) not in done:
+            done.add((tid, l["planned_id"]))
+            rels["PLANNED_AS"].append({"from": tid, "to": l["planned_id"], "outcome": l["outcome"], "score": l["score"], "how": l["how"],
+                                       "extracted_by": "silver.plan_match",
+                                       "confidence": 1.0 if l["how"] == "read by hand" else CONFIDENCE[l["outcome"]], **facts[tid]})
+    return nodes, rels
+
+
+# relation -> (label, key) at each end
+ENDS = {
+    "ISSUED": (("Buyer", "id"), ("Tender", "id")), "LOCATED_IN": (("Tender", "id"), ("Commune", "id")),
+    "PART_OF": (("Lot", "id"), ("Tender", "id")), "WON": (("Company", "tender_key"), ("Lot", "id")),
+    "HAS_TYPE": (("Tender", "id"), ("Sector", "id")), "PLANNED_AS": (("Tender", "id"), ("Tender", "id")),
+}
+
+
+def _batches(rows: list):
+    for i in range(0, len(rows), BATCH):
+        yield rows[i:i + BATCH]
+
+
+def check_input(graph, nodes: dict, rels: dict) -> None:
+    """Stop before removing anything if a key is repeated or a relation would point nowhere."""
+    communes = {r[0] for r in graph.query("MATCH (c:Commune) RETURN c.id").result_set}
+    with SECTORS.open(encoding="utf-8") as f:
+        ids = {"Commune": communes, "Sector": {r["sector"] for r in csv.DictReader(f)}}
+    for label, key in (("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Company", "tender_key"), ("Company", "normalized_name")):
+        found = [n[key] for n in nodes[label]]
+        if len(found) != len(set(found)):
+            raise SystemExit(f"{label}.{key} is not unique: {sorted({x for x in found if found.count(x) > 1})[:5]}")
+        if key != "normalized_name":
+            ids[label] = set(found)
+    for name, ((a, _), (b, _)) in ENDS.items():
+        lost = [r for r in rels[name] if r["from"] not in ids[a] or r["to"] not in ids[b]]
+        if lost:
+            raise SystemExit(f"{len(lost)} {name} relations have no node to point to, e.g. {lost[0]['from']} -> {lost[0]['to']}"
+                             + (" (run seed.load first?)" if b == "Commune" else ""))
+
+
+def _match_news_companies(graph, companies: list[dict]) -> int:
+    """A company already named in the news keeps its node when exactly one has the same key (legal form and spaces aside)."""
+    known = defaultdict(list)
+    for (name,) in graph.query("MATCH (c:Company) RETURN c.normalized_name").result_set:
+        known[company_key(name)].append(name)
+    shared = 0
+    for c in companies:
+        if len(names := known.get(c["tender_key"], [])) == 1:
+            c["normalized_name"], shared = names[0], shared + 1
+    return shared
+
+
+def load(graph, nodes: dict, rels: dict) -> None:
+    check_input(graph, nodes, rels)
+    ensure_unique_constraints(graph, [("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Sector", "id"), ("Company", "normalized_name"),
+                                      ("Company", "tender_key")])
+    for label in OWN_NODES:                     # their relations go with them
+        while graph.query(f"MATCH (n:{label}) WITH n LIMIT 5000 DELETE n RETURN count(n)").result_set[0][0]:
+            pass
+    graph.query("MATCH (c:Company) WHERE c.tender_key IS NOT NULL OPTIONAL MATCH (:Article)-[m:MENTIONS]->(c) "
+                "WITH c, count(m) AS mentions WHERE mentions = 0 DELETE c")
+    graph.query("MATCH (c:Company) WHERE c.tender_key IS NOT NULL SET c.tender_key = NULL")
+
+    with SECTORS.open(encoding="utf-8") as f:
+        graph.query("UNWIND $rows AS r MERGE (s:Sector {id: r.sector}) SET s.name = r.name, s.name_fr = r.name_fr, s.verified = true",
+                    {"rows": list(csv.DictReader(f))})
+    print(f"Companies also named in the news: {_match_news_companies(graph, nodes['Company'])}")
+    for batch in _batches(nodes["Company"]):
+        graph.query("""UNWIND $rows AS r MERGE (c:Company {normalized_name: r.normalized_name})
+                       ON CREATE SET c.name = r.name, c.status = "candidate", c.first_seen = r.first_seen, c.last_seen = r.last_seen
+                       SET c.tender_key = r.tender_key""", {"rows": [_plain(r) for r in batch]})
+    for label in OWN_NODES:
+        for batch in _batches(nodes[label]):
+            graph.query(f"UNWIND $rows AS r CREATE (n:{label}) SET n = r", {"rows": [_plain(r) for r in batch]})
+    for name, ((a, a_key), (b, b_key)) in ENDS.items():
+        for batch in _batches(rels[name]):
+            rows = [{"a": r["from"], "b": r["to"], "p": _plain({k: v for k, v in r.items() if k not in ("from", "to")})} for r in batch]
+            graph.query(f"UNWIND $rows AS r MATCH (a:{a} {{{a_key}: r.a}}), (b:{b} {{{b_key}: r.b}}) CREATE (a)-[x:{name}]->(b) SET x = r.p",
+                        {"rows": rows})
+
+
+def check(graph, nodes: dict, rels: dict) -> bool:
+    """Counts, and the awarded amount, in the graph against silver."""
+    one = lambda query: graph.query(query).result_set[0][0]  # noqa: E731
+    rows = [(f":{label}", len(nodes[label]), one(f"MATCH (n:{label}) RETURN count(n)")) for label in OWN_NODES]
+    rows.append((":Company with a win", len(nodes["Company"]), one("MATCH (c:Company)-[:WON]->() RETURN count(DISTINCT c)")))
+    for name, ((a, _), (b, _)) in ENDS.items():
+        rows.append((name, len(rels[name]), one(f"MATCH (:{a})-[r:{name}]->(:{b}) RETURN count(r)")))
+    rows.append(("awarded, MAD", round(sum(float(l["amount_mad"] or 0) for l in nodes["Lot"] if l["outcome"] == "awarded")),
+                 round(one("MATCH (l:Lot {outcome: 'awarded'}) RETURN sum(l.amount_mad)"))))
+    print(f"\n{'':22}{'silver':>16}{'graph':>16}")
+    for what, want, got in rows:
+        print(f"{what:22}{want:16,}{got:16,}{'' if want == got else '   DIFFERENT'}")
+    return all(want == got for _, want, got in rows)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="only compare the graph with silver")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    with pg.connect() as conn:
+        nodes, rels = read(conn)
+    graph = get_graph()
+    if not args.check:
+        load(graph, nodes, rels)
+    sys.exit(0 if check(graph, nodes, rels) else 1)

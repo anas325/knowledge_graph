@@ -17,11 +17,13 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [GDELT files done](#gdelt_files) | `gdelt_files` | - | `gdelt.pipeline` | state |
 | [Award results](#tender_notices_raw) | `tender_notices_raw` | Tender portal, final results | `tenders.pipeline` | raw |
 | [Award collector runs](#tender_collect_runs) | `tender_collect_runs` | - | `tenders.pipeline` | state |
+| [Daily run steps](#pipeline_runs) | `pipeline_runs` | - | `tenders.daily` | state |
 | [Result files](#tender_documents_raw) | `tender_documents_raw` | Tender portal, files attached to a result | `tenders.pipeline` | raw |
 | [Text of result files](#tender_document_text) | `tender_document_text` | OCR or PDF/Word text of those files | `tenders.ocr` | derived |
 | [Award facts](#tender_extractions) | `tender_extractions` | LLM reading of that text | `tenders.extract` | derived |
 | [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.build` | silver |
 | [Clean open notices and plans](#silver-open-notices-and-plans) | `silver.*` (6 tables) | Open notices, planned contracts, plus the correction files | `silver.build` | silver |
+| [Types of works](#silverwork_types) | `silver.work_types` | Words of the titles in the clean tables | `silver.build` | silver |
 | [Open notices](#tender_open_raw) | `tender_open_raw` | Tender portal, consultations still open for bids | `tenders.upcoming` | raw |
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
@@ -31,8 +33,9 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Census](#census_population) | `census_population` | `seed/communes.csv` | `seed.load` | seed |
 | [Communes](#seedcommunescsv) | `seed/communes.csv` | HCP 2024 census, legal population | `seed.build_communes` | seed |
 | [Place aliases](#seedplace_aliasescsv), [facilities](#seedfacility_aliasescsv) | `seed/*_aliases.csv` | Entered by hand | by hand | seed |
+| [List of types of works](#seedsectorscsv) | `seed/sectors.csv` | Decided by hand | by hand | seed |
 | [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv), [plan corrections](#seedplan_correctionscsv), [plan links](#seedplan_link_decisionscsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv`, `seed/plan_corrections.csv`, `seed/plan_link_decisions.csv` | Read on the scans; decided by hand | by hand | seed |
-| [Graph](#graph-falkordb) | FalkorDB | The above | `rss`, `gdelt`, `seed.load` | derived |
+| [Graph](#graph-falkordb) | FalkorDB | The above | `rss`, `gdelt`, `seed.load`, `silver.graph` | derived |
 
 **Kinds.** *Raw*: as published, append-only (a trigger rejects updates). *Derived*: computed from raw, also
 append-only, one row per engine or prompt version. *State*: pipeline bookkeeping, may be updated.
@@ -123,6 +126,18 @@ State: one row per run of the award collector, written once its list of results 
 | `to_fetch` | Results not stored yet at that moment |
 | `failed` | Results that failed, left for the next run |
 | `finished_at` | When it ended; empty while running, or if it was cut short |
+
+### pipeline_runs
+
+State: one row per step of each daily run (`tenders.daily`).
+
+| Column | Meaning |
+| --- | --- |
+| `run_at` | Start of the whole run; the same for all its steps |
+| `step`, `started_at`, `finished_at`, `attempts` | The step, its times, and how often it was tried |
+| `status` | `ok`, `failed`, or `skipped` (the graph, when silver was not rebuilt) |
+| `problem` | Why it failed |
+| `output` | Last 4,000 characters the command printed |
 
 ### tender_documents_raw
 
@@ -354,6 +369,17 @@ One row per line of a plan (all of `tender_plan_items`, current version).
 | `no_plan_for_year` | We hold only plans for later years |
 | `no_plan` | We hold no plan of this buyer |
 
+### silver.work_types
+
+What kind of works a tender is: one row per item and type, by the words of the title (`silver/work_types.py`, no LLM). An item can have
+several types, so do not add amounts across types. An item without a row has no known type.
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `item_key` | `award` -> `silver.tenders.tender_id`; `open` -> `silver.open_notices.notice_id`; `planned` -> `silver.planned_contracts.planned_id` (usable lines that are works or have no category) |
+| `sector` | -> `seed/sectors.csv` |
+| `word` | The word of the title, without accents, that gave the type |
+
 ## PostgreSQL: what is coming next
 
 Scope: works still open for bids in Casablanca-Settat, and the purchase plans of the region's buyers plus the
@@ -517,6 +543,15 @@ Known facilities, checked by hand.
 | `confidence` | `high` or `medium` |
 | `source` | Evidence, with links |
 
+### seed/sectors.csv
+
+The nine types of works. Will become the `:Sector` nodes of the graph.
+
+| Column | Meaning |
+| --- | --- |
+| `sector` | Stable ID |
+| `name`, `name_fr` | Name in English and French |
+
 ### seed/award_corrections.csv
 
 Values read by eye on the scan. They replace what was extracted, in silver only.
@@ -570,16 +605,52 @@ Links between a notice and a planned contract decided by reading both texts.
 
 ## Graph (FalkorDB)
 
-Holds entities and relations, no article text. Tenders, buyers and plans are not loaded yet.
+Holds entities and relations, no article text. News and communes are added to; the tender part (`:Buyer`, `:Tender`, `:Lot` and their
+relations) is removed and rewritten from silver by `silver.graph`, so never edit it. Compute totals in PostgreSQL.
 
 | Node | Key | Properties |
 | --- | --- | --- |
 | `:Feed` | `url` | `name`, `language` |
 | `:Source` | `domain` | GDELT's source website |
 | `:Article` | `url` | `title`, `published_at`, `language`, `feed_url` (RSS); `analyzed_at` = when the LLM read it; `gkg_record_id`, `gdelt_tone`, `gdelt_positive`, `gdelt_negative`, `gdelt_polarity`, `word_count` (GDELT) |
-| `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen` |
+| `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen`; `tender_key` = `silver.companies.company_id` when it won a tender |
 | `:Person` | `normalized_name` | `name`, `role`; people in public business or government roles only |
 | `:Commune` | `id` (HCP code) | `name`, `name_ar`, `kind`, `province_code`, `province`, `region_code`, `region`, `verified` (always true), `source` |
+| `:Buyer` | `id` (`silver.buyers.buyer_id`) | `name`, `org_acronyme`, `commune_code`; only buyers with a tender in the graph |
+| `:Tender` | `id` | See below |
+| `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. Results only: an open notice has no lots here |
+| `:Sector` | `id` | `name`, `name_fr`, `verified`; the types of works in `seed/sectors.csv` |
+
+**`:Tender`** holds awards, open notices and planned contracts. `id` is `silver.tenders.tender_id`, `silver.open_notices.notice_id` or
+`silver.planned_contracts.planned_id`. A call for bids whose result is published is one node, under the result's `tender_id`.
+
+| Property | Meaning |
+| --- | --- |
+| `stage` | `planned`; `open`, `closed` (deadline passed, no result yet) or `withdrawn`, as of the last listing, so also compare `deadline` with today; `result` |
+| `outcome` | Results only, as in `silver.tenders` |
+| `portal_refs` | Every portal notice of this tender, `org_acronyme:ref_consultation` |
+| `place_name`, `place_level`, `place_how` | As in silver. Without a commune there is no `LOCATED_IN`; use `province_code` |
+| `province_code` | HCP code of the province, whether the place is a commune or a province |
+| `deadline`, `first_deadline`, `estimate_mad`, `estimate_rule` | From the call for bids; for planned contracts `estimate_mad` with `estimate_status` |
+| `opening_date`, `first_published`, `is_construction` | Results only |
+| `budget_year`, `month_from`, `month_to`, `month_kind`, `project`, `category`, `small_firms`, `scanned` | Planned contracts only |
+| `title`, `reference`, `procedure`, `published_at` | As in silver |
+
+| Relation | Meaning | Properties |
+| --- | --- | --- |
+| `(:Buyer)-[:ISSUED]->(:Tender)` | Publishes or plans it | Shared ones |
+| `(:Tender)-[:LOCATED_IN]->(:Commune)` | Place known to the commune or arrondissement | `how` |
+| `(:Lot)-[:PART_OF]->(:Tender)` | Lot of a result; one even when the tender is not split | Shared ones |
+| `(:Company)-[:WON]->(:Lot)` | Won it, alone or in a joint bid | `winner_printed`, `joint_bid`, `group_size` |
+| `(:Tender)-[:HAS_TYPE]->(:Sector)` | Type of works; may have several | `word` that gave the type |
+| `(:Tender)-[:PLANNED_AS]->(:Tender)` | The planned contract it came from | `outcome` (`clear` or `likely`), `score`, `how` |
+
+These six share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
+`last_confirmed` and `confidence`. Confidence is the share found right in hand checks (`CONFIDENCE` in `silver/graph.py`), 1.0 for the
+buyer as published and for links read by hand; it is missing where nothing was measured (`LOCATED_IN`, `PART_OF`). On `WON` it is about
+the winner; for the amount read the lot's `amount_status`.
+
+News and communes:
 
 | Relation | Meaning | Properties |
 | --- | --- | --- |

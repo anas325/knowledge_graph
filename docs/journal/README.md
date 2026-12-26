@@ -33,6 +33,10 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-26 | [A daily run for tenders](2026-12-26-daily-run.md) |
+| 2026-12-26 | [Tenders loaded into the graph](2026-12-26-tender-graph-loaded.md) |
+| 2026-12-26 | [Nine types of works, from the words of the title](2026-12-26-types-of-works.md) |
+| 2026-12-26 | [How tenders go into the graph](2026-12-26-tender-graph-design.md) |
 | 2026-12-25 | [Read the plan lines that were missed](2026-12-25-plan-lines-missed.md) |
 | 2026-12-25 | [Open notices and plans in silver, linked to awards](2026-12-25-silver-open-and-planned.md) |
 | 2026-12-25 | [A silver layer for awards; Python now, dbt for gold](2026-12-25-silver-awards.md) |

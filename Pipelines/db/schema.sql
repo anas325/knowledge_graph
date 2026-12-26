@@ -64,6 +64,19 @@ CREATE TABLE IF NOT EXISTS tender_collect_runs (
     finished_at timestamptz                 -- NULL while running, or if the run was cut short
 );
 
+-- State, not raw: one row per step of each daily run (tenders/daily.py).
+CREATE TABLE IF NOT EXISTS pipeline_runs (
+    run_at      timestamptz NOT NULL,       -- start of the whole run
+    step        text        NOT NULL,
+    started_at  timestamptz NOT NULL,
+    finished_at timestamptz NOT NULL,
+    attempts    integer     NOT NULL,
+    status      text        NOT NULL,       -- ok | failed | skipped
+    problem     text,                       -- why it failed
+    output      text        NOT NULL,       -- end of what the command printed
+    PRIMARY KEY (run_at, step)
+);
+
 -- Open consultations (bids still possible). A notice can change while open (deadline, estimate),
 -- so each distinct version of its result card is one row; the newest is the current one.
 CREATE TABLE IF NOT EXISTS tender_open_raw (
@@ -399,4 +412,13 @@ CREATE TABLE IF NOT EXISTS silver.plan_links (
     planned_id  text NOT NULL REFERENCES silver.planned_contracts,
     PRIMARY KEY (kind, notice_key, planned_id),
     FOREIGN KEY (kind, notice_key) REFERENCES silver.plan_checks
+);
+
+-- Type of works by the words of the title (silver/work_types.py); several per item, no row when no word is known.
+CREATE TABLE IF NOT EXISTS silver.work_types (
+    kind        text NOT NULL,          -- award | open | planned
+    item_key    text NOT NULL,          -- silver.tenders.tender_id | open_notices.notice_id | planned_contracts.planned_id
+    sector      text NOT NULL,          -- seed/sectors.csv
+    word        text NOT NULL,          -- the word of the title that gave the type
+    PRIMARY KEY (kind, item_key, sector)
 );

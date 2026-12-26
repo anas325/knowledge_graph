@@ -40,6 +40,7 @@ TABLES = [
     ("Planned contracts", "tender_plan_items", "created_at", "tenders"),
     ("OCR pages", "tender_document_text", "created_at", "tenders"),
     ("Extractions", "tender_extractions", "created_at", "tenders"),
+    ("Daily run steps", "pipeline_runs", "finished_at", "tenders"),
     ("Census rows", "census_population", "loaded_at", "seed"),
 ]
 
@@ -253,6 +254,14 @@ def _refresh_gate() -> None:
     _gate_lock.release()
 
 
+def daily(conn) -> list[dict]:
+    """Steps of the latest daily run (tenders/daily.py) recorded so far."""
+    rows = conn.execute("""SELECT run_at, step, status, problem, attempts, finished_at, extract(epoch FROM finished_at - started_at)::int
+                           FROM pipeline_runs WHERE run_at = (SELECT max(run_at) FROM pipeline_runs) ORDER BY started_at""").fetchall()
+    return [{"run_at": _iso(r), "step": s, "status": st, "problem": p, "attempts": a, "finished": _iso(f), "seconds": sec}
+            for r, s, st, p, a, f, sec in rows]
+
+
 def gate() -> dict | None:
     """Last computed gate (None until the first one is ready); starts a refresh when it is over a minute old."""
     if time.monotonic() - _gate_cache["at"] > 60 and _gate_lock.acquire(blocking=False):
@@ -273,7 +282,7 @@ def status() -> dict:
     with pg.connect() as conn:
         out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
                "tables": tables(conn), "tenders": tenders(conn),
-               "collection": collection(conn), "plans": plans(conn)}
+               "collection": collection(conn), "plans": plans(conn), "daily": daily(conn)}
     out["gate"] = gate()
     out["graph"] = graph()
     return out
