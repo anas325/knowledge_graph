@@ -21,3 +21,6 @@ Pipelines/logs/
 
 # Notices exported for manual review (scraped data, not code)
 Pipelines/review/
+
+# Raw eval runs: full web pages and model output, kept on disk only
+Pipelines/evals/runs/

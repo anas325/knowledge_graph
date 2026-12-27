@@ -31,3 +31,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["rss", "gdelt", "tenders", "db", "common", "seed", "silver", "monitor", "agent_tools"]
+
+[dependency-groups]
+eval = [
+    "ddgs>=9.16.1",
+]

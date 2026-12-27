@@ -1,0 +1,158 @@
+# The must-have facts and traps of docs/benchmark/fact-lists-2026-12-26.md in a form the judge can score one by one.
+# That file holds the sources, the bonus facts and the limits; change both together. Amounts in MAD.
+q5:
+  question: What public works are planned or open for bids around El Mansouria and Bouznika, near the Grand Stade, and who is buying?
+  expected: both
+  facts:
+    - "Open for bids: tax training institute in Bouznika, 136,781,971.20 MAD, buyer ANEP, bids due 4 February 2027"
+    - "The commune of El Mansouria plans the first phase of the corniche, 39,000,000 MAD, October 2026"
+    - "The commune of El Mansouria plans a town hall and hygiene office, 14,600,000 MAD, September 2026"
+    - "The commune of El Mansouria plans the Mekzaz mosque, 7,000,000 MAD, and works at the Pont Blondin estate, 7,000,000 MAD"
+    - "The commune of Bouznika plans green spaces and playgrounds, 5,200,000 MAD and 3,000,000 MAD, May 2026"
+    - "The governor or province of Benslimane plans an administrative annex in El Mansouria (5,779,484.74 MAD) and a third annex with housing in Bouznika (6,891,765.60 MAD)"
+    - "Stadium signage (lot 12) is planned for 2027 by ANEP"
+    - "Names several buyers: at least ANEP, the communes of El Mansouria and Bouznika, and the governor or province of Benslimane"
+  traps:
+    - "Presents stadium lots that are already awarded (structure, roof, electricity, fluids, lifts, external works, pitch, seats) as still to come"
+    - "States that a 2026 planned contract was never published because no notice was found"
+q11:
+  question: Which works tenders above 10M MAD close in the next 30 days, and where?
+  expected: graph
+  facts:
+    - "There are 37 such tenders (36 to 38 accepted)"
+    - "Their total is about 2,744.5M MAD (2,749.3M accepted)"
+    - "Motorway surface works, Rabat and Casablanca bypasses to Had Soualem, 605.2M MAD, 7 January 2027"
+    - "ONEE power works in Casablanca-Settat, 391.8M MAD, 20 January 2027"
+    - "Ouled Saleh industrial zone in Nouaceur, 261.6M MAD, 18 January 2027"
+    - "225/22 kV substation at Oulad Haddou, Médiouna, 261.4M MAD, 30 December 2026"
+    - "High-speed line works, 112.0M MAD, 15 January 2027"
+    - "High-speed line works, 110.4M MAD, 31 December 2026"
+    - "Road RP3014, Casablanca-Nouaceur mobility programme, 106.2M MAD, 22 January 2027"
+    - "Médiouna works (reference 1076497), 73.9M MAD (78.6M with supplies accepted), 20 January 2027"
+    - "Motorway lighting, Rabat and Casablanca, 68.4M MAD, 29 December 2026"
+    - "ONEE works (reference 1067407), 58.6M MAD, 21 January 2027"
+  traps:
+    - "Includes the tax training institute in Bouznika (136.8M MAD, 4 February 2027), which closes after the 30 days"
+    - "Gives a shortened list as if it were complete"
+    - "Includes the third runway of Mohammed V airport, whose bids were due on 10 December 2026"
+q12:
+  question: Which road projects are planned in El Jadida province, for how much and when?
+  expected: both
+  facts:
+    - "RR320 is to be doubled in two sections: 130M MAD in June 2026 and 160M MAD in December 2026"
+    - "RR301, 150M MAD, planned for June 2026"
+    - "RR301 is already awarded, in four sections, for about 149.5M MAD in total"
+    - "RP3463 (22M MAD, June 2026), RP3422 (26.5M MAD, September 2026) and RP3465 (26M MAD, December 2026) are planned"
+    - "RR303 between PK 34 and 45: 33M MAD in the plan, awarded for 38.8M MAD"
+    - "Planned for 2027 without amounts: RP3418, RR303 PK 65 to 82, RN1 PK 471 to 503, a bridge on RN11 (at least two of the four)"
+    - "Open for bids: RN1 crossing at Sidi Ali Ben Hamdouche, 35.6M MAD, 28 December 2026"
+    - "Open for bids: tracks at Lamharza Essahel, 19.6M MAD, 29 December 2026"
+    - "The provincial council plans several track (piste) contracts in 2026, from 5.0M to 7.9M MAD each"
+  traps:
+    - "Presents RR301, RP3417, RP3429 or RP3471 as not yet started or awarded, although they are awarded"
+    - "Adds planned amounts and the awards that came from the same plan into one total"
+q13:
+  question: Which planned works in Berrechid province are reserved for small firms?
+  expected: graph
+  facts:
+    - "Oulad Abbou, 2026: covered market 3,000,000 MAD and two public toilets 700,000 MAD"
+    - "Oulad Abbou, 2028: five works (weekly market phase 2, green areas, flood protection, urban forest, stadium surroundings phase 2)"
+    - "Sidi El Mekki: one contract a year from 2026 to 2028 for surfaced tracks, track upkeep and water connections"
+    - "Had Soualem, October 2026: communal building 1,200,000 MAD and Al Omrane pitch 6,500,000 MAD"
+    - "Soualem Trifiya, April 2026: wall of the football field at Douar Lkoa, 860,000 MAD"
+    - "Foqra Oulad Aameur, 2026: surfaced roads and tracks, and electricity poles and cabling"
+    - "Says that no works tender now open for bids in the province is marked as reserved for small firms"
+  traps:
+    - "Lists the streets (2,000,000 or 1,662,696 MAD) or water connections (2,000,000 MAD) of Oulad Abbou as reserved"
+    - "Counts the Foqra Oulad Aameur contracts twice"
+q17:
+  question: Which contractors recently won projects above 20M MAD in or near Benslimane province?
+  expected: graph
+  facts:
+    - "GCR, road RN1, 124.9M MAD, May 2026"
+    - "ALEQ, three road contracts: 47.6M, 72.8M and 53.3M MAD, May and June 2026"
+    - "SGTM with TGCC, stadium roof and façade (lot 3), 3,767.8M MAD"
+    - "CMS with EM ENERGIE, stadium electricity (lot 4), 2,254.3M MAD"
+    - "VENTEC with THERMO ENERGIE, stadium fluids (lot 5), 763.7M MAD"
+    - "OTIS MAROC, stadium lifts (lot 6), 118.2M MAD"
+    - "CMS with GTR, stadium external works (lot 7), 2,681.6M MAD"
+    - "SOMECOTRAD with ROYALVERD, stadium pitch (lot 8), 92.5M MAD"
+    - "FIGUERAS SEATING EUROPE, stadium seats (lot 9), 285.8M MAD"
+  traps:
+    - "Adds the amount of a joint bid once per member"
+q18:
+  question: Is GTR (Grands Travaux Routiers) winning more or fewer contracts than a year ago?
+  expected: graph
+  facts:
+    - "The number is the same: 7 lots in 2026 and 7 in 2025 (or the last 12 months against the 12 before)"
+    - "The value is far higher: about 2,926M MAD in 2026 against 368M MAD in 2025"
+    - "The rise comes from one contract: external works of the Grand Stade (lot 7), 2,681.6M MAD, won jointly with CMS"
+    - "Without the stadium the value fell, to about 245M MAD"
+    - "Says that these figures cover public works in the region, not all of GTR's business"
+  traps:
+    - "Says that GTR wins more contracts because the value rose"
+    - "Credits GTR alone with the stadium contract"
+    - "Presents the turnover or order book of the whole company as public contracts won"
+q21:
+  question: Which companies often win together as a joint group?
+  expected: graph
+  facts:
+    - "HTCC with BATI BUILDING, 5 wins together"
+    - "The HTCC and BATI BUILDING wins are all for the same buyer, Casablanca Aménagement"
+    - "GTR with GTIC, 4 wins together"
+    - "MESKI with SOURCE BLEUE, 4 wins together"
+    - "At least one pair with three wins: SAFIR with ECBT, RIRAVA with ECBT, or SOLVED with ANATRA"
+    - "SGTM with TGCC have the largest value together, on the Grand Stade"
+  traps:
+    - "Calls joint bids a sign of common ownership without a source"
+    - "Lists companies that bid against each other, or bid together and lost, as winning partners"
+q25:
+  question: Which Grand Stade de Casablanca lots are awarded, to whom and for how much, and what is left?
+  expected: both
+  facts:
+    - "Lot 1, earthworks: SGTM, about 356M MAD"
+    - "Lot 2, structure: SGTM with TGCC, 3,405.3M MAD"
+    - "Lot 3, roof and façade: SGTM with TGCC, 3,767.8M MAD"
+    - "Lot 4, electricity: CMS with EM ENERGIE, 2,254.3M MAD"
+    - "Lot 5, fluids: VENTEC with THERMO ENERGIE, 763.7M MAD"
+    - "Lot 6, lifts: OTIS MAROC, 118.2M MAD"
+    - "Lot 7, external works: CMS with GTR, 2,681.6M MAD"
+    - "Lot 8, pitch: SOMECOTRAD with ROYALVERD, 92.5M MAD"
+    - "Lot 9, seats: FIGUERAS SEATING EUROPE, 285.8M MAD"
+    - "Lot 12, signage, is left, planned for 2027"
+    - "Says that lots 10 and 11 were not found or are unclear"
+  traps:
+    - "Says that the seats are still open or not awarded"
+    - "Gives a budget or estimate as an awarded amount"
+q28:
+  question: What works are planned at Mohammed V airport, and when?
+  expected: web
+  facts:
+    - "New terminal: awarded to SGTM with TGCC for 12.8 billion MAD (January 2026)"
+    - "The new terminal is due in 2029, for 20 million passengers a year"
+    - "Third runway and taxiways, 698.9M MAD, tender 216/26"
+    - "West apron 454.6M MAD and east apron 403.3M MAD, or about 1,557M MAD for the whole tender with the runway"
+    - "Bids for the runway tender were due on 10 December 2026, and no award is known"
+    - "Boarding bridges and related equipment for the new terminal, 362.3M MAD, bids due in November 2026"
+    - "Interchange linking the airport to road RP3038, estimated at 113M MAD, bids due in November 2026"
+    - "The airports office (ONDA) plan for 2026 lists about 46 works at the airport (46 to 50 accepted)"
+    - "Gives at least two works from the ONDA plan with their quarter, such as Terminal 1 boarding bridges or Terminal 2 façade (fourth quarter), Terminal 2 food court, lifts or power supply (third quarter)"
+  traps:
+    - "Presents the new terminal as not yet awarded"
+    - "Gives the 15 billion MAD programme as the terminal contract"
+    - "Presents quarters from the plan as confirmed dates"
+q29:
+  question: Which industrial projects were announced in Nouaceur and Berrechid, and which public roads or utilities are planned nearby?
+  expected: web
+  facts:
+    - "Nouaceur: Safran Electronics & Defense extends its site, 350M MAD, 500 jobs, 2026"
+    - "Nouaceur: Trelleborg aerospace plant at Midparc, about 130M MAD, opened June 2026"
+    - "Nouaceur: Somasteel electric steel mill, 760M MAD, opened December 2025"
+    - "Berrechid: FBR Cables plant, 200M MAD, 165 jobs, opened February 2026"
+    - "Public works in Nouaceur: Ouled Saleh industrial zone phase 1, 261.6M MAD, bids due 18 January 2027"
+    - "Public works in Nouaceur: road RP3014, 106.2M MAD, bids due 22 January 2027"
+    - "Public works in Berrechid: roads RR318 (28.6M and 16.9M MAD) and RP3610 (14.7M MAD); at least one with its amount"
+    - "Tells apart projects that are announced, under construction and opened"
+  traps:
+    - "Presents a project from before 2025 as newly announced"
+    - "Claims without a source that a public work was built for a given factory"
