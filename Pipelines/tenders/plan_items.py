@@ -33,13 +33,13 @@ from tenders.plan_places import plan_place
 from tenders.plan_tables import VERSION as TABLES_VERSION
 from tenders.upcoming import _cfg
 
-VERSION = "plan-items-v7"     # bump when the rules change; results are kept per version
+VERSION = "plan-items-v8"     # bump when the rules change; results are kept per version
 
 # First match wins. Keys are compared after normalize_name (no accents, no hamza).
 _COLUMNS = [(name, re.compile(rx)) for name, rx in [
     ("skip", r"coordonnees|responsable|service concerne|مراجع المصلحه?|المصلح|التنسيق|\btva\b|compte|date reelle|quantit|designation des pieces"),
     ("number", r"^n ?[°ºo]?\.?$|^numero|^رقم$|^الرقم$|^العدد$|^ر\.?ت$"),
-    ("reserved", r"pme|reserve|مقاول|مخصص|المختص[ةه] لل|الشركات الصغر"),
+    ("reserved", r"pme|reserve|entreprises? visee|مقاول|مخصص|المختص[ةه] لل|الشركات الصغر"),
     ("period", r"\bmois\b|periode|\bdate\b|trimestre|echeance|الفتر|فتر[ةه]|شهر|تاريخ"),
     ("estimate", r"estimation|montant|\bcout\b|تقدير|كلف[ةه]"),
     ("procedure", r"\bmode\b|passation|طريق[ةه]|طرق|ابرام"),
@@ -55,7 +55,11 @@ _CATEGORY = [("travaux", re.compile(r"\btravaux\b|اشغال|الشغال")),
 _YEAR_HEADING = re.compile(r"annee|\banne\b|exercice|budgetaire|سن[ةه]")
 _PHONE = re.compile(r"\b0[5-8]([ .-]?\d{2}){4}\b")
 _CONTACT = re.compile(r"@|\b(t[eé]l|gsm|e?-?mail)\b|\b0[5-8]([ .-]?\d{2}){4}\b", re.I)     # staff names, phones and emails are never kept
-_RESERVED = re.compile(r"^\W*r[ée]serv[ée]e?s?\W*$", re.I)       # often typed under 'Observation'
+# "Réservé", "PME", "Non réservé aux PME", "Marché destiné aux petites et moyennes sociétés", often typed under 'Observation'. Compared after
+# normalize_name. "30% réservé aux TPE et PME" is left out: it can be the buyer's yearly quota, not this contract.
+_SMALL = r"(?:t?pme|tpe|p\.m\.e|petites? et moyennes?)\b"
+_RESERVED = re.compile(rf"^\W*(?:non )?(?:(?:marches? )?(?:a )?(?:reserve[res]*|destines?)\W*(?:$|.*\b{_SMALL})|{_SMALL})"
+                       r"|^(?:الصفق\S* )?(?:مخصص\S* ل\S*)?\s*(?:ال|لل)?مقاول\S* الصغ")
 _NOTHING = re.compile(r"^(neant|rien|لا شي|ﻻ شي|total|sous.total|المجموع|[-_./ x0]*$)")
 
 _MONTHS = [r"janv|\bjan\b|يناير", r"fevr|\bfev\b|فبراير", r"\bmars?\b|مارس", r"\bapril|avril|\bavr\b|ابريل|أبريل", r"\bmai\b|ماي", r"\bjuin\b|يوني",
@@ -409,6 +413,7 @@ class _Reader:
             nature = values.get("nature") or None
             own = [c for c, rx in _CATEGORY if rx.search(normalize_name(nature or ""))]
             period, estimate = values.get("period") or None, values.get("estimate") or None
+            named = {at[f] for f in ("object", "project", "place") if f in at}
             self.items.append(Item(
                 member, page, self.year, own[0] if len(own) == 1 else self.category,
                 values.get("project") or section, obj, nature,
@@ -417,7 +422,8 @@ class _Reader:
                 self.titles[at["estimate"]] or None if estimate else None,
                 period, *(parse_period(period, self.year) if period else (None, None)),
                 self.titles[at["period"]] or None if period else None,
-                values.get("reserved") or next((c for c in filled if _RESERVED.match(c)), None), engine))
+                values.get("reserved") or next((c for i, c in enumerate(row) if c and i not in named and "%" not in c
+                                                 and len(c) < 120 and _RESERVED.match(normalize_name(c))), None), engine))
 
     def _places(self, width: int, engine: str, body: list[list]) -> tuple[dict[str, int], dict[int, list[int]]]:
         """Column number of each field, and the untitled columns that belong to it."""

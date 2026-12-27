@@ -30,5 +30,6 @@ To undo a merge, remove its line there and rerun `silver.build`; new look-alikes
 | GMAU | GRAND MATERIEL ET AMENAGEMENT URBAIN (GMAU) | Short name |
 | SEVOLTA | ELECTRO VOLT AMPERE (SEVOLTA) | Short name |
 | SNCE | STE NOUVELLE DES CONDUITES D'EAU (SNCE) | Short name |
+| GTIC MAROC | GTIC | Short name; same partner (GTR), buyer and kind of works. Added 2026-12-27 |
 
 **Kept apart:** ORTIS MAROC (water tanks for prisons) / OTIS MAROC (lifts); DAHMANE / HACHLAF de Construction et Travaux Divers.

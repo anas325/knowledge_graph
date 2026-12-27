@@ -492,7 +492,7 @@ here may never be published, and one already published is not marked as such.
 | `object`, `nature`, `place`, `procedure` | As printed. When the object of a scanned line could not be read, `object` holds its `nature`. `place` can be a building or a department. The commune is not stored: `tenders/plan_places.py` works it out from buyer, place, project and object when read |
 | `estimate_text`, `estimate`, `estimate_label` | Cell as printed; amount in MAD; column title. Thousands (*Kdhs*) and millions (*MDH*), stated in the cell or the title, are converted. Null amount when the cell holds several amounts, is unreadable, is under 1,000, is a year or a phone number, or is a scanned amount without decimals in a plan where the others have them (its decimal point was probably lost). Tax is stated only if the text or the title says HT or TTC |
 | `period_text`, `month_from`, `month_to`, `period_label` | Cell as printed; first and last month (`YYYY-MM`); column title. The title matters: it can be the month of publication, launch **or bid opening** |
-| `reserved_text` | Whether it is reserved for small firms, as printed: its own column, or "Réservé" typed in any other cell. On scans it can hold other text; silver reads it as yes, no or unknown |
+| `reserved_text` | Whether it is reserved for small firms, as printed: its own column, or a mark such as "Réservé", "PME" or "Non réservé aux PME" typed in another cell (a "30%" mark is not kept: it can be the buyer's yearly quota). On scans it can hold other text; silver reads it as yes, no or unknown |
 | `created_at` | When it was read |
 
 Years 2 and 3 of a plan normally give only object and place. When a zip holds the same plan twice (Word and scan,

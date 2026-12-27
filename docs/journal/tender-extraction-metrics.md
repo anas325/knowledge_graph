@@ -75,3 +75,5 @@ The version goes up when the prompt, the value checks or the OCR text change.
   right and 88 of 93 lines were read. See [open notices and plans](2026-12-25-silver-open-and-planned.md).
 - **Plan lines (`plan-items-v7`, `plan-tables-v4`):** on 11 random scanned pages, checked just before the last fixes, 86 of 89 contracts were found (Arabic 59 of 62)
   and 43 of 48 estimates read, none wrong. 11,006 lines instead of 10,074. See [plan lines that were missed](2026-12-25-plan-lines-missed.md).
+- **Plan lines (`plan-items-v8`):** same 11,006 lines and values as v7, except the small-firms mark: 137 more lines read as reserved and 13 as not
+  reserved, in 32 plans. Not checked on a random sample of scans. See [three gaps](2026-12-27-graph-gaps.md).

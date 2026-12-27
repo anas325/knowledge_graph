@@ -172,7 +172,7 @@ def small_firms(text: str | None) -> bool | None:
     t = _flat(text or "")
     if re.match(r"non\b|لا\b", t) or t == "9":          # 9: the Arabic لا as read on scans
         return False
-    if re.match(r"oui\b|o$|نعم|reserve|pme|tpme", t) or re.search(r"المقاول\S* الصغ", t):
+    if re.match(r"oui\b|o$|نعم|(marches? )?(a )?(reserve|destine)|t?pme|tpe\b|p m e\b|petites? et moyennes?", t) or re.search(r"المقاول\S* الصغ", t):
         return True
     return None
 

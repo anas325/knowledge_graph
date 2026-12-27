@@ -13,3 +13,12 @@ z7x,33015,223,223,repeats,z7x:32990:14,also in the faculty's own plan
 h5r,32464,3,3,small_firms,yes,scan 2026-12-26: yes/no cells do not line up with the rows; the yes is beside this one
 h5r,32464,6,7,category,services,scan 2026-12-26: listed under services (architects)
 h5r,33241,3,3,category,travaux,scan 2026-12-26: listed as works; tracks and water connections
+h5r,32464,1,1,estimate,2000000.00,scan 2026-12-27: amount not read
+h5r,32464,2,2,estimate,1662696.30,scan 2026-12-27: amount not read
+h5r,32464,3,3,estimate,3000000.00,scan 2026-12-27: amount not read
+h5r,32464,4,4,estimate,2000000.00,scan 2026-12-27: amount not read
+h5r,32464,5,5,estimate,700000.00,scan 2026-12-27: amount not read
+h5r,32785,1,3,category,travaux,"scan 2026-12-27: listed as works, under the title Nature du projet"
+h5r,32785,4,4,repeats,h5r:32785:1,the same plan in Arabic on page 2
+h5r,32785,5,5,repeats,h5r:32785:2,the same plan in Arabic on page 2
+h5r,32785,6,6,repeats,h5r:32785:3,the same plan in Arabic on page 2
