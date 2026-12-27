@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-27 | [The benchmark questions answered by Claude subagents](2026-12-27-eval-claude-agents.md) |
 | 2026-12-27 | [A basic eval harness, and the first run](2026-12-27-eval-harness.md) |
 | 2026-12-26 | [Keep every version of a buyer's plan](2026-12-26-plan-versions.md) |
 | 2026-12-26 | [Province and region become nodes](2026-12-26-province-region-nodes.md) |
