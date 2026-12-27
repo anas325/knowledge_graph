@@ -49,6 +49,7 @@ RULES
   first collected on 23 December 2026.
 - Compare deadlines with today; stage "open" is as of the last listing. Results start in December 2022, and older ones may be missing.
 - Company names were matched by rule, not verified. Private building is not covered, and news is not linked to winners yet.
+- A result marked INCOMPLETE or CUT is partial: query the missing part, or tell the user what is missing.
 - If the graph does not hold the answer, say so."""
 
 SCHEMA = """\
@@ -187,7 +188,7 @@ def query_graph(
 
     This is FalkorDB, not Neo4j:
     - For everything in a city, province or region, follow PART_OF*0..4 as above, in one pattern. Never MATCH (place) and then MATCH a path
-      ending at it: that silently returns nothing. Put WITH place between the two.
+      ending at it: rows are lost without an error. Put WITH place between the two.
     - To add amounts up, first reduce to WITH DISTINCT l: a joint bid gives one row per winner.
     - A pattern can walk back over the same relation: partners, (a)-[:WON]->(l)<-[:WON]-(b), need WHERE a <> b.
     - Works still to come: WHERE t.stage = "planned" AND NOT (t)<-[:PLANNED_AS]-().

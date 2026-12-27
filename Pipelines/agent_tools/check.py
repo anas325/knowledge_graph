@@ -113,9 +113,25 @@ async def limits(call) -> None:
     print("\nLimits and errors")
     text = (await call("query_graph", cypher="MATCH (n) RETURN n", limit=200))[0]
     check(f"a huge result is cut and says so ({len(text)} characters)", len(text) <= 20_500 and "CUT:" in text, text[-300:])
-    text = (await call("query_graph", cypher="""MATCH (n:Commune {id: "6141010"}) MATCH (t:Tender)-[:LOCATED_IN]->()-[:PART_OF*0..4]->(n)
-                                                RETURN count(t)"""))[0]
-    check("the query form that loses rows gets a warning", "WARNING" in text, text)
+    check("and says it first", text.startswith("INCOMPLETE:"), text[:200])
+    bad = 'MATCH (n:Commune {id: "6141010"})%s MATCH (t:Tender)-[:LOCATED_IN]->()-[:PART_OF*0..4]->(n) RETURN count(DISTINCT t) AS n'
+    fixed, right = [(await call("query_graph", cypher=bad % x))[0] for x in ("", " WITH n")]
+    check("the query form that loses rows is repaired, and says so", fixed.splitlines()[2] == right.splitlines()[2] != "0"
+          and "silently lost rows" in fixed and "silently lost rows" not in right, fixed)
+    # Two queries an agent wrote on 26 December 2026: right as they were, so no note.
+    for query in ("""MATCH (b:Buyer)-[:ISSUED]->(t:Tender {stage: 'planned'})-[:LOCATED_IN]->(p)-[:PART_OF*0..4]->(:Province {name: 'Berrechid'})
+                     WHERE t.small_firms IS NOT NULL OPTIONAL MATCH (n:Tender)-[:PLANNED_AS]->(t) RETURN t.small_firms, count(DISTINCT t), count(n)""",
+                  """MATCH (b:Buyer)-[i:ISSUED]->(t:Tender)-[:LOCATED_IN]->(p)-[:PART_OF*0..4]->(q) WHERE q.id IN ['6111', '6355'] AND t.stage = 'planned'
+                     MATCH (t)-[:HAS_TYPE]->(s:Sector) RETURN q.name, s.id, count(DISTINCT t)"""):
+        text, error = await call("query_graph", cypher=query)
+        check("no false alarm: " + " ".join(query.split())[:70], not error and "NOTE" not in text, text[-300:])
+    province = """MATCH (b:Buyer)-[i:ISSUED]->(t:Tender)-[:LOCATED_IN]->(p) WHERE t.stage = 'planned' AND p.id IN ['6371', '6355', '6117']
+                  RETURN p.name AS place, t.id, t.title%s ORDER BY place"""
+    text = (await call("query_graph", cypher=province % "", limit=20))[0]
+    check("a cut list names the places left out", "Not shown, by place:" in text and "Mohammadia" in text and "(none shown)" in text, text[-500:])
+    check("tenders without a source are pointed out", "NO SOURCE" in text, text[-500:])
+    text = (await call("query_graph", cypher=province % ", i.source", limit=20))[0]
+    check("and not when the source is there", "NO SOURCE" not in text, text[-500:])
     text = (await call("query_graph", cypher="MATCH (n:Firm) RETURN n"))[0]
     check("an unknown label is pointed out", "Not in this graph: Firm" in text, text)
     for tool, args, words in (("query_graph", {"cypher": "MATCH (n RETURN n"}, "FalkorDB, not Neo4j"), ("explore", {"ref": "gtr"}, "Label:key"),

@@ -20,7 +20,12 @@ which tools earn their place.
 **Result.** `uv run python -m agent_tools.check` passes: answers to questions 17, 18 and 21 equal silver, and names, refusals, limits, log and
 start-up work.
 
-**Limits.** No agent has used the tools yet. The Cypher in the check was written by hand. Sums made by the agent are not checked. A call during
+**After the first real use (same day, from the call log).** A result cut without enough warning cost one answer eight road
+contracts. A cut result now starts with `INCOMPLETE` and names the places left out. `query_graph` runs a query that can lose rows a second time
+with `WITH *` added and returns the full rows, so the warning no longer appears when nothing was lost. Rows without a `source` are pointed out.
+Facts for 10 questions, taken from the documents and the press, are in [fact-lists-2026-12-26.md](../benchmark/fact-lists-2026-12-26.md).
+
+**Limits.** The Cypher in the check was written by hand. Sums made by the agent are not checked. A call during
 the daily rebuild can see an incomplete graph. No winner is linked to news yet.
 
 **To do once the tool set settles:** the PRD's tool table, the data dictionary (call log) and `CLAUDE.md`.

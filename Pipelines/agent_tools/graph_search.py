@@ -10,7 +10,7 @@ An entity is written `Label:key` everywhere, for example `Company:gtr` or `Commu
 import csv
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 from difflib import SequenceMatcher
@@ -125,7 +125,7 @@ def _answer(head: list[str], lines: list[str], total: int, notes: list[str] = ()
     cut = skipped + len(shown) < total
     foot = list(notes)
     if len(shown) < len(lines):
-        foot.append(f"CUT: only {len(shown)} of {total} rows fit. Ask for fewer columns or a narrower search.")
+        foot.append(f"CUT: only {len(shown)} of {total} rows fit.")
     elif cut:
         foot.append(f"CUT: {len(shown)} of {total} rows shown.{' ' + more if more else ''}")
     foot.append(f"(tender data confirmed up to {_index().data_date}; today is {date.today()})")
@@ -564,14 +564,49 @@ def check_query(query: str, params: dict | None = None) -> None:
             raise GraphSearchError(f'"{_short(name, 40)}" is not a parameter name: use letters, digits and _.')
 
 
-def _may_miss_rows(query: str) -> bool:
-    """Two MATCH in a row with a variable-length path: FalkorDB can return nothing, without an error (see _from)."""
-    return any(len(re.findall(r"\bmatch\b", part, re.I)) > 1 and re.search(r"\[[^\]]*\*", part)
-               for part in re.split(r"\bwith\b", _bare(query), flags=re.I))
+def _with_between(query: str) -> str | None:
+    """The query with `WITH *` before every MATCH that follows another, or None when it cannot need it.
+
+    FalkorDB silently finds nothing when a path of variable length ends at a node matched in the MATCH just before (see _from).
+    `WITH *` keeps every variable, so the meaning stays the same."""
+    bare = re.sub(f"{_TEXT}|{_COMMENT}", lambda m: " " * len(m.group()), query, flags=re.S)      # same positions as the query
+    if not re.search(r"\[[^\]]*\*", bare) or re.search(r"\b(?:call|union)\b", bare, re.I):
+        return None
+    spots = [m.start() for m in re.finditer(r"\b(?:optional\s+)?match\b", bare, re.I)][1:]
+    for at in reversed(spots):
+        query = query[:at] + "WITH * " + query[at:]
+    return query if spots else None
 
 
-_MISS = ("WARNING: two MATCH in a row with a variable-length path (*) can silently lose rows in FalkorDB. "
-         "Put WITH between them, or write one pattern, and compare before relying on this.")
+_REPAIRED = ("NOTE: as written, FalkorDB silently lost rows (a path of variable length ending at a node from the MATCH just before). "
+             "These are the full rows, from the same query with WITH * between the two MATCH.")
+_NO_SOURCE = ("NO SOURCE in these rows. Before citing a tender or lot, return i.source from (:Buyer)-[i:ISSUED]->(t:Tender); "
+              "the link cannot always be guessed from the id.")
+_TENDER_ID = re.compile(r"[a-z0-9]{3}:\d+(?::\d+)?(?:#\d+)?")
+
+
+def _same(a: list, b: list) -> bool:
+    return len(a) == len(b) and sorted(map(_value, a)) == sorted(map(_value, b))
+
+
+def _left_out(header: list[str], rows: list, shown: int) -> str:
+    """What the rows not shown are about: counts by place, or else by the column that says it in the fewest values."""
+    places = {n for e in _index().entries if e.label in PLACES for n in (e.name, e.key)}
+    best = None
+    for i, name in enumerate(header):
+        values = [r[i] for r in rows if r[i] is not None]
+        if not values or not all(isinstance(v, str) for v in values) or not 2 <= (kinds := len(set(values))) <= 60:
+            continue
+        # A place first (by name before code), then few values rather than many.
+        rank = (sum(v in places for v in values) < 0.8 * len(values), values[0].isdigit(), kinds)
+        if best is None or rank < best[0]:
+            best = rank, i, name
+    if not best:
+        return ""
+    _, i, name = best
+    lost, seen = Counter(_short(r[i], 60) for r in rows[shown:]), {_short(r[i], 60) for r in rows[:shown]}
+    listed = ", ".join(f"{v} {n}{'' if v in seen else ' (none shown)'}" for v, n in lost.most_common(15))
+    return f" Not shown, by {name}: {listed}{f' and {len(lost) - 15} more' if len(lost) > 15 else ''}."
 
 
 def _hint(message: str) -> str:
@@ -591,21 +626,38 @@ def query_graph(cypher: str, params: dict | None = None, limit: int = 50) -> Res
     check_query(cypher, params)
     try:
         answer = _run(cypher, params)
+        notes = []
+        if safer := _with_between(cypher):
+            try:
+                other = _run(safer, params)
+            except ResponseError:           # the check itself failed: the query as written stands
+                other = answer
+            if not _same(answer.result_set, other.result_set) and not re.search(r"\b(?:limit|skip|rand)\b", _bare(cypher), re.I):
+                answer, notes = other, [_REPAIRED]
+            elif len(other.result_set) > len(answer.result_set):
+                answer, notes = other, [_REPAIRED]
     except RedisError as e:
         if not isinstance(e, ResponseError):
             raise
         raise GraphSearchError(f"{_short(e, 500)}\n{_hint(str(e))}") from e
     except ValueError as e:         # a parameter the client cannot write
         raise GraphSearchError(f"Parameter not accepted: {_short(e, 200)}") from e
-    rows = answer.result_set
-    notes = [_MISS] if _may_miss_rows(cypher) else []
+    rows, header = answer.result_set, [str(h[1]) for h in answer.header]
     if not rows:
         used = set(re.findall(r"[:|]\s*([A-Z]\w*)", _bare(cypher)))
         unknown = used - set(KEYS) - RELATIONS
-        return _answer(["No rows."] + ([f"Not in this graph: {', '.join(sorted(unknown))}." ] if unknown else
-                                       ["Check directions, keys and the exact spelling of values; names are best looked up with find_entity."]), [], 0, notes)
+        return _answer(["No rows."] + ([f"Not in this graph: {', '.join(sorted(unknown))}."] if unknown else
+                                       ["Check directions, keys and the exact spelling of values; names are best looked up with find_entity."]), [], 0)
     lines = [" | ".join(_short(_value(v)).replace("|", "/") for v in row) for row in rows[:limit]]
     if len(rows) >= SERVER_ROWS:
         notes.append(f"The database stopped at {SERVER_ROWS} rows: there may be more.")
-    return _answer([f"{len(rows)} row(s)", " | ".join(str(h[1]) for h in answer.header)], lines, len(rows), notes,
-                   "Raise limit, or aggregate and sort in the query.")
+    if "source" not in _bare(cypher).lower() and any(isinstance(v, str) and _TENDER_ID.fullmatch(v) for v in rows[0]):
+        notes.append(_NO_SOURCE)
+    result = _answer([f"{len(rows)} row(s)", " | ".join(header)], lines, len(rows), notes)
+    if result.cut:
+        # Said first as well as last: an agent once answered from a cut list without saying so.
+        text = result.text.replace(f"{len(rows)} row(s)", f"INCOMPLETE: {result.rows} of {len(rows)} rows shown. See the end for what is missing.", 1)
+        body, _, foot = text.rpartition("\nCUT: ")
+        result.text = (f"{body}\nCUT: {foot.partition(chr(10))[0]}{_left_out(header, rows, result.rows)} Query the missing part "
+                       f"(filter, or fewer columns) or say the list is partial.\n{foot.partition(chr(10))[2]}")
+    return result
