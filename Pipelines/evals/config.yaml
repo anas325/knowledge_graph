@@ -2,6 +2,7 @@
 as_of: 2026-12-26            # the date of the fact lists; the model is told that today is this date
 answer_model: particle-ai/particle-1:free          # chosen in the trial of 2026-12-27, see docs/journal
 judge_model: nvidia/nemotron-3.5-super-vl:free     # a different model from the one that answers
+judge_options: {reasoning: {enabled: false}}   # with thinking on it used all its tokens and gave no verdict
 base_url: https://openrouter.ai/api/v1
 max_tool_calls: 20           # then the model must answer with what it has
 max_tokens: 16000            # per request, thinking included
