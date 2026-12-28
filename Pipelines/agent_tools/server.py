@@ -63,6 +63,8 @@ not_extracted), opening_date, published_at, deadline, estimate_mad, place_name, 
 absent = not stated); planned only: budget_year, month_from, month_to, in_force.
 Lot (results only): amount_mad, amount_status (confirmed, single_reading, rejected, missing), outcome, joint_bid.
 Buyer: name. Company: name. Province, Region: name. Commune: name, kind, province.
+Commune, Province, Region: population, census_year (HCP). Per resident: divide a place's sum, tenders inside it (PART_OF*0..4) included, by its
+population. A city's figure includes its arrondissements: never add levels. Tenders placed only at a province are in no commune's sum.
 Sector id: roads, buildings, water, energy, public_space, education, health, sport_culture, transport_hubs.
 ISSUED, WON, PART_OF (lot), LOCATED_IN, HAS_TYPE and PLANNED_AS carry source, event_date, published_at, last_confirmed."""
 

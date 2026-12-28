@@ -198,7 +198,7 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
            gkg_record_id, gdelt_tone, gdelt_positive, gdelt_negative, gdelt_polarity, word_count})
 (:Company {normalized_name, name, status: "candidate", first_seen, last_seen, tender_key})   # tender_key = silver company_id
 (:Person {normalized_name, name, role})            # public business/government roles only
-(:Commune {id, name, name_ar, kind, province_code, province, region_code, region, verified: true, source})
+(:Commune {id, name, name_ar, kind, province_code, province, region_code, region, population, census_year, verified: true, source})
                                                    # seed; id = HCP code; kind = commune | prefecture_arrondissements | arrondissement
 
 (Feed)-[:PUBLISHED]->(Article)
@@ -206,7 +206,7 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (Article)-[:MENTIONS {confidence, extracted_by: "llm" | "gdelt", extracted_at}]->(Company)
 (Article)-[:MENTIONS_PERSON {extracted_at}]->(Person)
 (Commune)-[:PART_OF]->(Commune)                    # arrondissement -> préfecture d'arrondissements -> city commune
-(Commune)-[:PART_OF]->(Province {id, name, verified: true})-[:PART_OF]->(Region {id, name, verified: true})   # one path up from any place
+(Commune)-[:PART_OF]->(Province {id, name, population, verified: true})-[:PART_OF]->(Region {id, name, population, verified: true})   # one path up from any place
 
 # Tenders (silver/graph.py); all properties in docs/data-dictionary.md
 (:Buyer {id})  (:Tender {id, stage: planned | open | closed | withdrawn | result, outcome, ...})  (:Lot {id, amount_mad, amount_status, ...})

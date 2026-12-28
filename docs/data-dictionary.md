@@ -633,9 +633,9 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `:Article` | `url` | `title`, `published_at`, `language`, `feed_url` (RSS); `analyzed_at` = when the LLM read it; `gkg_record_id`, `gdelt_tone`, `gdelt_positive`, `gdelt_negative`, `gdelt_polarity`, `word_count` (GDELT) |
 | `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen`; `tender_key` = `silver.companies.company_id` when it won a tender |
 | `:Person` | `normalized_name` | `name`, `role`; people in public business or government roles only |
-| `:Commune` | `id` (HCP code) | `name`, `name_ar`, `kind`, `province_code`, `province`, `region_code`, `region`, `verified` (always true), `source` |
-| `:Province` | `id` (HCP code) | `name`, `verified`, `source`; the 75 provinces and préfectures |
-| `:Region` | `id` (HCP code) | `name`, `verified`, `source`; the 12 regions, Casablanca-Settat is `6` |
+| `:Commune` | `id` (HCP code) | `name`, `name_ar`, `kind`, `province_code`, `province`, `region_code`, `region`, `population`, `census_year` (HCP legal population; a city's includes its arrondissements), `verified` (always true), `source` |
+| `:Province` | `id` (HCP code) | `name`, `population` (sum of its communes), `census_year`, `verified`, `source`; the 75 provinces and préfectures |
+| `:Region` | `id` (HCP code) | `name`, `population` (sum of its communes), `census_year`, `verified`, `source`; the 12 regions, Casablanca-Settat is `6` |
 | `:Buyer` | `id` (`silver.buyers.buyer_id`) | `name`, `org_acronyme`, `commune_code`; only buyers with a tender in the graph |
 | `:Tender` | `id` | See below |
 | `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. Results only: an open notice has no lots here |
