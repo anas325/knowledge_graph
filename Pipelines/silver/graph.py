@@ -1,5 +1,5 @@
 """
-Load the tender part of the graph from silver: buyers, tenders, lots, winners, places, types of works, plans.
+Load the tender part of the graph from silver: buyers, tenders, lots, winners, places, types of works, plans, major projects.
 
 The tender part is removed and written again on every run, so the graph always equals silver. Never touched: news (:Article, :Feed,
 :Source, :Person), communes, provinces, regions, and companies that a news article mentions. Everything is read and checked before anything is removed;
@@ -8,6 +8,8 @@ if a run stops half way, run it again.
   (:Buyer)-[:ISSUED]->(:Tender)-[:LOCATED_IN]->(:Commune | :Province | :Region)      the most precise place known, one per tender
   (:Company)-[:WON]->(:Lot)-[:PART_OF]->(:Tender)-[:HAS_TYPE]->(:Sector)
   (:Tender)-[:PLANNED_AS]->(:Tender {stage: "planned"})
+  (:Tender)-[:BELONGS_TO]->(:Project)-[:PART_OF]->(:Project)      only the most precise project; the whole through PART_OF
+  (:Project)-[:LOCATED_IN]->(:Commune | :Province), (:Project)-[:HAS_TYPE]->(:Sector)
 
 Amounts sit on the lot, once, also for joint bids. Totals are computed in PostgreSQL, not here.
 
@@ -40,7 +42,7 @@ from tenders.extract import PROMPT_VERSION
 SECTORS = Path(__file__).parents[1] / "seed" / "sectors.csv"
 PORTAL = "https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseDetailsConsultation&refConsultation={}&orgAcronyme={}"
 BATCH = 500
-OWN_NODES = ("Tender", "Lot", "Buyer")          # only this loader writes them
+OWN_NODES = ("Tender", "Lot", "Buyer", "Project")   # only this loader writes them
 ON_THE_MAP = ("commune", "arrondissement", "prefecture_arrondissements")
 REGION = "6"                                    # Casablanca-Settat: every call and result comes from a search on its provinces
 # Place levels with no single commune or province: linked to the region, with the reason.
@@ -54,6 +56,10 @@ CONFIDENCE = {
     "clear": 0.97,              # 74 of 76 links
     "likely": 0.79,             # 22 of 28 links
     "type": 0.95,               # 4 wrong types on 100 titles
+    # Projects: no error found, on labels that also served to write the patterns. So not 1.0, but the lowest share that
+    # would still give no error in 1 case out of 20.
+    "project clear": 0.99,      # 216 of 216 links
+    "project likely": 0.88,     # 24 of 24 links
 }
 
 
@@ -194,6 +200,26 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
             rels["PLANNED_AS"].append({"from": tid, "to": l["planned_id"], "outcome": l["outcome"], "score": l["score"], "how": l["how"],
                                        "extracted_by": "silver.plan_match",
                                        "confidence": 1.0 if l["how"] == "read by hand" else CONFIDENCE[l["outcome"]], **facts[tid]})
+
+    # --- major projects: seed nodes, and the tenders that belong to them ---
+    for p in q("SELECT * FROM silver.projects ORDER BY project_id"):
+        pid, code = p["project_id"], p["place_code"]
+        nodes["Project"].append({"id": pid, "name": p["name"], "status": p["status"], "owner": p["owner"], "budget_mad": p["budget_mad"],
+                                 "budget_confidence": p["confidence"] if p["budget_mad"] else None, "note": p["note"],
+                                 "source": p["source"], "checked_on": p["checked_on"], "verified": True})
+        fact = {"from": pid, "extracted_by": "seed/projects.csv", "source": p["source"], "last_confirmed": p["checked_on"]}
+        rels["HAS_TYPE Project"].append({**fact, "to": p["sector"]})
+        if p["part_of"]:
+            rels["PART_OF Project"].append({**fact, "to": p["part_of"]})
+        if code:
+            rels["LOCATED_IN Project, Commune" if code in province else "LOCATED_IN Project, Province"].append({**fact, "to": code})
+    for l in q("SELECT * FROM silver.project_links ORDER BY kind, item_key, project_id"):
+        tid = tender_of.get((l["kind"], l["item_key"]))         # a planned contract outside the region is not in the graph
+        if tid and (tid, l["project_id"]) not in done:
+            done.add((tid, l["project_id"]))
+            rels["BELONGS_TO"].append({"from": tid, "to": l["project_id"], "outcome": l["outcome"], "how": l["how"], "evidence": l["evidence"],
+                                       "extracted_by": "silver.project_match",
+                                       "confidence": 1.0 if l["how"] == "read by hand" else CONFIDENCE["project " + l["outcome"]], **facts[tid]})
     return nodes, rels
 
 
@@ -203,6 +229,9 @@ ENDS = {
     "LOCATED_IN Province": (("Tender", "id"), ("Province", "id")), "LOCATED_IN Region": (("Tender", "id"), ("Region", "id")),
     "PART_OF": (("Lot", "id"), ("Tender", "id")), "WON": (("Company", "tender_key"), ("Lot", "id")),
     "HAS_TYPE": (("Tender", "id"), ("Sector", "id")), "PLANNED_AS": (("Tender", "id"), ("Tender", "id")),
+    "BELONGS_TO": (("Tender", "id"), ("Project", "id")), "PART_OF Project": (("Project", "id"), ("Project", "id")),
+    "LOCATED_IN Project, Commune": (("Project", "id"), ("Commune", "id")), "LOCATED_IN Project, Province": (("Project", "id"), ("Province", "id")),
+    "HAS_TYPE Project": (("Project", "id"), ("Sector", "id")),
 }
 
 
@@ -216,7 +245,7 @@ def check_input(graph, nodes: dict, rels: dict) -> None:
     places = {label: {r[0] for r in graph.query(f"MATCH (c:{label}) RETURN c.id").result_set} for label in ("Commune", "Province", "Region")}
     with SECTORS.open(encoding="utf-8") as f:
         ids = {**places, "Sector": {r["sector"] for r in csv.DictReader(f)}}
-    for label, key in (("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Company", "tender_key"), ("Company", "normalized_name")):
+    for label, key in (("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Project", "id"), ("Company", "tender_key"), ("Company", "normalized_name")):
         found = [n[key] for n in nodes[label]]
         if len(found) != len(set(found)):
             raise SystemExit(f"{label}.{key} is not unique: {sorted({x for x in found if found.count(x) > 1})[:5]}")
@@ -243,7 +272,7 @@ def _match_news_companies(graph, companies: list[dict]) -> int:
 
 def load(graph, nodes: dict, rels: dict) -> None:
     check_input(graph, nodes, rels)
-    ensure_unique_constraints(graph, [("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Sector", "id"), ("Company", "normalized_name"),
+    ensure_unique_constraints(graph, [("Tender", "id"), ("Lot", "id"), ("Buyer", "id"), ("Project", "id"), ("Sector", "id"), ("Company", "normalized_name"),
                                       ("Company", "tender_key")])
     for label in OWN_NODES:                     # their relations go with them
         while graph.query(f"MATCH (n:{label}) WITH n LIMIT 5000 DELETE n RETURN count(n)").result_set[0][0]:
@@ -279,9 +308,9 @@ def check(graph, nodes: dict, rels: dict) -> bool:
         rows.append((name, len(rels[name]), one(f"MATCH (:{a})-[r:{name.split()[0]}]->(:{b}) RETURN count(r)")))
     rows.append(("awarded, MAD", round(sum(float(l["amount_mad"] or 0) for l in nodes["Lot"] if l["outcome"] == "awarded")),
                  round(one("MATCH (l:Lot {outcome: 'awarded'}) RETURN sum(l.amount_mad)"))))
-    print(f"\n{'':22}{'silver':>16}{'graph':>16}")
+    print(f"\n{'':30}{'silver':>16}{'graph':>16}")
     for what, want, got in rows:
-        print(f"{what:22}{want:16,}{got:16,}{'' if want == got else '   DIFFERENT'}")
+        print(f"{what:30}{want:16,}{got:16,}{'' if want == got else '   DIFFERENT'}")
     return all(want == got for _, want, got in rows)
 
 

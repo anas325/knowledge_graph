@@ -20,7 +20,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
    `tenders/upcoming.py` collects what is coming next, raw only: works consultations still open for bids in the region (estimate, deadline and place are page text, no OCR or LLM), and buyers' multi-year purchase plans (list for the whole country, files for the region's buyers and the national builders under `plans:` in the config). `tenders/plan_tables.py` reads the plan files (Word, Excel, PDF, scans) into text and tables (`tender_plan_tables`), and `tenders/plan_items.py` turns those into one row per planned contract (`tender_plan_items`) by rules on the French and Arabic column titles, with no LLM. `tenders/plan_places.py` links each planned contract to a seed commune or province when read (buyer first, then the place cell, project and object); nothing is stored. `tenders/plan_links.py` links each stored award or open notice to the planned contract it came from (same buyer, title words, then road, lot, year and amount checks), also when read; a planned contract without a link may still have been published, because results are only a sample.
 
-4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
+4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words), and the major projects of `seed/projects.csv` with the tenders that belong to them (`projects`, `project_links`). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
 
 5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, under `:Province` and `:Region` nodes, with population figures in `census_population`.
 
@@ -84,6 +84,9 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
 │   │   ├── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
 │   │   ├── sectors.csv        # the nine types of works
+│   │   ├── projects.csv       # major projects entered by hand, with the title words that find their tenders; part_of = project inside a project
+│   │   ├── projects.py        # checks projects.csv and counts the tenders of each project; --titles lists them, --check compares with the hand labels
+│   │   ├── project_link_decisions.csv  # tender and project decided to be the same or different
 │   │   ├── award_corrections.csv  # amounts and winners read by eye on the scans; override the extraction in silver
 │   │   ├── company_aliases.csv  # company names decided to be the same or different
 │   │   ├── plan_corrections.csv  # plan lines read by eye: values, rows cut by a page break, repeats
@@ -97,6 +100,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── plan_versions.py   # which plan file replaced which, and each line's dates in force (SCD type 2)
 │   │   ├── plan_match.py      # award or open notice → planned contract, with hand decisions
 │   │   ├── graph.py           # entry point: silver → tender part of the graph (removed and rewritten); --check compares the two
+│   │   ├── project_match.py   # award, open notice or planned contract → major project: hand decision, title, plan link, plan project column
 │   │   ├── work_types.py      # title words → one or more of the nine types of works
 │   │   ├── amounts.py         # amount status: confirmed, single_reading, rejected, missing
 │   │   └── companies.py       # winner name → company key; joint bids → members; look-alikes to approve
@@ -149,6 +153,7 @@ cd Pipelines && uv run python -m silver.graph                   # then the tende
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
+cd Pipelines && uv run python -m seed.projects                 # check the major projects list; --titles to read what it matches, --check for the gate
 cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   # only to regenerate communes.csv from HCP
 
 # Local monitor: what each pipeline wrote, freshness (stale after 48 h), extraction progress and gate
@@ -214,6 +219,9 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (Buyer)-[:ISSUED]->(Tender)-[:LOCATED_IN]->(Commune | Province | Region)   # one per tender, the most precise place known
 (Company)-[:WON]->(Lot)-[:PART_OF]->(Tender)-[:HAS_TYPE]->(Sector)
 (Tender)-[:PLANNED_AS]->(Tender {stage: "planned"})
+(:Project {id, name, status, budget_mad, verified: true})   # seed/projects.csv; budget_mad = press figure, never added to awards
+(Tender)-[:BELONGS_TO {outcome, how, evidence, confidence}]->(Project)-[:PART_OF]->(Project)   # most precise project only; count each tender once
+(Project)-[:LOCATED_IN]->(Commune | Province)      (Project)-[:HAS_TYPE]->(Sector)
 ```
 
 - RSS extraction picks up only articles published by a `:Feed` with no `analyzed_at`, so GDELT-only articles are never sent to the LLM. A URL seen by both pipelines is one `:Article`.

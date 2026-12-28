@@ -72,6 +72,30 @@ async def answers(call, sql) -> None:
     check("GTR is not its own partner", "partners:" in text and "Company:gtr | GTR |" not in text, text)
 
 
+async def projects(call, sql) -> None:
+    print("\nProjects")
+    q = """WITH RECURSIVE up AS (SELECT project_id FROM silver.projects WHERE project_id = '%s'
+               UNION SELECT p.project_id FROM silver.projects p JOIN up ON p.part_of = up.project_id)
+           SELECT count(DISTINCT t.tender_id), sum(l.amount_mad) FROM (SELECT DISTINCT item_key AS tender_id FROM up JOIN silver.project_links
+               USING (project_id) WHERE kind = 'award') t LEFT JOIN silver.lots l ON l.tender_id = t.tender_id AND l.outcome = 'awarded'"""
+    for pid in ("grand-stade-casablanca", "lgv-kenitra-marrakech", "mobilite-casa-nouaceur"):
+        n, total = sql(q % pid)[0]
+        text = (await call("explore", ref=f"Project:{pid}"))[0]
+        check(f"{pid}: {n} results, {total:,.0f} MAD", f"in {n} results" in text and f"{total:,.0f} MAD" in text, text)
+    for name, ref in (("Grand Stade de Casablanca", "Project:grand-stade-casablanca"), ("casa sud", "Project:gare-casa-sud"),
+                      ("LGV Kenitra Marrakech", "Project:lgv-kenitra-marrakech")):
+        text = (await call("find_entity", name=name, kind="project"))[0]
+        check(f"{name} -> {ref}", ref + " " in text.splitlines()[1], text)
+    text = (await call("explore", ref="Project:lgv-kenitra-marrakech", relation="tenders", limit=100))[0]
+    check("a notice for three stations is listed once under the line", len(re.findall(r"^Tender:o8p:1069900 ", text, re.M)) == 1, text)
+    text = (await call("explore", ref="Tender:o8p:1069900", relation="projects"))[0]
+    check("and belongs to the three stations", text.count("Project:gare-") == 3, text)
+    text = (await call("explore", ref="Project:lgv-kenitra-marrakech"))[0]
+    check("a press budget is marked as one", "never add it to awards" in text, text)
+    text = (await call("explore", ref="Province:6111", relation="projects"))[0]
+    check("projects of a province, places inside it included", "Project:grand-stade-casablanca" in text and "Project:rn1-benslimane" in text, text)
+
+
 async def names(call) -> None:
     print("\nNames")
     for name, ref in (("Grands Travaux Routiers", "Company:gtr"), ("Sté GTR SARL", "Company:gtr"), ("طنجة", "Commune:1511010"),
@@ -166,6 +190,7 @@ async def main() -> None:
                 return calls[-1][2:]
 
             await answers(call, lambda query: conn.execute(query, ()).fetchall())
+            await projects(call, lambda query: conn.execute(query, ()).fetchall())
             await names(call)
             await safety(call)
             await limits(call)

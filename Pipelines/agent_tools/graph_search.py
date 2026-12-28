@@ -25,11 +25,12 @@ from seed.match import place_key, skeleton
 from silver.companies import company_key, load_aliases, resolve
 
 KEYS = {"Company": "normalized_name", "Buyer": "id", "Tender": "id", "Lot": "id", "Commune": "id", "Province": "id", "Region": "id",
-        "Sector": "id", "Article": "url", "Person": "normalized_name", "Feed": "url", "Source": "domain"}
-RELATIONS = {"ISSUED", "LOCATED_IN", "PART_OF", "WON", "HAS_TYPE", "PLANNED_AS", "PUBLISHED", "MENTIONS", "MENTIONS_PERSON"}
+        "Sector": "id", "Project": "id", "Article": "url", "Person": "normalized_name", "Feed": "url", "Source": "domain"}
+RELATIONS = {"ISSUED", "LOCATED_IN", "PART_OF", "WON", "HAS_TYPE", "PLANNED_AS", "BELONGS_TO", "PUBLISHED", "MENTIONS", "MENTIONS_PERSON"}
 PLACES = ("Commune", "Province", "Region")
 STAGES = ("planned", "open", "closed", "withdrawn", "result")
-KINDS = {"company": ("Company",), "buyer": ("Buyer",), "place": PLACES, "type": ("Sector",), "tender": ("Tender",)}
+KINDS = {"company": ("Company",), "buyer": ("Buyer",), "place": PLACES, "type": ("Sector",), "project": ("Project",),
+         "tender": ("Tender",)}
 
 TIMEOUT_MS = 10_000
 SERVER_ROWS = 10_000        # FalkorDB stops here by itself (RESULTSET_SIZE)
@@ -152,6 +153,7 @@ class Index:
 
 
 _cached: Index | None = None
+_IN_PROJECT = "(t:Tender)-[:BELONGS_TO]->()-[:PART_OF*0..4]->(n)"      # the tenders of its parts too
 _SMALL = {"de", "d", "du", "des", "la", "le", "les", "l", "et", "a", "au", "aux", "en"}
 
 
@@ -205,6 +207,11 @@ def _index() -> Index:
         known = {key, name, french or name}
         entries.append(Entry("Sector", key, name, f"type of works, {n} tenders", {normalize_name(k) for k in known},
                              {_squash(k) for k in known}))
+    for key, name, status, n in _rows(f"MATCH (p:Project) OPTIONAL MATCH {_IN_PROJECT.replace('(n)', '(p)')} "
+                                      "RETURN p.id, p.name, p.status, count(DISTINCT t)"):
+        known = {name, key.replace("-", " ")}
+        entries.append(Entry("Project", key, name, f"major project, status {status.replace('_', ' ')}, {n} tenders",
+                             {normalize_name(k) for k in known}, {_squash(k) for k in known}))
     for key, title, reference, stage, place, refs in _rows(
             "MATCH (t:Tender) RETURN t.id, t.title, t.reference, t.stage, t.place_name, t.portal_refs"):
         ids = [key, *(refs or []), *(r.split(":")[-1] for r in refs or []), *([reference] if reference else [])]
@@ -301,8 +308,14 @@ VIEWS: dict[str, dict[str, tuple[str, str, str, str]]] = {
                "buyer": ("who issued it", "(n)<-[:ISSUED]-(b:Buyer)", "b", "Buyer"),
                "place": ("where", "(n)-[:LOCATED_IN]->(p)", "p", ""),
                "types": ("types of works", "(n)-[:HAS_TYPE]->(s:Sector)", "s", "Sector"),
+               "projects": ("major projects it belongs to", "(n)-[:BELONGS_TO]->(p:Project)", "p", "Project"),
                "plan": ("planned contract it came from", "(n)-[:PLANNED_AS]->(t:Tender)", "t", "Tender"),
                "notices": ("notices that came from this planned contract", "(n)<-[:PLANNED_AS]-(t:Tender)", "t", "Tender")},
+    "Project": {"tenders": ("tenders of the project, its parts included", _IN_PROJECT, "t", "Tender"),
+                "parts": ("projects inside it", "(n)<-[:PART_OF]-(p:Project)", "p", "Project"),
+                "part_of": ("the project it is part of", "(n)-[:PART_OF]->(p:Project)", "p", "Project"),
+                "place": ("where; none = several places", "(n)-[:LOCATED_IN]->(p)", "p", ""),
+                "types": ("type of works", "(n)-[:HAS_TYPE]->(s:Sector)", "s", "Sector")},
     "Lot": {"winners": ("who won it", "(n)<-[:WON]-(c:Company)", "c", "Company"),
             "tender": ("the tender it belongs to", "(n)-[:PART_OF]->(t:Tender)", "t", "Tender")},
     "Article": {"companies": ("companies it names", "(n)-[:MENTIONS]->(c:Company)", "c", "Company"),
@@ -314,7 +327,9 @@ VIEWS: dict[str, dict[str, tuple[str, str, str, str]]] = {
 for _label in PLACES:
     VIEWS[_label] = {"tenders": ("tenders here, places inside it included", _BELOW, "t", "Tender"),
                      "part_of": ("the place it belongs to", "(n)-[:PART_OF]->(p)", "p", ""),
-                     "inside": ("places directly inside it", "(n)<-[:PART_OF]-(p)", "p", "")}
+                     "inside": ("places directly inside it", "(n)<-[:PART_OF]-(p)", "p", ""),
+                     "projects": ("major projects here, places inside it included", "(m:Project)-[:LOCATED_IN]->()-[:PART_OF*0..4]->(n)",
+                                  "m", "Project")}
 
 # Newest first. Empty dates last: FalkorDB puts them first when sorting downwards.
 _TENDER_ORDER = "coalesce(x.opening_date, x.deadline, x.month_from, toString(x.budget_year), x.published_at, '') DESC, x.id"
@@ -432,6 +447,18 @@ def _company_sum(key: str) -> str | None:
             + (f". {joint} were joint bids, counted here in full although shared" if joint else ""))
 
 
+def _project_sum(key: str, budget: float | None) -> str:
+    tenders, lots, known, total, single = _rows(
+        f"""{_from("Project", _IN_PROJECT)} WITH DISTINCT t WHERE t.stage = "result" OPTIONAL MATCH (t)<-[:PART_OF]-(l:Lot {{outcome: "awarded"}})
+            RETURN count(DISTINCT t), count(l), count(l.amount_mad), sum(l.amount_mad),
+                   toInteger(sum(CASE WHEN l.amount_status = "single_reading" THEN 1 ELSE 0 END))""", key=key)[0]
+    text = (f"Awarded: {_mad(total or 0)} over the {known} awarded lots with an amount, of {lots}, in {tenders} results (each counted once, "
+            f"parts included; {single} read only once).") if tenders else "No result yet in the collected tenders."
+    if budget:
+        text += f" budget_mad ({_mad(budget)}) is a figure from the press or the owner: never add it to awards or to another project's budget."
+    return text + " Only tenders of the public portal: other contracts of the project may exist."
+
+
 def explore(ref: str, relation: str | None = None, stage: str | None = None, limit: int = 20, offset: int = 0) -> Result:
     """Without `relation`: the node's facts and what it is linked to. With it: the neighbours, page by page."""
     if stage is not None and stage not in STAGES:
@@ -463,6 +490,8 @@ def explore(ref: str, relation: str | None = None, stage: str | None = None, lim
     head.append("Facts: " + _short("; ".join(f"{k} = {_value(v)}" for k, v in sorted(node.properties.items()) if k not in skip), 1500))
     if label == "Company" and (won := _company_sum(key)):
         head.append(won)
+    if label == "Project":
+        head.append(_project_sum(key, node.properties.get("budget_mad")))
     lines = []
     for name, view in views.items():
         total, by_stage = _count(label, view, key, stage)
@@ -477,7 +506,7 @@ def explore(ref: str, relation: str | None = None, stage: str | None = None, lim
 
 # --- how two nodes are linked ---------------------------------------------------------
 
-_PATH_RELATIONS = ["WON", "PART_OF", "ISSUED", "PLANNED_AS", "MENTIONS"]
+_PATH_RELATIONS = ["WON", "PART_OF", "ISSUED", "PLANNED_AS", "BELONGS_TO", "MENTIONS"]
 _THROUGH = {"places": "LOCATED_IN", "types": "HAS_TYPE"}
 _PLAIN = ("Lot", "Tender")      # steps on the way; what matters is the buyer, company or place in between
 

@@ -33,6 +33,8 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-28 | [Tenders linked to major projects](2026-12-28-project-links.md) |
+| 2026-12-28 | [A list of major projects, entered by hand](2026-12-28-major-projects-list.md) |
 | 2026-12-28 | [The other 20 benchmark questions, web only, against the graph](2026-12-28-eval-web-20.md) |
 | 2026-12-28 | [The other 20 benchmark questions, graph only](2026-12-28-eval-graph-20.md) |
 | 2026-12-28 | [Read the portal's small-firms field](2026-12-28-small-firms-field.md) |

@@ -24,6 +24,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.build` | silver |
 | [Clean open notices and plans](#silver-open-notices-and-plans) | `silver.*` (6 tables) | Open notices, planned contracts, plus the correction files | `silver.build` | silver |
 | [Types of works](#silverwork_types) | `silver.work_types` | Words of the titles in the clean tables | `silver.build` | silver |
+| [Projects and their tenders](#silverprojects-silverproject_links) | `silver.projects`, `silver.project_links` | `seed/projects.csv`, titles and plan links, plus the decisions file | `silver.build` | silver |
 | [Open notices](#tender_open_raw) | `tender_open_raw` | Tender portal, consultations still open for bids | `tenders.upcoming` | raw |
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
@@ -35,7 +36,8 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Communes](#seedcommunescsv) | `seed/communes.csv` | HCP 2024 census, legal population | `seed.build_communes` | seed |
 | [Place aliases](#seedplace_aliasescsv), [facilities](#seedfacility_aliasescsv) | `seed/*_aliases.csv` | Entered by hand | by hand | seed |
 | [List of types of works](#seedsectorscsv) | `seed/sectors.csv` | Decided by hand | by hand | seed |
-| [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv), [plan corrections](#seedplan_correctionscsv), [plan links](#seedplan_link_decisionscsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv`, `seed/plan_corrections.csv`, `seed/plan_link_decisions.csv` | Read on the scans; decided by hand | by hand | seed |
+| [Major projects](#seedprojectscsv) | `seed/projects.csv` | Portal notices and press, entered by hand | by hand | seed |
+| [Award corrections](#seedaward_correctionscsv), [company aliases](#seedcompany_aliasescsv), [plan corrections](#seedplan_correctionscsv), [plan links](#seedplan_link_decisionscsv), [project links](#seedproject_link_decisionscsv) | `seed/award_corrections.csv`, `seed/company_aliases.csv`, `seed/plan_corrections.csv`, `seed/plan_link_decisions.csv`, `seed/project_link_decisions.csv` | Read on the scans; decided by hand | by hand | seed |
 | [Graph](#graph-falkordb) | FalkorDB | The above | `rss`, `gdelt`, `seed.load`, `silver.graph` | derived |
 
 **Kinds.** *Raw*: as published, append-only (a trigger rejects updates). *Derived*: computed from raw, also
@@ -389,6 +391,23 @@ several types, so do not add amounts across types. An item without a row has no 
 | `sector` | -> `seed/sectors.csv` |
 | `word` | The word of the title, without accents, that gave the type |
 
+### silver.projects, silver.project_links
+
+`projects` is `seed/projects.csv` with an empty status written `unknown`. Its `confidence` is that of the CSV line, and `budget_mad` is a press
+figure: never add it to awards, nor a part's budget to that of the whole.
+
+`project_links` says which tenders belong to which project (`silver/project_match.py`, no LLM). A tender can have several projects, and a tender
+without a row may still belong to a project that is not listed. Only the most precise projects are stored: add the tenders of the parts
+(`projects.part_of`) to those of the whole, and count each tender once.
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `item_key` | As in `silver.work_types`; also any planned contract that a notice is linked to |
+| `project_id` | -> `silver.projects` |
+| `outcome` | `clear`, or `likely` when the evidence is indirect |
+| `how` | `read by hand` (`seed/project_link_decisions.csv`), `title`, `plan link` (its notice or planned contract names the project), `plan project` (only the project column of the plan names it) |
+| `evidence` | The words that name the project, or the key of the linked notice or planned contract |
+
 ## PostgreSQL: what is coming next
 
 Scope: works still open for bids in Casablanca-Settat, and the purchase plans of the region's buyers plus the
@@ -570,6 +589,27 @@ The nine types of works. Will become the `:Sector` nodes of the graph.
 | `sector` | Stable ID |
 | `name`, `name_fr` | Name in English and French |
 
+### seed/projects.csv
+
+Known major projects, entered by hand, with the words that find their tenders. `uv run python -m seed.projects` checks the file and
+counts what each project matches; `--titles` lists them and `--check` compares with the titles labelled by hand. Loaded into
+`silver.projects` and as `:Project` nodes.
+
+| Column | Meaning |
+| --- | --- |
+| `project_id` | Stable ID |
+| `name` | Name in French |
+| `part_of` | The project that contains this one (a station of the high-speed line); empty = none |
+| `sector` | -> `seed/sectors.csv` |
+| `code` | HCP code of the commune, or of the province; empty = several places, or not known |
+| `owner` | Who builds or buys it; empty = not checked |
+| `status` | `announced`, `in_progress` (contracts awarded or open recently, or the source says so), `completed`, `paused`; empty = not checked |
+| `budget_mad` | Announced total from the press, not a contract amount: never add it to `silver.lots` |
+| `match`, `exclude` | Regular expressions on `project_key(title)`: no accents, capitals, punctuation or small words (de, du, la, a...), roads as `rr320`, `oulad` and `zemamra` spelled one way. Empty `match` = no tender expected on the portal |
+| `confidence` | `high`, or `medium` when the grouping, place or figures are partly inferred |
+| `source` | `portal <tender or notice id>`, or a link |
+| `checked_on`, `note` | When it was checked, and what to know |
+
 ### seed/award_corrections.csv
 
 Values read by eye on the scan. They replace what was extracted, in silver only.
@@ -612,6 +652,30 @@ Links between a notice and a planned contract decided by reading both texts.
 | `decision` | `same` links them; `different` rules the line out |
 | `note` | Why |
 
+### seed/project_link_decisions.csv
+
+Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build.
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `item_key` | As in `silver.project_links` |
+| `project_id` | -> `seed/projects.csv` |
+| `decision` | `same` links them, and replaces what the rules say for this tender; `different` rules the project out |
+| `note` | Why |
+
+### docs/journal/2026-12-28-project-links-readings.csv
+
+927 titles labelled by hand with their projects, used by `seed.projects --check`.
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `item_key`, `title` | The tender; for a planned contract, project column and object |
+| `amount_m_mad` | Awarded or estimated, millions |
+| `drawn_as` | `matched` by the first patterns, `near` (shares a word with a project), `big` (other results and open notices of 10M MAD or more), `random`; `known` (seen before, not drawn); `fresh` (read after the patterns were written) |
+| `projects` | Project ids separated by spaces; empty = none of the listed ones |
+| `certain` | `no` = the title does not settle it; left out of the measure |
+| `note` | Why |
+
 ### docs/journal/2026-12-23-unseen-notices-readings.csv
 
 60 results read by hand from the scans, used by `tenders.check`.
@@ -623,7 +687,7 @@ Links between a notice and a planned contract decided by reading both texts.
 
 ## Graph (FalkorDB)
 
-Holds entities and relations, no article text. News and communes are added to; the tender part (`:Buyer`, `:Tender`, `:Lot` and their
+Holds entities and relations, no article text. News and communes are added to; the tender part (`:Buyer`, `:Tender`, `:Lot`, `:Project` and their
 relations) is removed and rewritten from silver by `silver.graph`, so never edit it. Compute totals in PostgreSQL.
 
 | Node | Key | Properties |
@@ -640,6 +704,7 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `:Tender` | `id` | See below |
 | `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. Results only: an open notice has no lots here |
 | `:Sector` | `id` | `name`, `name_fr`, `verified`; the types of works in `seed/sectors.csv` |
+| `:Project` | `id` (`silver.projects.project_id`) | `name`, `status`, `owner`, `budget_mad` (press figure) with `budget_confidence`, `note`, `source`, `checked_on`, `verified` (always true) |
 
 **`:Tender`** holds awards, open notices and planned contracts. `id` is `silver.tenders.tender_id`, `silver.open_notices.notice_id` or
 `silver.planned_contracts.planned_id`. A call for bids whose result is published is one node, under the result's `tender_id`.
@@ -666,11 +731,16 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `(:Company)-[:WON]->(:Lot)` | Won it, alone or in a joint bid | `winner_printed`, `joint_bid`, `group_size` |
 | `(:Tender)-[:HAS_TYPE]->(:Sector)` | Type of works; may have several | `word` that gave the type |
 | `(:Tender)-[:PLANNED_AS]->(:Tender)` | The planned contract it came from | `outcome` (`clear` or `likely`), `score`, `how` |
+| `(:Tender)-[:BELONGS_TO]->(:Project)` | Part of this major project; may have several, the most precise ones only. For everything in a project: `-[:BELONGS_TO]->()-[:PART_OF*0..4]->(:Project)`, each tender once | `outcome` (`clear` or `likely`), `how`, `evidence` |
 
-These six share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
+These seven share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
 `last_confirmed` and `confidence`. Confidence is the share found right in hand checks (`CONFIDENCE` in `silver/graph.py`), 1.0 for the
 buyer as published and for links read by hand; it is missing where nothing was measured (`LOCATED_IN`, `PART_OF`). On `WON` it is about
-the winner; for the amount read the lot's `amount_status`.
+the winner; for the amount read the lot's `amount_status`. On `BELONGS_TO` it is a cautious figure (0.99 clear, 0.88 likely): no error was
+found, but the labels also served to write the patterns.
+
+Projects also have `(:Project)-[:PART_OF]->(:Project)`, `(:Project)-[:LOCATED_IN]->(:Commune)` or `(:Province)` (none when in several places)
+and `(:Project)-[:HAS_TYPE]->(:Sector)`, from `seed/projects.csv`, with `source`, `extracted_by` and `last_confirmed`.
 
 News and communes:
 

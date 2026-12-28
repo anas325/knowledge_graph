@@ -1,18 +1,13 @@
 # Data sources to add
 
-**Status:** not started (listed 2026-12-23). Links for the sources already in the PRD are in `docs/PRD.md`, "Data
+**Status:** tender portal done, the rest not started (listed 2026-12-23, updated 2026-12-28). Links for the sources already in the PRD are in `docs/PRD.md`, "Data
 sources". Sources marked (new) are not in the PRD: their access, cost and terms are **unchecked**, so check those
 before building anything. Add a source only if it helps answer one of the 30 business questions.
 
 ## First
 
-- **Tender portal, open notices and buyers' three-year plans:** what is coming next; today only results are stored.
-- **Tender portal, cancellations and older results:** failed tenders, and the 12-24 months of history that
-  milestone 5 needs.
 - **Company register, OMPIC / DirectInfo (new):** official names and registration numbers, to merge spelling variants
   and separate similar names. Detailed records may be paid. Store companies only, no private individuals.
-- **30-50 major projects, entered by hand:** links the lots of one project (Grand Stade de Casablanca, Tessema
-  stadium). Seed CSV in Git.
 
 ## Next
 
@@ -34,3 +29,15 @@ before building anything. Add a source only if it helps answer one of the 30 bus
 ## Later
 
 - More news feeds, the Official Bulletin, Casablanca exchange data. Matching news to companies and places comes first.
+
+## Done
+
+- **Major projects, entered by hand:** 51 projects in `Pipelines/seed/projects.csv`, linked to their tenders in silver and the graph.
+  Big tenders outside the list are in `big-tenders-without-project.md`.
+- **Tender portal, open notices and buyers' plans:** collected by `tenders/upcoming.py`. Plans from before 2026 are in
+  `older-plans.md`.
+- **Tender portal, older results:** every result on display is stored, December 2022 to December 2026 (1,485 notices on
+  2026-12-28), more than the 12-24 months milestone 5 needs. 2023 has about 18 tenders a month against 36 in 2026: real
+  growth, or older notices no longer on display; not known which.
+- **Tender portal, failed tenders:** 208 unsuccessful and 8 cancelled, from the result notices. Not checked: whether the
+  portal also lists cancellations separately.

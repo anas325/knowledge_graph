@@ -451,3 +451,30 @@ CREATE TABLE IF NOT EXISTS silver.work_types (
     word        text NOT NULL,          -- the word of the title that gave the type
     PRIMARY KEY (kind, item_key, sector)
 );
+
+-- Known major projects (seed/projects.csv) and the tenders that belong to them (silver/project_match.py).
+CREATE TABLE IF NOT EXISTS silver.projects (
+    project_id  text PRIMARY KEY,
+    name        text NOT NULL,
+    part_of     text REFERENCES silver.projects,    -- the project that contains this one
+    sector      text NOT NULL,          -- seed/sectors.csv
+    place_code  text,                   -- HCP code of a commune or province; NULL = several places
+    owner       text,
+    status      text NOT NULL,          -- announced | in_progress | completed | paused | unknown
+    budget_mad  numeric,                -- figure given by the source: never add it to awards or to the budget of the whole
+    confidence  text,
+    source      text NOT NULL,
+    checked_on  text NOT NULL,
+    note        text
+);
+
+-- Several projects per tender are possible. Only the most precise ones: the whole is reached through part_of.
+CREATE TABLE IF NOT EXISTS silver.project_links (
+    kind        text NOT NULL,          -- award | open | planned
+    item_key    text NOT NULL,          -- silver.tenders.tender_id | open_notices.notice_id | planned_contracts.planned_id
+    project_id  text NOT NULL REFERENCES silver.projects,
+    outcome     text NOT NULL,          -- clear | likely
+    how         text NOT NULL,          -- read by hand | title | plan link | plan project
+    evidence    text NOT NULL,          -- words that name the project, or the key of the linked notice or planned contract
+    PRIMARY KEY (kind, item_key, project_id)
+);
