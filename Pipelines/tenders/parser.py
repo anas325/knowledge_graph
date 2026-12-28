@@ -182,6 +182,16 @@ def card_text(card_html: str) -> str:
     return _text(BeautifulSoup(card_html, "html.parser"))
 
 
+def small_firms(detail_html: str) -> bool | None:
+    """The consultation page's yes/no "Réservé à la TPE et PME..." field; None when the page has none or leaves
+    it blank, as result notices do. Fields are numbered per page, so it is found by its title."""
+    title = re.search(r'id="([^"]+_ctl\d+)_titre">[^<]*TPE et PME', detail_html)
+    if not title:
+        return None
+    value = re.search(rf'id="{title.group(1)}_labelReferentielRadio"[^>]*>\s*(Oui|Non)\s*<', detail_html)
+    return value.group(1) == "Oui" if value else None
+
+
 def lots_popup(detail_html: str) -> str | None:
     """Path of the lots popup, when the consultation is split into lots."""
     m = re.search(r"popUp\('(index\.php\?page=commun\.PopUpDetailLots[^']+)'", detail_html)

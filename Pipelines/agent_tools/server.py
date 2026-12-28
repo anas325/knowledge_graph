@@ -59,8 +59,8 @@ One read-only query. Return named columns and the source, not whole nodes. Keys:
 (:Tender)-[:PLANNED_AS]->(:Tender {stage: "planned"}): a notice and the planned contract it came from.
 (:Commune)-[:PART_OF]->(:Commune)-[:PART_OF]->(:Province)-[:PART_OF]->(:Region): arrondissements are inside the city commune.
 Tender: title, stage (planned, open, closed, withdrawn, result), outcome (results only: awarded, unsuccessful, cancelled, unclear,
-not_extracted), opening_date, published_at, deadline, estimate_mad, place_name, reference, procedure; planned only: budget_year, month_from,
-month_to, small_firms, in_force.
+not_extracted), opening_date, published_at, deadline, estimate_mad, place_name, reference, procedure, small_firms (reserved for small firms: planned contracts and calls for bids;
+absent = not stated); planned only: budget_year, month_from, month_to, in_force.
 Lot (results only): amount_mad, amount_status (confirmed, single_reading, rejected, missing), outcome, joint_bid.
 Buyer: name. Company: name. Province, Region: name. Commune: name, kind, province.
 Sector id: roads, buildings, water, energy, public_space, education, health, sport_culture, transport_hubs.

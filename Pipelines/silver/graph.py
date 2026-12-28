@@ -106,7 +106,7 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
 
     def call(o: dict) -> dict:
         return {"estimate_mad": o["estimate_mad"], "estimate_rule": o["estimate_rule"], "deadline": o["deadline"],
-                "first_deadline": o["first_deadline"]}
+                "first_deadline": o["first_deadline"], "small_firms": o["small_firms"]}
 
     # --- results ---
     for t in q("""SELECT t.*, n.refs, n.source, n.first_seen, n.last_confirmed FROM silver.tenders t JOIN (

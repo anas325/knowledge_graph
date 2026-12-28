@@ -16,7 +16,7 @@ from seed.match import Match, match_commune
 from silver import plan_lines as rules
 from silver import plan_versions as versions
 from silver.awards import _same_title
-from tenders.parser import detail_title, parse_list_page, parse_lots, parse_open_card, parse_plan_list
+from tenders.parser import detail_title, parse_list_page, parse_lots, parse_open_card, parse_plan_list, small_firms
 from tenders.plan_items import VERSION as ITEMS_VERSION
 from tenders.plan_links import Notice, Planned, _provinces, buyer_key
 from tenders.plan_places import buyer_area, plan_place
@@ -102,7 +102,7 @@ def open_rows(conn, buyers: Buyers, tenders: list[tuple], out: dict[str, list]) 
             key, buyer_id, card.reference, title, card.procedure, status, online and online.date(), facts.deadline,
             parse_open_card(rows[0][0]).deadline, estimate,
             None if not estimate else "notice" if facts.estimate_mad else "sum_of_lots",
-            *_place(open_place(card, title)), card.places, result, first_seen, last_seen))
+            *_place(open_place(card, title)), card.places, result, first_seen, last_seen, small_firms(detail)))
         out["open_lots"] += [(key, i, l.title, l.category, l.estimate_mad) for i, l in enumerate(lots, 1)]
         found.append((key, Notice("open", org, ref, card.buyer, title, online and online.date(), _provinces(card.places), estimate)))
     return found

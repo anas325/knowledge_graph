@@ -312,6 +312,7 @@ One row per consultation, from its newest version.
 | `place_*` | As in `silver.tenders` |
 | `tender_id` | -> `silver.tenders`, once its result is published |
 | `first_seen`, `last_seen` | When our collector listed it |
+| `small_firms` | Reserved for small firms, cooperatives and auto-entrepreneurs: the consultation page's yes/no field, newest version; empty = no field or left blank |
 
 `silver.open_lots`: one row per lot of a notice (`notice_id`, `lot_no`, `title`, `category`, `estimate_mad`).
 
@@ -402,7 +403,7 @@ current.
 | --- | --- |
 | `org_acronyme`, `ref_consultation`, `fingerprint` | Primary key; `fingerprint` is a hash of the card's visible text |
 | `list_html` | The card: reference, object, buyer, place, deadline, estimate, deposit |
-| `detail_html` | The detail page |
+| `detail_html` | The detail page; holds the publication date and the small-firms yes/no field |
 | `lots_html` | The lots popup, for notices split into lots; otherwise null |
 | `fetched_at` | When we stored this version |
 
@@ -652,7 +653,8 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `province_code` | HCP code of the province, whether the place is a commune or a province |
 | `deadline`, `first_deadline`, `estimate_mad`, `estimate_rule` | From the call for bids; for planned contracts `estimate_mad` with `estimate_status` |
 | `opening_date`, `first_published`, `is_construction` | Results only |
-| `budget_year`, `month_from`, `month_to`, `month_kind`, `project`, `category`, `small_firms`, `scanned` | Planned contracts only |
+| `small_firms` | Reserved for small firms: from the plan line or the call for bids; absent = not stated |
+| `budget_year`, `month_from`, `month_to`, `month_kind`, `project`, `category`, `scanned` | Planned contracts only |
 | `in_force` | Planned contracts only: false when a newer plan dropped the line (kept because a notice is linked to it) |
 | `title`, `reference`, `procedure`, `published_at` | As in silver |
 

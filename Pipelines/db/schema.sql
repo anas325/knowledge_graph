@@ -356,6 +356,9 @@ CREATE TABLE IF NOT EXISTS silver.open_notices (
     last_seen      timestamptz
 );
 
+ALTER TABLE silver.open_notices
+    ADD COLUMN IF NOT EXISTS small_firms boolean;   -- the consultation page's yes/no field; NULL = not stated
+
 CREATE TABLE IF NOT EXISTS silver.open_lots (
     notice_id    text    NOT NULL REFERENCES silver.open_notices,
     lot_no       integer NOT NULL,

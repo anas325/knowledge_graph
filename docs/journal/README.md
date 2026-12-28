@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-28 | [Read the portal's small-firms field](2026-12-28-small-firms-field.md) |
 | 2026-12-27 | [Fix three gaps the benchmark showed](2026-12-27-graph-gaps.md) |
 | 2026-12-27 | [The benchmark questions answered by Claude subagents](2026-12-27-eval-claude-agents.md) |
 | 2026-12-27 | [A basic eval harness, and the first run](2026-12-27-eval-harness.md) |
