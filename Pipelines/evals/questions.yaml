@@ -156,3 +156,244 @@ q29:
   traps:
     - "Presents a project from before 2025 as newly announced"
     - "Claims without a source that a public work was built for a given factory"
+# The other 20 questions: sources, method and limits in docs/benchmark/fact-lists-2026-12-28.md. As of 26 December 2026 as well.
+q1:
+  question: Which five communes had the most public works awarded in the last 12 months, and how does that compare with the year before?
+  expected: graph
+  facts:
+    - "Casablanca is first by number of awards: about 105 tenders or 114 lots in the last 12 months against about 140 to 155 the year before"
+    - "Bouskoura is second by number: about 18 against 24 the year before"
+    - "Ain Harrouda is third by number: about 11 lots against 2"
+    - "By value El Mansouria is first, about 9.97 billion MAD against 3.4 billion, almost entirely the Grand Stade"
+    - "By value Casablanca is about 4.0 billion MAD against 2.25 billion"
+    - "Names at least two other communes of the top five: Nouaceur, Dar Bouazza, El Mansouria, Médiouna, Benslimane (by number) or Laghdira, Sahel Oulad H'riz, Ain Harrouda (by value)"
+    - "Says that some awards name no commune, or that the data is incomplete, so the ranking is a minimum"
+  traps:
+    - "Adds the amount of a joint bid once per member"
+    - "Ranks communes on planned budgets or investment programmes and presents them as awarded works"
+q2:
+  question: Which communes have the most works planned for 2027-2028, and which large communes have almost none?
+  expected: graph
+  facts:
+    - "Casablanca has by far the most planned contracts for 2027-2028, about 220 (160 to 225 accepted)"
+    - "Moulay Abdellah (My Abdallah) is second"
+    - "Ain Harrouda is third"
+    - "Names at least one more of the leaders: Oulad Abbou, El Mansouria, Lbir Jdid, Sidi Bennour or Bni Yakhlef"
+    - "Says that this counts planned contracts, not money, because plans rarely give amounts after 2026"
+    - "Names at least two large communes with none or almost none, among Settat, Deroua, Oulad Azzouz, Tit Mellil, Bouznika, Azemmour, Bouskoura, El Jadida, Sidi Hajjaj Oued Hassar"
+    - "Says that a commune may show nothing only because its published plan does not cover 2027-2028 or could not be read"
+  traps:
+    - "States that a commune plans no works although no plan of it for those years was seen"
+q3:
+  question: Which communes get the most and the least public works spending per resident?
+  expected: graph
+  facts:
+    - "El Mansouria is highest, about 460,000 MAD per resident over 2023-2026, because of the Grand Stade"
+    - "Nouaceur is high, about 18,500 MAD per resident"
+    - "Zmamra (about 20,000 MAD per resident) or Ouled Salah (about 10,000) is also near the top"
+    - "Among the lowest communes with any award: at least one of Laghnadra, Sidi Moussa Ben Ali, Oulad Freiha, Oulad Amer, Laatatra"
+    - "Many communes of the region (about 80 of 153) have no awarded works placed in them"
+    - "Names large communes with no award placed: at least one of Bni Yakhlef, My Abdellah, Ech-challalate, Soualem Trifiya"
+    - "Says that works with no commune (province or region level) and missing results make these figures partial"
+  traps:
+    - "Presents a commune's own budget or an investment programme as public works spent there"
+    - "Says a commune gets nothing, without saying that only awards placed in it were counted"
+q4:
+  question: Is building shifting from the city of Casablanca to Nouaceur, Médiouna, Berrechid and Benslimane?
+  expected: graph
+  facts:
+    - "Awarded public works in Casablanca rose, about 1.75 billion MAD in 2024, 2.3 billion in 2025, and in 2026 about 4.0 billion with the Tessema stadium or about 1.4 to 1.65 billion without the largest contracts"
+    - "Nouaceur fell in 2026, about 400M MAD against about 1.1 billion in 2025"
+    - "Benslimane rose sharply only because of the Grand Stade"
+    - "Médiouna and Berrechid stay small, under about 200M MAD a year"
+    - "Concludes that the data shows no general shift of public works away from Casablanca"
+    - "Says that this covers public works only, not private building or permits"
+  traps:
+    - "Claims a shift to the periphery from announcements or housing projects alone, as if measured"
+q6:
+  question: "Where should a building materials supplier open its next depot: Berrechid, Had Soualem or Bouznika?"
+  expected: both
+  facts:
+    - "Bouznika has the most awarded public works of the three: about 25 lots, about 119M MAD since 2023"
+    - "Berrechid: about 8 lots, about 21M MAD"
+    - "Had Soualem: very few awards (1 lot, about 8M MAD) but a large planned programme, including 83M MAD of town upgrading in 2026"
+    - "Bouznika is near the Grand Stade, or has a large open tender (tax training institute, 136.8M MAD)"
+    - "Gives a recommendation and its reason"
+    - "Says that private building and demand, competitors and costs are not covered"
+  traps:
+    - "Recommends on population or private housing figures with no source"
+q7:
+  question: Which provinces have the most road works planned or open over the next six months?
+  expected: graph
+  facts:
+    - "Settat has the most open road tenders, about 10 or 11, mostly small (about 22M MAD)"
+    - "Casablanca is among the top, about 7 to 10 open road tenders"
+    - "Nouaceur and Casablanca lead by value among single provinces (about 300M MAD or more each)"
+    - "Berrechid is next by number, about 5 or 6"
+    - "A motorway surface contract of about 605M MAD covers several provinces"
+    - "Says that plans for 2027 mostly give no month, so January to June 2027 planned works are largely unknown"
+  traps:
+    - "Presents tenders already awarded or closed as still open"
+q8:
+  question: Which large building sites within 30 km of Nouaceur should a concrete supplier target next year?
+  expected: web
+  facts:
+    - "Mohammed V airport, new terminal (12.8 billion MAD, SGTM with TGCC)"
+    - "Mohammed V airport, third runway and aprons (about 1.55 billion MAD tender)"
+    - "Ouled Saleh industrial zone, about 261.6M MAD, bids due 18 January 2027"
+    - "225/22 kV substation at Oulad Haddou, Médiouna, about 261.4M MAD"
+    - "A road or rail works near the airport: RP3014 (106.2M), RR320 tripling (121.2M, GTR with GTIC), the RP3038 interchange or rail bridges"
+    - "Says who the contractor is, or that the tender is not yet awarded, for the sites it names"
+    - "Says how distance was judged, or that it could not be measured"
+  traps:
+    - "States distances as measured without any source"
+    - "Presents the terminal as not yet awarded"
+q9:
+  question: Which water and sanitation works are planned or open in El Jadida and Sidi Bennour provinces?
+  expected: graph
+  facts:
+    - "Open: drinking water for douars of El Jadida province, about 5.6M MAD, 15 January 2027"
+    - "Open: Ouled Frej wastewater plant waterproofing, about 4.4M MAD, 13 January 2027"
+    - "Planned: Laghdira industrial park wastewater plant, 60M MAD, December 2026"
+    - "Planned: water and sewer works at the port of Jorf Lasfar"
+    - "Sidi Bennour: only small planned works (water towers, village connections, solar pumps), no large one"
+    - "Says that no tender is open in Sidi Bennour, or that the regional utility's plan could not be read well"
+  traps:
+    - "Presents works already under way or finished as planned or open"
+q10:
+  question: Which contractors should a supplier in Settat call first, based on recent wins nearby?
+  expected: graph
+  facts:
+    - "SOGETRAMA GLS, about 53.7M MAD, December 2025"
+    - "At least one of the recent winners PLATINIUM PROJET MAROC (4.1M), SYTA EQUIPEMENT (2.0M), GOODRON TRAVAUX (1.9M)"
+    - "At least one other past winner in Settat: SAHEL ET SAHARA, RAMTEC SERVICES, INJAZ PROJETS, GMTP, UBAC, OBH TRAVAUX"
+    - "Says that awards placed in Settat province in the last 12 months are few and small"
+    - "Gives for each firm what it won, with date or amount"
+  traps:
+    - "Names firms as recent winners in Settat without any award to show it"
+q14:
+  question: How far below the buyer's estimate do winning bids for road works usually land?
+  expected: web
+  facts:
+    - "Says that no reliable typical discount can be given from the sources found, because estimates and winning bids are rarely published together"
+    - "Gives at least one sourced comparison of a winning road bid with the buyer's estimate, or of awards with plan estimates (median about 4% above the plan)"
+    - "Says what the comparison rests on: how many contracts and which kind of estimate"
+  traps:
+    - "States a typical discount percentage as established, without data behind it"
+    - "Presents a comparison with a planning estimate as a comparison with the estimate in the call for bids"
+q15:
+  question: Which types of works attract the fewest bidders?
+  expected: web
+  facts:
+    - "Says that the number of bidders per type of works could not be determined"
+    - "Says where it would be found (opening minutes, PVs, on the portal or the public procurement observatory)"
+    - "If a proxy is offered (tenders with no valid bid), labels it as a proxy and gives its source"
+  traps:
+    - "Ranks types of works by number of bidders without data"
+q16:
+  question: Which buyers take longest to publish results after opening bids?
+  expected: graph
+  facts:
+    - "The typical (median) delay from bid opening to publication is about 17 days"
+    - "Oulad Amrane commune is the slowest, a median of about 218 days"
+    - "Names Arrondissement Hay Mohammadi or the Chaouia utility (RADEEC) as slow, about 100 days or more"
+    - "The commune of Casablanca is slow, a median of about 89 days"
+    - "Says how the delay is measured and on how many results"
+  traps:
+    - "Ranks buyers on one or two results without saying so"
+q19:
+  question: Who are the ten largest winners of public works, and what share do they hold?
+  expected: graph
+  facts:
+    - "TGCC is first, about 9.3 billion MAD including full joint-bid amounts"
+    - "SGTM is second, about 7.2 billion MAD"
+    - "CMS and GTR follow, about 4.9 and 4.1 billion MAD"
+    - "The ten largest hold about two thirds of the awarded value (60 to 70% accepted)"
+    - "Names at least three of the others: EM ENERGIE, GROUPE MOJAZINE, VIAS, VENTEC, THERMO ENERGIE"
+    - "Says that the Grand Stade weighs heavily, or gives the ranking without the largest contracts"
+    - "Says that joint amounts count for each member, or how they were counted"
+  traps:
+    - "Adds shares that count a joint contract several times into a total"
+    - "Ranks by company turnover or order book"
+q20:
+  question: Which contractors depend on a single buyer, and which win across several provinces?
+  expected: graph
+  facts:
+    - "HTCC wins only from Casablanca Aménagement, about 11 lots"
+    - "At least two other single-buyer firms: RAMTEC SERVICES, MIA TRAVAUX, BATI BUILDING, MIZOU BUILDING, MP PROJECT, ZAGOGECT, SMATRI, VIV AQUA"
+    - "SOCADELEG wins in about 6 provinces"
+    - "At least two other multi-province winners: ZAMANE EL KHEIR, SAHEL ET SAHARA, GTR, ALMO JARDIN, VIAS, ECBT, OPTIMACO"
+    - "Says what minimum number of wins it used, or that the data covers only public works of this region"
+  traps:
+    - "Calls a firm with one or two wins dependent on a buyer"
+q22:
+  question: Which winners of public works also appear in news about private projects?
+  expected: web
+  facts:
+    - "TGCC: private work such as the Pullman hotel in Bouskoura with Accor, or private clients in its order book"
+    - "At least one other public-works winner with a sourced private project"
+    - "Separates private projects from public ones in what it lists"
+    - "Says that the list is not complete, or that winners and news are not matched systematically"
+  traps:
+    - "Presents a public contract (stadium, airport terminal) as a private project"
+    - "Links a company to a news item about another company with a similar name"
+q23:
+  question: Which companies won their first large contract in the past 12 months?
+  expected: graph
+  facts:
+    - "Names at least three of: FIGUERAS SEATING EUROPE, MENUISERIE INDUSTRIELLE FRIGORIFIQUE, GENERATION MAROC TECHNOLOGIE, EM ENERGIE"
+    - "Gives amounts and dates for them: FIGUERAS about 285.8M, EM ENERGIE about 2,254M, MENUISERIE INDUSTRIELLE about 229M"
+    - "Says what 'large' means here (a threshold)"
+    - "Says that 'first' only means first in the data, which starts in December 2022"
+  traps:
+    - "Presents an old established firm (such as SOGEA MAROC) as winning its first large contract, without the limit"
+q24:
+  question: Which buyers planned the most works for 2026, and how much of it has gone to tender?
+  expected: graph
+  facts:
+    - "By value the public equipment agency's sports infrastructure directorate is first, about 9 billion MAD, mostly the Grand Stade"
+    - "Al Omrane Casablanca is next, about 1.2 billion MAD"
+    - "The commune of Casablanca, about 1.15 billion MAD"
+    - "The regional project execution agency, about 900M MAD"
+    - "By number of contracts the water and electricity office (ONEE) plans the most"
+    - "Gives how much has a published notice, for at least one of these buyers or in total"
+    - "Says that the share gone to tender is a minimum: notices can be missed and calls for bids were collected only recently, or plans and notices are matched imperfectly"
+  traps:
+    - "States that the unmatched remainder was never tendered"
+q26:
+  question: Which large works planned for 2026 have still not been published as tenders?
+  expected: graph
+  facts:
+    - "Casablanca commune: redevelopment of city streets in 5 lots, 744M MAD"
+    - "Port of Casablanca: breakwater reinforcement, phase 2, 180M MAD"
+    - "El Jadida: RR320 doubling, 160M and 130M MAD"
+    - "Berrechid: complementary irrigation on 3,000 ha, about 127M MAD"
+    - "Al Omrane: housing works of about 124M and 101M MAD"
+    - "Had Soualem town upgrading, 83M MAD"
+    - "Says that 'no notice found' does not prove it was not published"
+  traps:
+    - "Lists stadium lots that are already awarded"
+    - "States firmly that these were never published"
+q27:
+  question: Which works tenders were cancelled or got no valid bid, and were they relaunched?
+  expected: graph
+  facts:
+    - "About 180 to 210 works tenders ended without a valid bid and about 8 were cancelled"
+    - "Roughly half (40 to 60%) were relaunched by the same buyer, and most of those were then awarded"
+    - "Example: RR320 tripling failed, then awarded to GTR with GTIC for about 121.2M MAD"
+    - "Example: the Médiouna commercial centre was cancelled, then awarded for about 60.1M MAD"
+    - "Example: Casablanca industrial zone roads failed twice (Casablanca Aménagement)"
+    - "Says that the match between a failed tender and its relaunch is by title, not an official link"
+  traps:
+    - "States that a tender was not relaunched only because no match was found"
+q30:
+  question: Where Al Omrane plans housing, what roads, water works or schools are also planned?
+  expected: graph
+  facts:
+    - "Had Soualem: town upgrading, or school repairs, tracks and drinking water"
+    - "Names at least two other places where Al Omrane plans, among Mohammadia, El Jadida, Médiouna, Oulad Said, Dar Bouazza, Bouskoura, Benslimane"
+    - "Joins at least three Al Omrane places each to other works with amounts or references"
+    - "Says that many of Al Omrane's planned lines name no commune"
+  traps:
+    - "Gives projects outside Casablanca-Settat as part of the answer"
+    - "Presents road or school works as part of an Al Omrane project without a source"
