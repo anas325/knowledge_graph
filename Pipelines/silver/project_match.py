@@ -1,6 +1,6 @@
 """Which major project does each tender belong to? Rows of silver.projects and silver.project_links.
 
-The projects are those of seed/projects.csv, entered by hand. No LLM. Evidence, strongest first:
+The projects are those of seed/projects.csv, entered by hand. No LLM ever links a tender. Evidence, strongest first:
 
 1. A decision taken by a person, in seed/project_link_decisions.csv ("same" links, "different" rules the project out).
 2. The words of the title: `match` and `exclude` are regular expressions on project_key(title).
@@ -11,7 +11,7 @@ The projects are those of seed/projects.csv, entered by hand. No LLM. Evidence, 
 A project can be part of another (`part_of`). Only the most precise projects are stored: the whole is reached through
 its parts, so nothing is counted twice. A title naming projects that have nothing in common gets no link and goes to
 the review list. So does a title without a link that has the loose words of a project (`near`), or a
-misspelling of its rare words. It stays there until seed/project_link_decisions.csv says "same" or "different".
+misspelling of its rare words, or that an LLM thinks belongs to one (tenders/project_judge.py). It stays there until seed/project_link_decisions.csv says "same" or "different".
 """
 
 import csv
@@ -33,7 +33,9 @@ _SAME = [(r"\broute regionale(?: cotiere)?(?: rr)?(?= ?\d| rr)", "rr"), (r"\brou
          (r"\broute provinciale(?: rp)?(?= ?\d| rp)", "rp"), (r"\b(rr|rn|rp)(?: \1)?(?: n)? ?(?=\d)", r"\1"),
          (r"\b(?:oulad|ouled)\b", "oulad"), (r"\bzmamra\b", "zemamra")]
 TO_DECIDE = "tenders near a project, to decide"      # heading of the review list
+JUDGE_PROMPT = "project-judge-v1"      # version of the prompt in tenders/project_judge.py whose answers are read
 RARE = 25               # a word in more titles than this says nothing about a project
+LLM_SAYS = "an LLM thinks so, quoting "
 ALIKE = 0.85            # likeness of two spellings of a rare word
 
 
@@ -120,13 +122,16 @@ def _decisions(ids: set[str], items: set[tuple[str, str]]) -> dict[tuple[str, st
 
 
 def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tuple], planned: list[tuple], checks: list[tuple],
-              plan_links: list[tuple], review: dict[str, list]) -> list[tuple]:
-    """silver.project_links rows: (kind, item_key, project_id, outcome, how, evidence). Input rows as in the silver tables."""
+              plan_links: list[tuple], review: dict[str, list], judged: dict[tuple[str, str], dict[str, tuple]] | None = None,
+              unlinked: dict[tuple[str, str], str] | None = None) -> list[tuple]:
+    """silver.project_links rows: (kind, item_key, project_id, outcome, how, evidence). Input rows as in the silver tables.
+    `judged` (judgements()) only adds to the review list. `unlinked` is filled with the tenders the LLM may be asked about."""
     m = Matcher(projects)
     in_plan = {p[2] for p in plan_links}
     lines = [p for p in planned if p[0] in in_plan or (p[5] is None and p[27] is None and p[6] in ("travaux", None))]
     title = {("award", t[0]): t[3] for t in tenders} | {("open", o[0]): o[3] for o in open_notices} | {("planned", p[0]): p[3] for p in lines}
     column = {("planned", p[0]): p[4] for p in lines if p[4]}
+    buyer = {("award", t[0]): t[1] for t in tenders} | {("open", o[0]): o[1] for o in open_notices} | {("planned", p[0]): p[2] for p in lines}
     decided = _decisions(m.ids, set(title))
     refused = {item: {p for p, d in c.items() if d == "different"} for item, c in decided.items()}
     show = lambda item: f"{item[0]} {item[1]} {' // '.join(filter(None, (column.get(item), title[item])))[:150]}"  # noqa: E731
@@ -184,7 +189,13 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
     listed = set()
     for item, text in title.items():
         if item in nearby and item not in links and item not in unclear:
-            found = m.near(f"{column.get(item, '')} {text}")
+            asked = " // ".join(filter(None, (column.get(item), text)))
+            if unlinked is not None:
+                unlinked[item] = asked
+            says = (judged or {}).get((buyer[item], asked), {})
+            found = {p: f'{LLM_SAYS}"{quote}"' for p, (answer, quote) in says.items() if answer == "same" and p in m.ids}
+            for p, words in m.near(f"{column.get(item, '')} {text}").items():
+                found[p] = f"{words}; {found[p]}" if p in found else words
             if found := m.precise({p: w for p, w in found.items() if p not in refused.get(item, ())}):
                 listed.add(item)
                 review[TO_DECIDE].append(ToDecide(*item, found, f"{show(item)}\n      ? " + ", ".join(f"{p} ({w})" for p, w in found.items())))
@@ -215,7 +226,7 @@ def _misspelled(title: dict, projects: list[dict], links: dict, refused: dict, s
             review[TO_DECIDE].append(ToDecide(*item, dict(found), f"{show(item)}\n      ? " + ", ".join(f"{pid} ({w})" for pid, w in found)))
 
 
-def match_rows(out: dict[str, list], review: dict[str, list]) -> None:
+def match_rows(out: dict[str, list], review: dict[str, list], judged: dict[tuple[str, str], dict[str, tuple]]) -> None:
     projects = read_projects()
     # parents first, for the foreign key
     order = sorted(projects, key=lambda p: len(ancestors(p["project_id"], {q["project_id"]: q["part_of"] for q in projects})))
@@ -223,14 +234,24 @@ def match_rows(out: dict[str, list], review: dict[str, list]) -> None:
                         p["status"] or "unknown", int(p["budget_mad"]) if p["budget_mad"] else None, p["confidence"] or None, p["source"],
                         p["checked_on"], p["note"] or None) for p in order]
     out["project_links"] = link_rows(projects, out["tenders"], out["open_notices"], out["planned_contracts"], out["plan_checks"],
-                                     out["plan_links"], review)
+                                     out["plan_links"], review, judged)
 
 
-def stored_rows(conn, review: dict[str, list]) -> list[tuple]:
+def judgements(conn) -> dict[tuple[str, str], dict[str, tuple]]:
+    """{(buyer_id, title as asked): {project: (answer, quote)}}, the newest answer of the current prompt."""
+    out = defaultdict(dict)
+    for buyer_id, title, pid, answer, quote in conn.execute(
+            """SELECT buyer_id, title, project_id, answer, quote FROM tender_project_judgements WHERE prompt_version = %s
+               ORDER BY created_at""", (JUDGE_PROMPT,)):
+        out[buyer_id, title][pid] = (answer, quote)
+    return out
+
+
+def stored_rows(conn, review: dict[str, list], unlinked: dict[tuple[str, str], str] | None = None) -> list[tuple]:
     """The links that today's CSVs give on the stored silver tables, without a rebuild."""
     rows = [conn.execute(f"SELECT * FROM silver.{t}").fetchall()
             for t in ("tenders", "open_notices", "planned_contracts", "plan_checks", "plan_links")]
-    return link_rows(read_projects(), *rows, review)
+    return link_rows(read_projects(), *rows, review, judgements(conn), unlinked)
 
 
 # --- report --------------------------------------------------------------------------------

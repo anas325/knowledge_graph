@@ -198,6 +198,22 @@ CREATE TABLE IF NOT EXISTS tender_extractions (
     PRIMARY KEY (org_acronyme, ref_consultation, model, prompt_version)
 );
 
+-- What an LLM says about a title without a major project and the projects it looks like (tenders/project_judge.py).
+-- "same" puts the tender on the review list; nothing here ever links one. Keyed by buyer and title, so the lines a
+-- plan repeats, and the notice that follows with the same title, share one answer.
+CREATE TABLE IF NOT EXISTS tender_project_judgements (
+    buyer_id       text NOT NULL,           -- as in silver.buyers
+    title          text NOT NULL,           -- as asked; planned contracts: "project column // object"
+    project_id     text NOT NULL,           -- seed/projects.csv
+    model          text NOT NULL,
+    prompt_version text NOT NULL,
+    answer         text NOT NULL CHECK (answer IN ('same', 'different', 'unsure')),
+    quote          text NOT NULL,           -- words of the title the LLM gives as evidence; not checked; may be empty
+    created_at     timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS tender_project_judgements_key
+    ON tender_project_judgements (buyer_id, md5(title), project_id, model, prompt_version);
+
 -- Census figures per HCP geographic code (seed data, from seed/communes.csv via seed.load).
 -- Linked to the graph by code = (:Commune {id}).
 CREATE TABLE IF NOT EXISTS census_population (
@@ -249,6 +265,8 @@ CREATE OR REPLACE TRIGGER tender_document_text_append_only
     BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_extractions_append_only
     BEFORE UPDATE ON tender_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_project_judgements_append_only
+    BEFORE UPDATE ON tender_project_judgements FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER census_population_append_only
     BEFORE UPDATE ON census_population FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 
@@ -393,7 +411,7 @@ CREATE TABLE IF NOT EXISTS silver.planned_contracts (
     buyer_id        text NOT NULL REFERENCES silver.buyers,
     object          text NOT NULL,
     project         text,
-    issue           text,               -- unreadable | no_subject | row_cut (end of the line before) | repeated (same contract on another line): leave out; NULL = usable
+    issue           text,               -- unreadable | no_subject | row_cut (end of the line before) | repeated (same contract on another line) | heading (a heading read as a line): leave out; NULL = usable
     category        text,               -- travaux | fournitures | services
     category_rule   text,               -- own_words | no_heading | by_hand; NULL = as the plan's headings say
     year            integer,            -- year planned for

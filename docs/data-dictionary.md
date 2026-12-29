@@ -17,6 +17,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [GDELT files done](#gdelt_files) | `gdelt_files` | - | `gdelt.pipeline` | state |
 | [Award results](#tender_notices_raw) | `tender_notices_raw` | Tender portal, final results | `tenders.pipeline` | raw |
 | [Award collector runs](#tender_collect_runs) | `tender_collect_runs` | - | `tenders.pipeline` | state |
+| [LLM on projects](#tender_project_judgements) | `tender_project_judgements` | LLM reading of titles without a major project | `tenders.project_judge` | derived |
 | [Daily run steps](#pipeline_runs) | `pipeline_runs` | - | `tenders.daily` | state |
 | [Result files](#tender_documents_raw) | `tender_documents_raw` | Tender portal, files attached to a result | `tenders.pipeline` | raw |
 | [Text of result files](#tender_document_text) | `tender_document_text` | OCR or PDF/Word text of those files | `tenders.ocr` | derived |
@@ -340,7 +341,7 @@ One row per line of a plan (all of `tender_plan_items`, current version of the r
 | `planned_id` | `org_acronyme:plan_id:item` |
 | `plan_key`, `buyer_id` | -> `silver.plans`, `silver.buyers` |
 | `object`, `project` | What is planned; words cut at a line end are joined |
-| `issue` | Leave the line out of counts: `unreadable` (OCR noise), `no_subject` ("Travaux" alone), `row_cut` (end of the line before), `repeated` (same contract on another line). Empty = usable |
+| `issue` | Leave the line out of counts: `unreadable` (OCR noise), `no_subject` ("Travaux" alone), `row_cut` (end of the line before), `repeated` (same contract on another line), `heading` (a heading of the page read as a line). Empty = usable |
 | `category` | `travaux`, `fournitures`, `services` |
 | `category_rule` | `own_words` (a study or purchase listed under works), `no_heading`, `by_hand`; empty = the plan's heading |
 | `year`, `year_rule` | Year planned for; `year_in_period` when the line's own date contradicts the heading, `by_hand` |
@@ -396,7 +397,7 @@ several types, so do not add amounts across types. An item without a row has no 
 `projects` is `seed/projects.csv` with an empty status written `unknown`. Its `confidence` is that of the CSV line, and `budget_mad` is a press
 figure: never add it to awards, nor a part's budget to that of the whole.
 
-`project_links` says which tenders belong to which project (`silver/project_match.py`, no LLM). A tender can have several projects, and a tender
+`project_links` says which tenders belong to which project (`silver/project_match.py`; no LLM ever links). A tender can have several projects, and a tender
 without a row may still belong to a project that is not listed. Only the most precise projects are stored: add the tenders of the parts
 (`projects.part_of`) to those of the whole, and count each tender once.
 
@@ -407,6 +408,22 @@ without a row may still belong to a project that is not listed. Only the most pr
 | `outcome` | `clear`, or `likely` when the evidence is indirect |
 | `how` | `read by hand` (`seed/project_link_decisions.csv`), `title`, `plan link` (its notice or planned contract names the project), `plan project` (only the project column of the plan names it) |
 | `evidence` | The words that name the project, or the key of the linked notice or planned contract |
+
+### tender_project_judgements
+
+What an LLM says about a tender title without a major project and the projects it looks like (`tenders/project_judge.py`). One row per buyer,
+title, project, model and prompt version. **Never a link:** `same` only puts the tender on the review list, and most of those are wrong
+(about one clear title in four was right on the test titles). A planned contract repeated in several plans, or a notice with the same title, shares the answer.
+
+| Column | Meaning |
+| --- | --- |
+| `buyer_id` | -> `silver.buyers`, without a foreign key: silver is rebuilt |
+| `title` | The title asked about; for a planned contract, `project column // object` |
+| `project_id` | -> `seed/projects.csv`; only the closest projects are asked about, so no row does not mean "different" |
+| `model`, `prompt_version` | The current version is `JUDGE_PROMPT` in `silver/project_match.py`; only its answers are read |
+| `answer` | `same`, `different` or `unsure` (stored, not listed) |
+| `quote` | Words of the title given as evidence; not checked, may be empty |
+| `created_at` | When it was asked |
 
 ## PostgreSQL: what is coming next
 
@@ -640,7 +657,7 @@ Corrections to plan lines, applied in silver only.
 | Column | Meaning |
 | --- | --- |
 | `org_acronyme`, `plan_id`, `item_from`, `item_to` | The lines, as numbered in `tender_plan_items` |
-| `field`, `value` | `year`, `estimate`, `category`, `object`, `small_firms` (`yes` or `no`): the value on the page. `joins`: the line is the end of item `value`. `repeats`: it is the same contract as `planned_id` `value` |
+| `field`, `value` | `year`, `estimate`, `category`, `object`, `project` (the heading the line is under), `small_firms` (`yes` or `no`): the value on the page. `joins`: the line is the end of item `value`. `repeats`: it is the same contract as `planned_id` `value`. `heading` (`yes`): it is a heading, not a contract |
 | `note` | When it was read, and what was wrong |
 
 ### seed/plan_link_decisions.csv
@@ -657,7 +674,7 @@ Links between a notice and a planned contract decided by reading both texts.
 ### seed/project_link_decisions.csv
 
 Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build. A line here takes the tender
-off the review list (`seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
+off the review list (loose words, misspellings, and `same` answers of `tender_project_judgements`; `seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
 `/review` write lines here; links change at the next `silver.build`.
 
 | Column | Meaning |
@@ -677,6 +694,15 @@ links anything. Only `seed/project_link_decisions.csv` decides.
 | `kind`, `item_key`, `project_id` | As in `seed/project_link_decisions.csv` |
 | `suggestion` | `same`, `different` or `unsure` |
 | `note` | Why |
+
+### docs/journal/2026-12-29-project-llm-judge-answers.csv
+
+The LLM's answers on the three unseen batches, behind the figures of the journal entry. Not read by any code.
+
+| Column | Meaning |
+| --- | --- |
+| `readings`, `item_key` | The readings file and its line, which hold the title and the label |
+| `project_id`, `answer`, `quote` | As in `tender_project_judgements` |
 
 ### docs/journal/2026-12-28-project-links-readings.csv
 

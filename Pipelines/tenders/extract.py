@@ -357,9 +357,8 @@ def _transient(e: Exception) -> bool:
     return code == 429 or 500 <= code < 600 or "rate-limited" in str(e)
 
 
-def extract(limit: int | None, model: str | None = None) -> None:
-    cfg = _llm_cfg(model)
-    llm = ChatOpenAI(
+def client(cfg: dict) -> ChatOpenAI:
+    return ChatOpenAI(
         base_url=cfg["base_url"],
         api_key=os.getenv("OPENROUTER_API_KEY") or "not-needed-for-ollama",
         model=cfg["model"],
@@ -370,7 +369,12 @@ def extract(limit: int | None, model: str | None = None) -> None:
         extra_body={"reasoning": cfg["reasoning"]} if cfg.get("reasoning") else None,  # OpenRouter
         max_retries=0,   # retried below with long waits: free models are often overloaded upstream
         default_headers={"X-Title": "Morocco KG"} if "openrouter" in cfg["base_url"] else None,
-    ).with_structured_output(AwardNotice)
+    )
+
+
+def extract(limit: int | None, model: str | None = None) -> None:
+    cfg = _llm_cfg(model)
+    llm = client(cfg).with_structured_output(AwardNotice)
     max_chars = cfg.get("max_text_chars", 12000)
     retry_waits = list(cfg.get("retry_waits", [60, 180]))
 

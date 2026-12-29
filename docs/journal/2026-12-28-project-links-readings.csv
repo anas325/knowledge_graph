@@ -470,27 +470,27 @@ planned,d4q:32629:758,,near,,yes,,"Mise à niveau du système contrôle commande
 planned,d4q:32629:762,,near,,yes,,Dépose de la charpente 400kV de Jorf Lasfar
 planned,d4q:34007:1347,,near,,yes,,Entretien et Etalonnage des soupapes de décharges sur les adductions relevant du secteur de production Casablanca-DAOUARAT-EL JADIDA
 planned,d4q:34007:1401,,near,,yes,,Remise en état des installations de la protection cathodique de l’adduction Daourat-Jorf Lasfar
-planned,g3h:32315:25,,near,,no,"probably the next lots of Al Manbaa, listed under another project in the plan",Voirie à l'intérieur de la ville de Mohammedia : // Lot 3 : Piscine
-planned,g3h:32315:26,,near,,no,"probably the next lots of Al Manbaa, listed under another project in the plan",Voirie à l'intérieur de la ville de Mohammedia : // Lot 4 : Aménagement extérieur
+planned,g3h:32315:25,,near,complexe-al-manbaa,yes,label corrected 2026-12-29 after reading the plan page: listed under Al Manbaa,"Complexe sportif et de loisirs dans la zone ""Al Manbaa"" // Lot 3 : Piscine"
+planned,g3h:32315:26,,near,complexe-al-manbaa,yes,label corrected 2026-12-29 after reading the plan page: listed under Al Manbaa,"Complexe sportif et de loisirs dans la zone ""Al Manbaa"" // Lot 4 : Aménagement extérieur"
 planned,g3h:31761:2,,near,tramway-t3-t4,yes,,Projet TSCP // Marché pour la Maison de mobilité T3T4
 planned,g3h:31761:12,,near,,yes,,Gare routière Oulad Ziane // Aménagements paysager
 planned,g3h:31761:13,,near,,yes,,Gare routière Oulad Ziane // Système d’exploitation de la gare routière des voyageurs
 planned,g3h:31761:14,,near,,yes,,Gare routière Oulad Ziane // Aménagement extérieurs et parking taxis
-planned,g3h:32315:24,,near,,no,"probably the next lots of Al Manbaa, listed under another project in the plan",Voirie à l'intérieur de la ville de Mohammedia : // Lot 2 : Travaux de construction de la salle omnisports
+planned,g3h:32315:24,,near,complexe-al-manbaa,yes,label corrected 2026-12-29 after reading the plan page: listed under Al Manbaa,"Complexe sportif et de loisirs dans la zone ""Al Manbaa"" // Lot 2 : Travaux de construction de la salle omnisports"
 planned,g3h:32315:12,,near,mobilite-casa-nouaceur,yes,,Mobilité Casa Ouest : Travaux (2 lots) // Lot 9 : Travaux de prolongement de la route provinciale 3003
 planned,g3h:32315:13,,near,mobilite-casa-nouaceur,yes,,Mobilité Casa Ouest : Travaux (2 lots) // Lot 10 : Aménagement de l'axe pénétrant (voie de SEOR) entre la RN1 et la RP 3018
 planned,g3h:32315:15,,matched,mobilite-casa-nouaceur,yes,,Triplement de la RR320 entre la RP3003 et la RP3001 // Travaux
 planned,g3h:32315:16,,near,,yes,,Triplement de la RR320 entre la RP3003 et la RP3001 // Reconstruction de trois marchés municipaux à Sidi B:
-planned,g3h:32315:18,,matched,mobilite-casa-nouaceur,yes,,Triplement de la RR320 entre la RP3003 et la RP3001 // Travaux
+planned,g3h:32315:18,,matched,,yes,label corrected 2026-12-29 after reading the plan page: another heading,Reconstruction de trois marchés municipaux à Sidi Bernoussi // Travaux
 planned,g3h:32315:19,,matched,voiries-mohammedia,yes,,Voirie à l'intérieur de la ville de Mohammedia : // Lot 3 : Bd Mohammed V1 - Tranche 1
 planned,g3h:32315:20,,matched,voiries-mohammedia,yes,,Voirie à l'intérieur de la ville de Mohammedia : // Lot 4 : Bd Mohammed V1 - Tranche 2
 planned,g3h:32315:21,,matched,voiries-mohammedia,yes,,Voirie à l'intérieur de la ville de Mohammedia : // Lot 5 : Bd Mohammed VI - Tranche 3
 planned,g3h:32315:22,,matched,voiries-mohammedia,yes,,Voirie à l'intérieur de la ville de Mohammedia : // Lot 6 : Parc Moulay Hassan + Bd. Abdelmoumen
-planned,g3h:32315:23,,near,complexe-al-manbaa,yes,label corrected after the full plan was read: name cut in the plan,"Voirie à l'intérieur de la ville de Mohammedia : // Complexe sportif et de loisirs dans la zone ""AI Manb:"
+planned,g3h:32315:23,,near,,yes,label corrected 2026-12-29 after reading the plan page: a heading and not a contract,"Voirie à l'intérieur de la ville de Mohammedia : // Complexe sportif et de loisirs dans la zone ""AI Manb:"
 planned,g3h:32315:29,,matched,stades-proximite-casablanca,yes,,Stade municipal de Sidi Moumen : // Travaux
-planned,g3h:32315:32,,matched,stades-proximite-casablanca,yes,,Stade municipal de Sidi Moumen : // Travaux de réhabilitation
-planned,g3h:32315:33,,matched,stades-proximite-casablanca,yes,,Stade municipal de Sidi Moumen : // Agrandissement et équipement de la salle couverte «
-planned,g3h:32315:35,,matched,stades-proximite-casablanca,yes,,Stade municipal de Sidi Moumen : // Travaux
+planned,g3h:32315:32,,matched,,yes,label corrected 2026-12-29 after reading the plan page: another heading,Théâtre Abderrahim Bouabid et Dar Ettakafa Sidi Mohammed Belarbi Alaoui à Mohammedia // Travaux de réhabilitation
+planned,g3h:32315:33,,matched,,yes,"label corrected 2026-12-29 after reading the plan page: a heading, not a contract",Agrandissement et équipement de la salle couverte omnisports du complexe sportif Ben M'sick
+planned,g3h:32315:35,,matched,,yes,label corrected 2026-12-29 after reading the plan page: another heading,Agrandissement et équipement de la salle couverte omnisports du complexe sportif Ben M'sick // Travaux
 planned,g3h:32315:42,,matched,stades-proximite-casablanca,yes,,Stade Al Fida (Chabab): // Travaux
 planned,g3h:32315:44,,near,stades-proximite-casablanca,yes,,Stade de Ben M'sick: // Travaux d'aménagement
 planned,g3h:32315:51,,near,stades-proximite-casablanca,yes,,Stade AI Mansouria Sidi Bernoussi : // Travaux de construction

@@ -25,7 +25,8 @@ from tenders.upcoming import _cfg, open_place
 
 CORRECTIONS = Path(__file__).parents[1] / "seed" / "plan_corrections.csv"
 FIELDS = {"year": int, "estimate": float, "category": str, "object": str, "joins": int, "repeats": str,
-          "small_firms": {"yes": True, "no": False}.__getitem__}
+          "small_firms": {"yes": True, "no": False}.__getitem__,
+          "project": str, "heading": {"yes": True}.__getitem__}
 MAROC = ZoneInfo("Africa/Casablanca")
 
 
@@ -165,7 +166,7 @@ def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list
             ocr = engine == "tesseract"
             if tails.get(item):
                 obj = f"{obj} {tails[item]}"
-            obj, project, place = hand.get("object") or _clean(obj) or "", _clean(project), _clean(place)
+            obj, project, place = hand.get("object") or _clean(obj) or "", hand.get("project") or _clean(project), _clean(place)
             obj, project = (rules.join_broken(t, words) if t else t for t in (obj, project))
             category, cat_rule = rules.category(heading, nature, obj)
             m_from, m_to, m_rule = rules.period(per_text, est_text, m_from, m_to, budget_year)
@@ -178,7 +179,7 @@ def plan_rows(conn, buyers: Buyers, out: dict[str, list], review: dict[str, list
             if "estimate" in hand:
                 amount, status, rule = hand["estimate"], rules.CONFIRMED, "by_hand"
             problem = rules.issue(obj, project, buyer.partition(" - ")[2], ocr and "object" not in hand, words)
-            problem = "row_cut" if "joins" in hand else "repeated" if "repeats" in hand else problem
+            problem = "row_cut" if "joins" in hand else "repeated" if "repeats" in hand else "heading" if "heading" in hand else problem
             planned_id = f"{key}:{item}"
             out["planned_contracts"].append((
                 planned_id, key, buyer_id, obj, project, problem, category, cat_rule, line_year, y_rule, m_from, m_to, m_rule,

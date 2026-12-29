@@ -9,7 +9,7 @@ import threading
 from collections import defaultdict
 
 from silver.graph import PORTAL
-from silver.project_match import DECISIONS, SEED, ToDecide, stored_rows
+from silver.project_match import DECISIONS, SEED, ToDecide, judgements, stored_rows
 
 SUGGESTIONS = SEED / "project_link_suggestions.csv"
 _ITEMS = {"award": "silver.tenders WHERE tender_id", "open": "silver.open_notices WHERE notice_id",
@@ -36,15 +36,20 @@ def waiting(conn) -> list[dict]:
     with SUGGESTIONS.open(encoding="utf-8") as f:
         says = {(r["kind"], r["item_key"], r["project_id"]): r for r in csv.DictReader(f)}
     names = dict(conn.execute("SELECT project_id, name FROM silver.projects").fetchall())
-    titles = {(k, i): t for k, i, t in conn.execute(
-        """SELECT 'award', tender_id, title FROM silver.tenders UNION ALL SELECT 'open', notice_id, title FROM silver.open_notices
-           UNION ALL SELECT 'planned', planned_id, object FROM silver.planned_contracts""")}
+    titles, asked = {}, {}      # asked: the LLM reads a planned contract with its plan's project column
+    for kind, key, title, buyer, column in conn.execute(
+            """SELECT 'award', tender_id, title, buyer_id, NULL FROM silver.tenders
+               UNION ALL SELECT 'open', notice_id, title, buyer_id, NULL FROM silver.open_notices
+               UNION ALL SELECT 'planned', planned_id, object, buyer_id, project FROM silver.planned_contracts"""):
+        titles[kind, key], asked[kind, key] = title, (buyer, " // ".join(filter(None, (column, title))))
+    judged = judgements(conn)
     out = []
     for x in found:
         near = []
         for pid, why in x.near.items():
             s = says.get((x.kind, x.item_key, pid), {})
-            near.append({"id": pid, "name": names.get(pid, pid), "why": why, "suggestion": s.get("suggestion"), "note": s.get("note")})
+            llm = judged.get(asked[x.kind, x.item_key], {}).get(pid, (None,))
+            near.append({"llm": llm[0], "id": pid, "name": names.get(pid, pid), "why": why, "suggestion": s.get("suggestion"), "note": s.get("note")})
         out.append({"kind": x.kind, "key": x.item_key, "title": titles[x.kind, x.item_key], "near": near})
     return out
 

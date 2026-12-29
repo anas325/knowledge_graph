@@ -1,5 +1,5 @@
 """
-The daily tender run: collect, read, extract, rebuild silver and the graph.
+The daily tender run: collect, read, extract, rebuild silver and the graph, then ask the LLM about tenders near a major project.
 
 Each step is one of the existing commands, run in order as its own process. A step that fails does not stop the others, except that
 the graph is only loaded from a silver layer that was just rebuilt. Portal steps are tried again after a pause: the portal is often
@@ -65,6 +65,8 @@ STEPS = [
     ("plan lines", ["tenders.plan_items"], False, 1, None),
     ("silver", ["silver.build"], False, 1, None),
     ("graph", ["silver.graph"], False, 1, None),
+    # Last: it reads silver, only feeds the review list, and leaves most of the 1,000 free requests a day to the extraction.
+    ("judge projects", ["tenders.project_judge", "--max-calls", "300"], False, 3, None),
 ]
 
 

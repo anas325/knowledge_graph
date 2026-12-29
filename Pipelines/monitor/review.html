@@ -55,7 +55,7 @@
 <body>
 <header>
   <h1>Tenders to review</h1><span class="muted" id="count">reading the list, about 10 seconds…</span>
-  <label>Suggestion <select id="filter"><option value="">all</option><option>same</option><option>unsure</option><option>different</option><option>none</option></select></label>
+  <label>Suggestion <select id="filter"><option value="">all</option><option>same</option><option>unsure</option><option>different</option><option>LLM only</option><option>none</option></select></label>
   <span class="muted" id="left"></span>
   <a class="right" href="/">Pipeline monitor</a>
 </header>
@@ -69,7 +69,7 @@ const KIND = {award: "Award", open: "Open notice", planned: "Planned contract"};
 const row = (label, v) => v == null || v === "" ? "" : `<tr><td>${label}</td><td>${esc(v)}</td></tr>`;
 const pill = s => `<span class="pill ${s || ""}">${esc(s || "no suggestion")}</span>`;
 const isDone = x => x.near.every(n => n.decision);
-const says = x => x.near[0].suggestion || "none";
+const says = x => x.near[0].suggestion || (x.near.some(n => n.llm === "same") ? "LLM only" : "none");
 let items = [], current = null;
 
 function drawList() {
@@ -79,7 +79,7 @@ function drawList() {
   $("left").textContent = done ? `${done} decided now, applied at the next daily run` : "";
   $("list").innerHTML = show.map(x => `<button data-i="${items.indexOf(x)}"${x === current ? ' aria-current="true"' : ""}${isDone(x) ? ' class="done"' : ""}>
     <span class="s muted">${KIND[x.kind]} · ${esc(x.key)}</span><span class="t">${esc(x.title)}</span>
-    <span class="s">${x.near.map(n => `${n.decision ? `<b>✓ ${n.decision}</b>` : pill(n.suggestion)} ${esc(n.name)}`).join("<br>")}</span></button>`).join("")
+    <span class="s">${x.near.map(n => `${n.decision ? `<b>✓ ${n.decision}</b>` : n.suggestion ? pill(n.suggestion) : n.llm ? pill(`LLM: ${n.llm}`) : pill()} ${esc(n.name)}`).join("<br>")}</span></button>`).join("")
     || '<p class="muted">Nothing here.</p>';
 }
 
@@ -145,6 +145,7 @@ function showItem(x, d) {
     + x.near.map((n, i) => { const p = project[n.id] || {linked: []}; return `<div class="near"><div class="muted">Does it belong to this project?</div><b>${esc(n.name)}</b> <span class="muted">${esc(n.id)}</span>
       <table>${row("On the list because", n.why)}${row("Buyer or builder", p.owner)}${row("About the project", p.note)}</table>
       <p>${pill(n.suggestion)} ${esc(n.note)}${n.suggestion ? ' <span class="muted">(Claude, from the title only)</span>' : ""}</p>
+      ${n.llm ? `<p>${pill(n.llm)} <span class="muted">(automatic LLM answer, from the title only; on the test titles only about 1 in 4 of these "same" was right)</span></p>` : ""}
       <div class="askbox">${askHtml(n, i)}</div>
       ${p.linked.length ? `<div class="muted">Already linked: ${p.total}${p.total > p.linked.length ? `, first ${p.linked.length}` : ""}</div><ul>${p.linked.map(l => `<li>${esc(l.title)}</li>`).join("")}</ul>` : '<div class="muted">No tender is linked to it yet.</div>'}</div>`; }).join("")
     + `<h3>Details</h3><table>${facts(d)}</table>`
@@ -173,7 +174,7 @@ $("list").onclick = e => { const b = e.target.closest("button"); if (b) { open(i
 $("side").onclick = e => { const b = e.target.closest("button[data-say]"); if (b) decide(b); };
 $("filter").onchange = drawList;
 get("/api/review").then(d => {
-  const rank = {same: 0, unsure: 1, none: 2, different: 3};
+  const rank = {same: 0, unsure: 1, none: 2, "LLM only": 3, different: 4};
   items = d.sort((a, b) => rank[says(a)] - rank[says(b)]);
   drawList();
   const start = items.find(x => location.hash === "#" + x.kind + "/" + x.key) || items[0];
