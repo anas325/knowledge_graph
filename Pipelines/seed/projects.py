@@ -6,6 +6,7 @@ today's CSVs, so a new pattern can be tried without a rebuild.
 Usage: uv run python -m seed.projects            # check the CSV, count what each project matches
        uv run python -m seed.projects --titles   # and list the titles, to read them by eye
        uv run python -m seed.projects --check    # compare the links with the titles labelled by hand (docs/journal)
+       uv run python -m seed.projects --review   # tenders near a project, to decide in project_link_decisions.csv
 """
 
 import argparse
@@ -20,10 +21,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from db import pg
-from silver.project_match import KINDS, SEED, ancestors, read_projects, stored_rows
+from silver.project_match import KINDS, SEED, Matcher, ancestors, read_projects, stored_rows
 
 STATUSES = {"", "announced", "in_progress", "completed", "paused"}
 READINGS = Path(__file__).parents[2] / "docs" / "journal" / "2026-12-28-project-links-readings.csv"
+# Portal notices that are not in silver: titles only, drawn after the match words were written.
+UNSEEN = [READINGS.with_name(n) for n in ("2026-12-28-project-links-unseen-readings.csv", "2026-12-29-project-words-portal-readings.csv",
+                                               "2026-12-29-project-review-list-readings.csv")]
 MIN_RIGHT, MIN_FOUND = 0.98, 0.95       # the gate
 
 
@@ -90,10 +94,35 @@ def compare(rows: list[tuple]) -> bool:
     return passed
 
 
+def compare_unseen() -> None:
+    """The title words alone on titles outside silver: linked, only put on the review list, or lost."""
+    m = Matcher(read_projects())
+    for path in UNSEEN:
+        t, lost = Counter(), []
+        with path.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                got = m.precise(m.named(r["title"]))
+                got = set(got) if m.related(got) else set()
+                listed = set() if got else set(m.precise(m.near(r["title"])))
+                if r["certain"] == "no":
+                    t["unclear"] += 1
+                    t["unclear, on the list"] += bool(listed)
+                    continue
+                want = set(r["projects"].split())
+                t["linked right"] += len(want & got)
+                t["linked wrong"] += len(got - want)
+                t["on the list"] += len((want - got) & listed)
+                t["on the list for nothing"] += bool(listed) and not want & listed
+                lost += [f"  lost {r['item_key']} {p}: {r['title'][:110]}" for p in want - got - listed]
+        print(f"\n{path.name}\n  " + ", ".join(f"{n} {k}" for k, n in t.items()) + f", {len(lost)} lost")
+        print("\n".join(lost), end="")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--titles", action="store_true", help="list the matched titles")
     ap.add_argument("--check", action="store_true", help="compare with the titles labelled by hand")
+    ap.add_argument("--review", action="store_true", help="list the tenders near a project that nobody has decided")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     projects = read_projects()
@@ -106,7 +135,14 @@ def main() -> None:
             SELECT 'open', notice_id, title FROM silver.open_notices UNION ALL
             SELECT 'planned', planned_id, concat_ws(' // ', project, object) FROM silver.planned_contracts""")}
     if args.check:
-        sys.exit(not compare(rows))
+        passed = compare(rows)
+        compare_unseen()
+        sys.exit(not passed)
+    if args.review:
+        for heading, found in review.items():
+            print(f"{heading}: {len(found)}")
+            print("".join(f"  {x}\n" for x in found))
+        return
     count = Counter((pid, kind) for kind, _, pid, *_ in rows)
     print(f"{len(projects)} projects, 0 problems\n{'project':32}{'awards':>8}{'open':>6}{'planned':>9}")
     for p in projects:

@@ -592,7 +592,8 @@ The nine types of works. Will become the `:Sector` nodes of the graph.
 ### seed/projects.csv
 
 Known major projects, entered by hand, with the words that find their tenders. `uv run python -m seed.projects` checks the file and
-counts what each project matches; `--titles` lists them and `--check` compares with the titles labelled by hand. Loaded into
+counts what each project matches; `--titles` lists them, `--check` compares with the titles labelled by hand, and `--review` lists the
+tenders near a project that nobody has decided. Loaded into
 `silver.projects` and as `:Project` nodes.
 
 | Column | Meaning |
@@ -606,6 +607,7 @@ counts what each project matches; `--titles` lists them and `--check` compares w
 | `status` | `announced`, `in_progress` (contracts awarded or open recently, or the source says so), `completed`, `paused`; empty = not checked |
 | `budget_mad` | Announced total from the press, not a contract amount: never add it to `silver.lots` |
 | `match`, `exclude` | Regular expressions on `project_key(title)`: no accents, capitals, punctuation or small words (de, du, la, a...), roads as `rr320`, `oulad` and `zemamra` spelled one way. Empty `match` = no tender expected on the portal |
+| `near` | Loose words that never link: they put a tender without a project on the review list. Sets separated by `\|`; every word of a set must begin a word of the title, in any order. `exclude` applies here too |
 | `confidence` | `high`, or `medium` when the grouping, place or figures are partly inferred |
 | `source` | `portal <tender or notice id>`, or a link |
 | `checked_on`, `note` | When it was checked, and what to know |
@@ -654,13 +656,26 @@ Links between a notice and a planned contract decided by reading both texts.
 
 ### seed/project_link_decisions.csv
 
-Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build.
+Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build. A line here takes the tender
+off the review list (`seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
+`/review` write lines here; links change at the next `silver.build`.
 
 | Column | Meaning |
 | --- | --- |
 | `kind`, `item_key` | As in `silver.project_links` |
 | `project_id` | -> `seed/projects.csv` |
 | `decision` | `same` links them, and replaces what the rules say for this tender; `different` rules the project out |
+| `note` | Why; `decided on the review page` when nothing was typed there |
+
+### seed/project_link_suggestions.csv
+
+What Claude suggests for tenders on the review list, from the title only. Shown on the monitor's `/review` page and used nowhere else: it never
+links anything. Only `seed/project_link_decisions.csv` decides.
+
+| Column | Meaning |
+| --- | --- |
+| `kind`, `item_key`, `project_id` | As in `seed/project_link_decisions.csv` |
+| `suggestion` | `same`, `different` or `unsure` |
 | `note` | Why |
 
 ### docs/journal/2026-12-28-project-links-readings.csv

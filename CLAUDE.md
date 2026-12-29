@@ -28,7 +28,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
 The Wayback CDX harvest (`backfill/`) is dormant: not part of the active architecture. Ignore it unless asked.
 
-Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, no orchestrator until a concrete need appears. The only dashboard is `monitor/`, a single read-only page with no dependencies beyond the pipelines' own.
+Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, no orchestrator until a concrete need appears. The only dashboard is `monitor/`, a read-only status page and a review page (`/review`) whose buttons write only `seed/project_link_decisions.csv`, with no dependencies beyond the pipelines' own.
 
 ## Directory Structure
 
@@ -84,9 +84,10 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── match.py           # match_commune(): place name + provinces -> seed commune (HCP code) or a flagged miss
 │   │   ├── place_aliases.csv  # hand-kept places below commune level (districts) -> HCP code
 │   │   ├── sectors.csv        # the nine types of works
-│   │   ├── projects.csv       # major projects entered by hand, with the title words that find their tenders; part_of = project inside a project
-│   │   ├── projects.py        # checks projects.csv and counts the tenders of each project; --titles lists them, --check compares with the hand labels
+│   │   ├── projects.csv       # major projects entered by hand, with the title words that link their tenders (match) or only send them to review (near); part_of = project inside a project
+│   │   ├── projects.py        # checks projects.csv and counts the tenders of each project; --titles lists them, --check compares with the hand labels, --review lists tenders to decide
 │   │   ├── project_link_decisions.csv  # tender and project decided to be the same or different
+│   │   ├── project_link_suggestions.csv  # Claude's suggestions for the review list, shown on /review; never link anything
 │   │   ├── award_corrections.csv  # amounts and winners read by eye on the scans; override the extraction in silver
 │   │   ├── company_aliases.csv  # company names decided to be the same or different
 │   │   ├── plan_corrections.csv  # plan lines read by eye: values, rows cut by a page break, repeats
@@ -106,6 +107,8 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   └── companies.py       # winner name → company key; joint bids → members; look-alikes to approve
 │   ├── monitor/
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB); also serves one extraction and its stored file
+│   │   ├── review.py          # data of /review: tenders near a major project, with details, similar links and stored files
+│   │   ├── review.html        # the page: list, details, the PDF beside them, and the Same / Different buttons
 │   │   └── index.html         # the page: award collection and extraction progress/ETA, progress of reading buyers' plans, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
 │   ├── scripts/schedule_daily.ps1  # registers the daily tender run in Windows Task Scheduler
 │   └── Dockerfile             # runs rss.pipeline
@@ -153,7 +156,7 @@ cd Pipelines && uv run python -m silver.graph                   # then the tende
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)
 cd Pipelines && uv run python -m seed.load
-cd Pipelines && uv run python -m seed.projects                 # check the major projects list; --titles to read what it matches, --check for the gate
+cd Pipelines && uv run python -m seed.projects                 # check the major projects list; --titles to read what it matches, --check for the gate, --review for tenders to decide in project_link_decisions.csv
 cd Pipelines && uv run python -m seed.build_communes <population_legale.xlsx>   # only to regenerate communes.csv from HCP
 
 # Local monitor: what each pipeline wrote, freshness (stale after 48 h), extraction progress and gate

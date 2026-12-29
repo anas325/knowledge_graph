@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenders to review</title>
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
+          --accent: #2f6f5e; --accent-soft: #d9ebe5; --warn: #a15c07; --warn-soft: #f6e7d2; --bad: #a3322a; --bad-soft: #f5dcd9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9a9993; --line: #33332f;
+            --accent: #6cc3a6; --accent-soft: #23362f; --warn: #e3a556; --warn-soft: #3a2d1b; --bad: #ef8a80; --bad-soft: #3d2220; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  h1 { font-size: 17px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 4px; overflow-wrap: anywhere; } h3 { font-size: 13px; margin: 18px 0 4px; }
+  a { color: var(--accent); } .muted { color: var(--muted); } .right { margin-left: auto; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(320px, 2fr) 3fr; }
+  main > * { min-width: 0; min-height: 0; overflow: auto; }
+  #list { border-right: 1px solid var(--line); }
+  #list button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0;
+                 border-bottom: 1px solid var(--line); padding: 10px 14px; cursor: pointer; }
+  #list button:hover, #list button[aria-current] { background: var(--accent-soft); }
+  #list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #list .t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 3px 0; }
+  #list .s { font-size: 12px; } #list p, #side > p { padding: 0 14px; }
+  #side { padding: 14px 16px 30px; border-right: 1px solid var(--line); background: var(--card); }
+  #doc { display: flex; flex-direction: column; overflow: hidden; }
+  #bar { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  #bar:empty { display: none; }
+  #bar > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #view { flex: 1; min-height: 0; overflow: auto; } #view iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #view img { width: 100%; } #view p { padding: 0 16px; }
+  select { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--line); }
+  .same { background: var(--accent-soft); color: var(--accent); } .unsure { background: var(--warn-soft); color: var(--warn); }
+  .different { background: var(--bad-soft); color: var(--bad); }
+  .near { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .near ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+  .ask { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .ask input { flex: 1 1 100%; } .ask button, .ask input { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  .ask button { cursor: pointer; font-weight: 600; } .ask button:hover { border-color: var(--accent); } .ask button:disabled { opacity: .5; }
+  .done { opacity: .6; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  td:first-child { color: var(--muted); width: 34%; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  summary { cursor: pointer; font-weight: 600; margin-top: 16px; }
+  @media (max-width: 1000px) { body { height: auto; } main { display: block; } #list { max-height: 40vh; } #doc { height: 80vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tenders to review</h1><span class="muted" id="count">reading the list, about 10 seconds…</span>
+  <label>Suggestion <select id="filter"><option value="">all</option><option>same</option><option>unsure</option><option>different</option><option>none</option></select></label>
+  <span class="muted" id="left"></span>
+  <a class="right" href="/">Pipeline monitor</a>
+</header>
+<main><nav id="list" aria-label="Tenders to review"></nav><section id="side"><p class="muted">Choose a tender on the left.</p></section>
+<section id="doc"><div id="bar"></div><div id="view"></div></section></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mad = n => n == null ? null : Number(n).toLocaleString("en-US") + " MAD";
+const KIND = {award: "Award", open: "Open notice", planned: "Planned contract"};
+const row = (label, v) => v == null || v === "" ? "" : `<tr><td>${label}</td><td>${esc(v)}</td></tr>`;
+const pill = s => `<span class="pill ${s || ""}">${esc(s || "no suggestion")}</span>`;
+const isDone = x => x.near.every(n => n.decision);
+const says = x => x.near[0].suggestion || "none";
+let items = [], current = null;
+
+function drawList() {
+  const show = items.filter(x => !$("filter").value || says(x) === $("filter").value);
+  $("count").textContent = `${show.length} of ${items.length}`;
+  const done = items.filter(isDone).length;
+  $("left").textContent = done ? `${done} decided now, applied at the next daily run` : "";
+  $("list").innerHTML = show.map(x => `<button data-i="${items.indexOf(x)}"${x === current ? ' aria-current="true"' : ""}${isDone(x) ? ' class="done"' : ""}>
+    <span class="s muted">${KIND[x.kind]} · ${esc(x.key)}</span><span class="t">${esc(x.title)}</span>
+    <span class="s">${x.near.map(n => `${n.decision ? `<b>✓ ${n.decision}</b>` : pill(n.suggestion)} ${esc(n.name)}`).join("<br>")}</span></button>`).join("")
+    || '<p class="muted">Nothing here.</p>';
+}
+
+function facts(d) {
+  const f = d.facts, place = [f.place_name, f.place_level && `(${f.place_level.replaceAll("_", " ")})`].filter(Boolean).join(" ");
+  return row("Buyer", f.buyer) + row("Reference", f.reference) + row("Plan's project column", f.project) + row("Outcome", f.outcome) + row("Status", f.status)
+    + row("Published", f.first_published || f.published_at) + row("Bids opened", f.opening_date) + row("Deadline", f.deadline)
+    + row("Planned for", [f.year, f.month_from, f.month_to && f.month_to !== f.month_from ? "to " + f.month_to : ""].filter(Boolean).join(" "))
+    + row("Estimate", d.kind === "planned" && f.estimate_mad == null ? `${f.estimate_status}${f.estimate_text ? `, printed "${f.estimate_text}"` : ""}` : mad(f.estimate_mad))
+    + row("Place", place) + row("Place as printed", f.place_printed) + row("Page in the plan", f.page) + row("Read by OCR", f.scanned ? "yes, may hold errors" : "");
+}
+
+function showFile(d, i) {
+  const f = d.files[i];
+  if (!f) {
+    $("bar").innerHTML = "";
+    $("view").innerHTML = `<p class="muted">No file is stored for this tender.${d.kind === "open" ? " We keep only the portal page of open notices, not their documents." : ""}</p>`
+      + (d.portal ? `<p><a href="${esc(d.portal)}" target="_blank" rel="noopener noreferrer">Open it on the portal</a></p>` : "");
+    return;
+  }
+  const src = f.url + "?" + new URLSearchParams(f.args), at = f.kind === "pdf" ? `#page=${f.page || 1}&navpanes=0&view=FitH` : "";
+  $("bar").innerHTML = (d.files.length > 1
+    ? `<select aria-label="File">${d.files.map((x, j) => `<option value="${j}"${j === i ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`
+    : `<span title="${esc(f.name)}">${esc(f.name)}</span>`)
+    + `<a href="${esc(src + at)}" target="_blank" rel="noopener">${f.kind === "other" ? "Download" : "Open in new tab"}</a>`;
+  const select = $("bar").querySelector("select");
+  if (select) select.onchange = () => showFile(d, Number(select.value));
+  $("view").innerHTML = f.kind === "pdf" ? `<iframe src="${esc(src + at)}" title="${esc(f.name)}"></iframe>`
+    : f.kind === "image" ? `<img src="${esc(src)}" alt="${esc(f.name)}">`
+    : `<p class="muted">The browser cannot show this file type (Word or Excel). Download it${f.page ? ` and look at sheet or page ${f.page}` : ""}.</p>`;
+}
+
+function askHtml(n, i) {
+  return n.decision
+    ? `<div class="ask"><span>Saved: ${pill(n.decision)}</span><button data-near="${i}" data-say="undo">Undo</button></div>`
+    : `<div class="ask"><input data-note="${i}" maxlength="300" placeholder="Why (optional)" aria-label="Why (optional)">
+       <button data-near="${i}" data-say="same">Same project</button><button data-near="${i}" data-say="different">Different</button></div>`;
+}
+
+async function decide(button) {
+  const x = current, n = x.near[button.dataset.near], box = button.closest(".askbox"), say = button.dataset.say;
+  const note = box.querySelector("input")?.value || "";
+  box.querySelectorAll("button").forEach(b => b.disabled = true);
+  try {
+    const res = await fetch("/api/review/decide", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({kind: x.kind, key: x.key, project: n.id, decision: say, note})});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || res.statusText);
+    n.decision = say === "undo" ? null : say;
+    drawList();
+    if (current === x) box.innerHTML = askHtml(n, button.dataset.near);
+  } catch (e) {
+    box.querySelectorAll("button").forEach(b => b.disabled = false);
+    box.querySelector(".err")?.remove();
+    box.insertAdjacentHTML("beforeend", `<p class="err">Not saved: ${esc(e.message)}</p>`);
+  }
+}
+
+function showItem(x, d) {
+  const project = Object.fromEntries(d.projects.map(p => [p.project_id, p]));
+  $("side").innerHTML = `<div class="muted">${KIND[x.kind]} · ${esc(x.key)}${d.portal ? ` · <a href="${esc(d.portal)}" target="_blank" rel="noopener noreferrer">portal</a>` : ""}</div>
+    <h2>${esc(x.title)}</h2>`
+    + x.near.map((n, i) => { const p = project[n.id] || {linked: []}; return `<div class="near"><div class="muted">Does it belong to this project?</div><b>${esc(n.name)}</b> <span class="muted">${esc(n.id)}</span>
+      <table>${row("On the list because", n.why)}${row("Buyer or builder", p.owner)}${row("About the project", p.note)}</table>
+      <p>${pill(n.suggestion)} ${esc(n.note)}${n.suggestion ? ' <span class="muted">(Claude, from the title only)</span>' : ""}</p>
+      <div class="askbox">${askHtml(n, i)}</div>
+      ${p.linked.length ? `<div class="muted">Already linked: ${p.total}${p.total > p.linked.length ? `, first ${p.linked.length}` : ""}</div><ul>${p.linked.map(l => `<li>${esc(l.title)}</li>`).join("")}</ul>` : '<div class="muted">No tender is linked to it yet.</div>'}</div>`; }).join("")
+    + `<h3>Details</h3><table>${facts(d)}</table>`
+    + (d.lots.length ? "<h3>Lots</h3>" + d.lots.map(l => `<table>${row("Lot", l.lot_label)}${row("Outcome", l.outcome)}${row("Winner", l.winner)}${row("Amount", l.amount_mad == null ? l.amount_status : `${mad(l.amount_mad)} (${(l.amount_status || "").replace("_", " ")})`)}</table>`).join("<br>") : "")
+    + (d.pages.length ? `<details><summary>Text read from the file</summary>${d.pages.map(p => `<p class="muted">Page ${p.page}</p><pre dir="auto">${esc(p.text)}</pre>`).join("")}</details>` : "");
+  $("side").scrollTop = 0;
+  showFile(d, Math.max(0, d.files.findIndex(f => f.kind !== "other")));
+}
+
+async function get(url) {
+  const res = await fetch(url, {cache: "no-store"}), d = await res.json();
+  if (!res.ok) throw new Error(d.error || res.statusText);
+  return d;
+}
+
+async function open(x) {
+  current = x; drawList(); location.hash = x.kind + "/" + x.key;
+  $("side").innerHTML = '<p class="muted">loading…</p>'; $("bar").innerHTML = $("view").innerHTML = "";
+  try {
+    const d = await get("/api/review/item?" + new URLSearchParams({kind: x.kind, key: x.key, projects: x.near.map(n => n.id).join(" ")}));
+    if (current === x) showItem(x, d);
+  } catch (e) { if (current === x) $("side").innerHTML = `<p>Could not read this tender: ${esc(e.message)}</p>`; }
+}
+
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) { open(items[b.dataset.i]); $("list").querySelector("[aria-current]")?.focus(); } };
+$("side").onclick = e => { const b = e.target.closest("button[data-say]"); if (b) decide(b); };
+$("filter").onchange = drawList;
+get("/api/review").then(d => {
+  const rank = {same: 0, unsure: 1, none: 2, different: 3};
+  items = d.sort((a, b) => rank[says(a)] - rank[says(b)]);
+  drawList();
+  const start = items.find(x => location.hash === "#" + x.kind + "/" + x.key) || items[0];
+  if (start) open(start);
+}).catch(e => { $("count").textContent = "Could not read the list: " + e.message; });
+</script>
+</body>
+</html>

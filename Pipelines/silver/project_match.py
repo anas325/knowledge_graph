@@ -10,7 +10,8 @@ The projects are those of seed/projects.csv, entered by hand. No LLM. Evidence, 
 
 A project can be part of another (`part_of`). Only the most precise projects are stored: the whole is reached through
 its parts, so nothing is counted twice. A title naming projects that have nothing in common gets no link and goes to
-the review list, as does a title that only shares a rare word or a road with a project.
+the review list. So does a title without a link that has the loose words of a project (`near`), or a
+misspelling of its rare words. It stays there until seed/project_link_decisions.csv says "same" or "different".
 """
 
 import csv
@@ -19,6 +20,7 @@ import html
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 from common.names import normalize_name
 
@@ -30,8 +32,20 @@ _SMALL = re.compile(r"\b(?:de|du|des|d|la|le|les|l|a|au|aux)\b")
 _SAME = [(r"\broute regionale(?: cotiere)?(?: rr)?(?= ?\d| rr)", "rr"), (r"\broute nationale(?: rn)?(?= ?\d| rn)", "rn"),
          (r"\broute provinciale(?: rp)?(?= ?\d| rp)", "rp"), (r"\b(rr|rn|rp)(?: \1)?(?: n)? ?(?=\d)", r"\1"),
          (r"\b(?:oulad|ouled)\b", "oulad"), (r"\bzmamra\b", "zemamra")]
+TO_DECIDE = "tenders near a project, to decide"      # heading of the review list
 RARE = 25               # a word in more titles than this says nothing about a project
 ALIKE = 0.85            # likeness of two spellings of a rare word
+
+
+class ToDecide(NamedTuple):
+    """One tender of the review list. Printed as text by the commands, read field by field by monitor/review.py."""
+    kind: str
+    item_key: str
+    near: dict[str, str]    # project -> why it is close
+    text: str
+
+    def __str__(self) -> str:
+        return self.text
 
 
 def read_projects() -> list[dict]:
@@ -62,11 +76,23 @@ class Matcher:
         self.parent = {p["project_id"]: p["part_of"] for p in projects}
         self.rules = [(p["project_id"], re.compile(p["match"]), re.compile(p["exclude"]) if p["exclude"] else None)
                       for p in projects if p["match"]]
+        self.loose = [(p["project_id"], [[re.compile(rf"\b{w}") for w in words.split()] for words in p["near"].split("|")],
+                       re.compile(p["exclude"]) if p["exclude"] else None) for p in projects if p["near"]]
 
     def named(self, text: str) -> dict[str, str]:
         """{project: words of the text that name it}."""
         key = project_key(text)
         return {pid: m[0] for pid, match, exclude in self.rules if (m := match.search(key)) and not (exclude and exclude.search(key))}
+
+    def near(self, text: str) -> dict[str, str]:
+        """{project: loose words found}. `near` is sets of word beginnings; all those of one set must be there, in any order."""
+        key, out = project_key(text), {}
+        for pid, sets, exclude in self.loose:
+            for words in sets:
+                if all(found := [w.search(key) for w in words]) and not (exclude and exclude.search(key)):
+                    out[pid] = " + ".join(f[0] for f in found)
+                    break
+        return out
 
     def precise(self, found: dict[str, str]) -> dict[str, str]:
         """Without the projects that contain another one found."""
@@ -100,7 +126,6 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
     in_plan = {p[2] for p in plan_links}
     lines = [p for p in planned if p[0] in in_plan or (p[5] is None and p[27] is None and p[6] in ("travaux", None))]
     title = {("award", t[0]): t[3] for t in tenders} | {("open", o[0]): o[3] for o in open_notices} | {("planned", p[0]): p[3] for p in lines}
-    buyer = {("award", t[0]): t[1] for t in tenders} | {("open", o[0]): o[1] for o in open_notices} | {("planned", p[0]): p[2] for p in lines}
     column = {("planned", p[0]): p[4] for p in lines if p[4]}
     decided = _decisions(m.ids, set(title))
     refused = {item: {p for p, d in c.items() if d == "different"} for item, c in decided.items()}
@@ -115,7 +140,7 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
             return
         if not m.related(found):
             unclear.add(item)
-            review["titles naming unrelated projects"].append(f"{show(item)}\n      = {', '.join(found)}")
+            review["titles naming unrelated projects"].append(ToDecide(*item, found, f"{show(item)}\n      = {', '.join(found)}"))
             return
         links[item] = {p: (outcome, how, words) for p, words in found.items()}
 
@@ -140,7 +165,8 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
             if outcome_of[notice] == "clear":
                 taken[to].append((other[1], found))
             elif not set(found) & refused.get(to, set()):
-                doubtful.append((to, f"{show(to)}\n      ? {', '.join(found)}, from {show(other)}"))
+                doubtful.append((to, ToDecide(*to, {p: f"uncertain plan link, from {show(other)}" for p in found},
+                                              f"{show(to)}\n      ? {', '.join(found)}, from {show(other)}")))
     for item, sources in taken.items():
         if item not in unclear:
             add(item, {p: key for key, found in sources for p in found}, "likely", "plan link")
@@ -155,13 +181,20 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
     review["projects through a likely plan link"] += [text for item, text in doubtful if item not in links]
     # Plan lines for works elsewhere in the country are not worth a person's time.
     nearby = title.keys() - {("planned", p[0]) for p in lines if p[22] in ("national", "outside_region")}
-    _look_alikes({i: t for i, t in title.items() if i in nearby}, projects, buyer, links, refused, show, review)
+    listed = set()
+    for item, text in title.items():
+        if item in nearby and item not in links and item not in unclear:
+            found = m.near(f"{column.get(item, '')} {text}")
+            if found := m.precise({p: w for p, w in found.items() if p not in refused.get(item, ())}):
+                listed.add(item)
+                review[TO_DECIDE].append(ToDecide(*item, found, f"{show(item)}\n      ? " + ", ".join(f"{p} ({w})" for p, w in found.items())))
+    _misspelled({i: t for i, t in title.items() if i in nearby - listed}, projects, links, refused, show, review)
     return [(*item, pid, *link) for item, found in links.items() for pid, link in found.items()]
 
 
-def _look_alikes(title: dict, projects: list[dict], buyer: dict, links: dict, refused: dict, show, review: dict[str, list]) -> None:
-    """Titles without a project that share a rare word (or a road) with one: same word and same buyer, or another spelling."""
-    find = lambda text: set(re.findall(r"[a-z]{6,}|r[rnp]\d+", text))  # noqa: E731
+def _misspelled(title: dict, projects: list[dict], links: dict, refused: dict, show, review: dict[str, list]) -> None:
+    """Titles without a project with a word almost like a rare word of one: a typing or scanning error."""
+    find = lambda text: set(re.findall(r"[a-z]{6,}", text))  # noqa: E731
     stem = lambda word: re.sub(r"e?s?$", "", word)  # noqa: E731
     words = {item: find(project_key(text)) for item, text in title.items()}
     count = Counter(w for ws in words.values() for w in ws)
@@ -170,20 +203,16 @@ def _look_alikes(title: dict, projects: list[dict], buyer: dict, links: dict, re
         for w in find(re.sub(r"\\b|[^a-z0-9]", " ", p["match"])):
             of_project[w].add(p["project_id"])
     rare = {w: next(iter(pids)) for w, pids in of_project.items() if len(pids) == 1 and count[w] <= RARE}
-    buyers = defaultdict(set)
-    for item, found in links.items():
-        for pid in found:
-            buyers[pid].add(buyer.get(item))
     for item, ws in words.items():
         if item in links:
             continue
-        found = {(rare[w], w) for w in ws & rare.keys() if buyer[item] in buyers[rare[w]]}
+        found = set()
         for w in ws - of_project.keys():
-            if w.isalpha() and count[w] <= 3:
+            if count[w] <= 3:
                 near = [r for r in rare if r[0] == w[0] and stem(r) != stem(w)]
                 found |= {(rare[r], f"{w} ~ {r}") for r in difflib.get_close_matches(w, near, 1, ALIKE)}
         if found := sorted(f for f in found if f[0] not in refused.get(item, ())):
-            review["titles close to a project, not linked"].append(f"{show(item)}\n      ? " + ", ".join(f"{pid} ({w})" for pid, w in found))
+            review[TO_DECIDE].append(ToDecide(*item, dict(found), f"{show(item)}\n      ? " + ", ".join(f"{pid} ({w})" for pid, w in found)))
 
 
 def match_rows(out: dict[str, list], review: dict[str, list]) -> None:

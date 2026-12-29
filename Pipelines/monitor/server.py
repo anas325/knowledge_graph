@@ -1,9 +1,11 @@
 """Local pipeline monitor: one page that shows what each pipeline wrote and how fresh it is.
 
-Read-only. Serves http://127.0.0.1:8765 (MONITOR_PORT to change), bound to localhost only.
+Read-only, except the decisions taken on /review. Serves http://127.0.0.1:8765 (MONITOR_PORT to change), bound to localhost only.
 The page polls /api/status every 10 s; the tender gate (heavier) is recomputed in the background, at most
 once a minute and one at a time, so a slow gate never delays the page. Selecting a row of the latest
 extractions reads /api/extraction (result + page text) and /api/document (the stored file itself).
+/review lists the tenders near a major project that nobody has decided, each beside its stored file; its buttons
+write seed/project_link_decisions.csv (monitor/review.py).
 
 Usage: uv run python -m monitor.server
 """
@@ -21,10 +23,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
 from db import pg
+from monitor import review
 from tenders.parser import parse_list_page
 
 PORT = int(os.getenv("MONITOR_PORT", "8765"))
 PAGE = Path(__file__).with_name("index.html")
+REVIEW_PAGE = Path(__file__).with_name("review.html")
 STALE_HOURS = 48   # PRD: alert when a source returns nothing for 24-48 hours
 
 # (label, table, timestamp column, pipeline)
@@ -175,12 +179,12 @@ def plans(conn) -> dict:
 
 
 def _zip_members(content: bytes) -> list[str]:
-    """Files inside a zip, named as in tender_document_text.member; [] for any other file (.docx included)."""
+    """Files inside a zip, named as in tender_document_text.member; [] for any other file (.docx and .xlsx included)."""
     if not zipfile.is_zipfile(io.BytesIO(content)):
         return []
     with zipfile.ZipFile(io.BytesIO(content)) as z:
         names = z.namelist()
-    return [] if "word/document.xml" in names else [n for n in names if not n.endswith("/")]
+    return [] if "[Content_Types].xml" in names else [n for n in names if not n.endswith("/")]
 
 
 def _inline_type(content: bytes) -> str | None:
@@ -201,6 +205,16 @@ def _read_member(content: bytes, member: str) -> bytes | None:
         return z.read(member)
 
 
+def _files(content: bytes, name: str) -> list[dict]:
+    """What a stored file holds: itself, or each file of a zip, and whether the browser can show it."""
+    out = []
+    for member in _zip_members(content) or [""]:
+        ctype = _inline_type(_read_member(content, member))
+        out.append({"member": member, "name": member or name,
+                    "kind": "pdf" if ctype == "application/pdf" else "image" if ctype else "other"})
+    return out
+
+
 def extraction(conn, org: str, ref: str) -> dict | None:
     """One notice: its extraction (current model and prompt version), its files and the text read from them."""
     from tenders.extract import PROMPT_VERSION, _llm_cfg, settled_lots
@@ -218,11 +232,7 @@ def extraction(conn, org: str, ref: str) -> dict | None:
     for avis, name, content in conn.execute(
             """SELECT id_avis, file_name, content FROM tender_documents_raw
                WHERE org_acronyme = %s AND ref_consultation = %s ORDER BY id_avis""", (org, ref)):
-        content = bytes(content)
-        for member in _zip_members(content) or [""]:
-            ctype = _inline_type(_read_member(content, member))
-            files.append({"avis": avis, "member": member, "name": member or name or avis,
-                          "kind": "pdf" if ctype == "application/pdf" else "image" if ctype else "other"})
+        files += [{"avis": avis, **f} for f in _files(bytes(content), name or avis)]
     pages = conn.execute(
         """SELECT d.id_avis, t.member, t.page, t.engine, t.text
            FROM tender_documents_raw d JOIN tender_document_text_best t USING (org_acronyme, id_avis)
@@ -241,6 +251,14 @@ def document(conn, org: str, avis: str, member: str) -> tuple[str, bytes] | None
                        (org, avis)).fetchone()
     content = _read_member(bytes(row[1]), member) if row else None
     return None if content is None else (member.rsplit("/", 1)[-1] or row[0] or avis, content)
+
+
+def plan_file(conn, org: str, plan: str, member: str) -> tuple[str, bytes] | None:
+    """(file name, bytes) of a buyer's stored plan."""
+    row = conn.execute("SELECT file_name, content FROM tender_plan_files_raw WHERE org_acronyme = %s AND plan_id = %s",
+                       (org, plan)).fetchone()
+    content = _read_member(bytes(row[1]), member) if row else None
+    return None if content is None else (member.rsplit("/", 1)[-1] or row[0] or plan, content)
 
 
 def _refresh_gate() -> None:
@@ -301,10 +319,23 @@ class Handler(BaseHTTPRequestHandler):
                 with pg.connect() as conn:
                     return extraction(conn, arg("org"), arg("id"))
             self._json(detail)
-        elif url.path == "/api/document":
+        elif url.path == "/review":
+            self._send(200, "text/html; charset=utf-8", REVIEW_PAGE.read_bytes())
+        elif url.path == "/api/review":
+            def waiting():
+                with pg.connect() as conn:
+                    return review.waiting(conn)
+            self._json(waiting)
+        elif url.path == "/api/review/item":
+            def one():
+                with pg.connect() as conn:
+                    return review.item(conn, arg("kind"), arg("key"), arg("projects").split(), _files)
+            self._json(one)
+        elif url.path in ("/api/document", "/api/plan-file"):
             try:
                 with pg.connect() as conn:
-                    found = document(conn, arg("org"), arg("avis"), arg("member"))
+                    found = (document(conn, arg("org"), arg("avis"), arg("member")) if url.path == "/api/document"
+                             else plan_file(conn, arg("org"), arg("plan"), arg("member")))
             except Exception as e:
                 return self._send(500, "text/plain; charset=utf-8", str(e).encode())
             if not found:
@@ -315,6 +346,32 @@ class Handler(BaseHTTPRequestHandler):
                 "Content-Disposition": f"{'inline' if ctype else 'attachment'}; filename*=UTF-8''{quote(name, safe='')}"})
         else:
             self._send(404, "text/plain", b"not found")
+
+    def do_POST(self):
+        """The only write: one decision of the review page. Only that page may ask for it, not another site open in the
+        browser: its own Origin and Host are required, and JSON, which other sites cannot send without permission."""
+        ours = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+        host, origin = self.headers.get("Host", ""), self.headers.get("Origin", "")
+        if self.path != "/api/review/decide":
+            return self._send(404, "text/plain", b"not found")
+        if host not in ours or origin != f"http://{host}" or self.headers.get_content_type() != "application/json":
+            return self._send(403, "application/json", b'{"error": "not allowed from here"}')
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 10_000:
+                raise ValueError("bad request size")
+            asked = json.loads(self.rfile.read(size))
+            fields = [asked[k] for k in ("kind", "key", "project", "decision", "note")]
+            if not all(isinstance(f, str) for f in fields):
+                raise ValueError("every field must be text")
+        except (ValueError, KeyError, TypeError) as e:
+            return self._send(400, "application/json", json.dumps({"error": f"bad request: {e}"}).encode())
+
+        def save():
+            with pg.connect() as conn:
+                review.decide(conn, *fields)
+            return {"saved": asked["decision"]}
+        self._json(save)
 
     def _json(self, make):
         try:

@@ -33,6 +33,10 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-29 | [A review list for tenders near a major project](2026-12-29-project-review-list.md) |
+| 2026-12-29 | [Project match words on a portal batch: the gate fails again](2026-12-29-project-words-portal.md) |
+| 2026-12-29 | [Match words of major projects fixed; first retest](2026-12-29-project-words-retest.md) |
+| 2026-12-28 | [Project links on tenders never seen before: the gate fails](2026-12-28-project-links-unseen.md) |
 | 2026-12-28 | [Tenders linked to major projects](2026-12-28-project-links.md) |
 | 2026-12-28 | [A list of major projects, entered by hand](2026-12-28-major-projects-list.md) |
 | 2026-12-28 | [The other 20 benchmark questions, web only, against the graph](2026-12-28-eval-web-20.md) |

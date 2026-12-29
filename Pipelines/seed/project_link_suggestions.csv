@@ -1,0 +1,36 @@
+kind,item_key,project_id,suggestion,note
+award,d4q:977014,aep-ben-ahmed,unsure,"The station may feed the Ben Ahmed supply line, or only be repaired"
+award,d4q:984302,aep-ben-ahmed,unsure,"The station may feed the Ben Ahmed supply line, or only be repaired"
+award,d4q:1004018,aep-ben-ahmed,unsure,Repairs at the Tamesna production unit
+award,g3h:1065938,voiries-casablanca,unsure,Upgrade of the city's roads; the programme has another name
+award,g3h:913081,voiries-casablanca,unsure,"Signs and markings, no programme named"
+award,o8p:1061030,port-casablanca,same,At the new fishing port
+award,o8p:1073065,port-casablanca,same,At the new fishing port
+planned,o8p:33563:22,port-casablanca,same,The cruise terminal is part of the port project
+award,q1s:743909,cite-cheval-bouskoura,same,If the training centre is on the Cité du Cheval site
+award,q1s:745968,cite-cheval-bouskoura,same,If the training centre is on the Cité du Cheval site
+planned,o8p:33213:220,lgv-kenitra-marrakech,same,Probably the new line's substations; the title does not say
+planned,g3h:33510:5,grand-stade-casablanca,unsure,Badly scanned: read the page
+planned,g3h:33510:6,grand-stade-casablanca,unsure,Badly scanned: read the page
+planned,g3h:33510:7,grand-stade-casablanca,unsure,Badly scanned: read the page
+planned,o8p:32166:17,reuse-challalate,unsure,"Wastewater reuse, station not recognised"
+planned,o8p:32351:2,mobilite-casa-nouaceur,unsure,"Strengthening of the RR320, not its widening"
+open,a1z:1064382,zai-ouled-saleh,unsure,Roundabout at the entrance of an industrial zone in Oulad Saleh
+award,g3h:1019357,corniche-dar-bouazza,unsure,Landscaping in Dar Bouazza; the title does not name the seafront
+award,p1v:805931,zone-zemamra,unsure,Plots to rehouse artisans; contracts already linked to the zone include premises for artisans
+award,p1v:824046,zone-zemamra,unsure,Plots to rehouse artisans; contracts already linked to the zone include premises for artisans
+award,p1v:859983,zone-zemamra,unsure,Plots to rehouse artisans; contracts already linked to the zone include premises for artisans
+award,p1v:915146,zone-zemamra,unsure,Complex for tailors; contracts already linked to the zone include premises for artisans
+award,p1v:1071071,zone-zemamra,unsure,Complex for tailors; contracts already linked to the zone include premises for artisans
+award,o8p:747777,rp3317-benslimane,different,Signs on two roads
+award,o8p:1047687,rr303-el-jadida,different,Flood repairs on two roads
+award,o8p:842892,dessalement-casablanca,different,Watering system at the port
+planned,d4q:34007:1347,dechets-mediouna,different,"""décharge"" here is a relief valve, not a landfill"
+award,g3h:853292,parc-laghdira,different,Administrative buildings
+award,o8p:716878,autoroute-continentale,different,Bridges over the existing motorways
+open,o8p:1071382,autoroute-continentale,different,Markings on the existing motorways
+award,o8p:927282,stades-proximite-casablanca,different,Town hall extension
+planned,a1z:32736:10,ancienne-medina,different,"Streets in Mediouna, misread as Medina"
+planned,a1z:32736:28,parc-laghdira,different,"Upgrade of the commune, not the industrial park"
+planned,h5r:33907:25,quartiers-mediouna,different,Another programme of neighbourhoods
+planned,p8x:33412:1,annasr-extension,different,School works
