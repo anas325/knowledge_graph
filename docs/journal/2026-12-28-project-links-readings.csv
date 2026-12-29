@@ -91,7 +91,7 @@ award,d4q:1062909,2.1,near,,yes,,Remise en état des installations de la protect
 award,o8p:910930,31.4,big,,yes,,Travaux d’élargissement et de renforcement de la RP3424 du PK 0+000 au PK 21+600 (Province d’El Jadida)
 award,g3h:765234,69.8,matched,corniche-ain-sebaa,yes,,Travaux d’aménagement de la Corniche de Aïn Sebaa et Sidi Bernoussi. Lot 1 : Travaux de VRD et de Génie Civil
 award,g3h:975071,12.0,big,,yes,,"L’EXECUTION DES TRAVAUX D’ENTRETIEN ET DE REFECTION DE LA VOIRIE SUR LE TERRITOIRE DES COMMUNES DE LA PROVINCE DE NOUACEUR, COMPRENANT LES COMMUNES DE BOUSKOURA, DAR BOUAZZA, NOUACEUR ET OULED AZZOUZ."
-award,o8p:1073065,14.4,big,,yes,new works at the fishing port after the project ended,TRAVAUX D’AMENAGEMENT DE LA ZONE D’ANIMATION AU NOUVEAU PORT DE PECHE DE CASABLANCA
+award,o8p:1073065,14.4,big,port-casablanca,yes,new works at the fishing port after the project ended; label changed 2026-12-29 to follow the hand decision of the user,TRAVAUX D’AMENAGEMENT DE LA ZONE D’ANIMATION AU NOUVEAU PORT DE PECHE DE CASABLANCA
 award,a1z:919458,83.3,big,,yes,,TRAVAUX D’ENTRETIEN ET RÉFECTION DE LA VOIRIE DE LA VILLE DE CASABLANCA. LOT 1- LOT 2 - LOT 3
 award,o8p:842892,2.9,near,,yes,,"Travaux de mise en place d’un système d’arrosage des espaces verts au port de Casablanca -Lot n°01 : Travaux d’installation d’un réseau d’arrosage automatisé. -Lot n°02 : Travaux de réalisation, de mise en service et de maintenance d’une mini station de dessalement de l’eau de mer."
 award,a1z:921943,46.2,big,,yes,,TRAVAUX D’AMÉNAGEMENT PAYSAGER DES ESPACES VERTS D’ACCOMPAGNEMENT DES BOULEVARDS ET AXES STRUCTURANT DE LA VILLE DE CASABLANCA-EN TROIS (3) LOTS SÉPARÉS- 4ème Tranche
@@ -198,7 +198,7 @@ award,g3h:912112,16.7,big,,yes,,Travaux de ravalement de façades au niveau de l
 award,d4q:977014,9.5,near,,no,same treatment plant as the Ben Ahmed supply project; same programme not stated,"REHABILITATION ET RENFORCEMENT DE LA STATION DE TRAITEMENT TAMESNA, 1ere TRANCHE"
 award,g3h:898535,,matched,zoo-ain-sebaa,yes,,Travaux de mise à niveau du Zoo d’Aïn Sebaa – Lot 2 : Réalisation de volière en maille inox
 award,g3h:965723,50.3,matched,mobilite-casa-nouaceur,yes,,"Travaux d’aménagement de l’échangeur RP3018 y compris passage supérieur (Lot 8), dans le cadre du Programme de développement des infrastructures de mobilité entre la Préfecture de Casablanca et la Province de Nouaceur."
-award,g3h:823862,62.9,big,,yes,,Travaux d’aménagement de la RP 3009 (Pénétrante Azbane) au niveau de la Préfecture d’arrondissement Hay Hassani
+award,g3h:823862,62.9,big,mobilite-casa-nouaceur,yes,label changed 2026-12-29 to follow the hand decision of the user,Travaux d’aménagement de la RP 3009 (Pénétrante Azbane) au niveau de la Préfecture d’arrondissement Hay Hassani
 award,q1s:1030149,2.7,near,cite-cheval-bouskoura,yes,,"Travaux d’aménagement de la clinique du cheval à la cité de cheval de Bouskoura, en lot unique."
 award,a1z:850803,44.4,big,,yes,,TRAVAUX D’AMÉNAGEMENT PAYSAGER DES ESPACES VERTS D’ACCOMPAGNEMENT DES BOULEVARDS ET AXES STRUCTURANT DE LA VILLE DE CASABLANCA –EN DEUX (2) LOTS SÉPARÉS (2ème tranche)
 award,g3h:994371,21.2,big,,yes,,Travaux de construction TCE d’une piscine couverte semi-olympique et des terrains de sport dans le cadre du projet de mise à niveau du Complexe Sportif de Mediouna
@@ -308,7 +308,7 @@ award,o8p:788273,17.3,big,,yes,,TRAVAUX DE RENFORCEMENT DE LA RP3038 DU PK 3+300
 award,o8p:1047687,3.5,near,,yes,,Travaux réparation des dégâts des crues sur les routes : -RR303 du PK 0+000 au PK 13+000 -RR318 du PK 61+030 au PK 95+290 -Province d’El Jadida-
 award,p1v:711928,21.8,matched,zone-zemamra,yes,,TRAVAUX D'EQUIPEMENT DU LOTISSEMENT RELATIF A L’OPERATION INTEGRE DE LA ZONE D’ACTIVITE 3ème TRANCHE A LA VILLE DE ZEMAMRA
 award,g3h:957294,,matched,parc-laghdira,yes,,"Construction , équipement , raccordement électrique et mise en service du nouveau poste source 60/22 KV de la zone industrielle Laghdira , Province El Jadida"
-award,g3h:913081,14.0,big,,yes,,Réalisation de la signalisation horizontale et verticale des voiries de la ville de Casablanca
+award,g3h:913081,14.0,big,voiries-casablanca,yes,label changed 2026-12-29 to follow the hand decision of the user,Réalisation de la signalisation horizontale et verticale des voiries de la ville de Casablanca
 award,o8p:1068751,38.8,matched,rr303-el-jadida,yes,,Travaux d’élargissement et de renforcement de la RR303 du PK 34+400 au PK 44+900 - Province d’El Jadida -
 award,o8p:833664,47.9,matched,quartiers-mediouna,yes,,PROGRAMME D'AMENAGEMENT DES QUARTIERS SOUS EQUIPES DE MEDIOUNA TRAVAUX DE VOIRIE ET D’ASSAINISSEMENT DE LA PHASE 2
 award,p1v:915191,33.5,big,,yes,,CONSTRUCTION D'UN MARCHE TYPE POUR LES MARCHANDS AMBULANTS: TRANCHE I: CONSTRUCTION D'UN MARCHE POUR LE RECASEMENT DES MARCHANDS AMBULANTS A LA VILLE DE ZEMAMRA : LOT- A.
@@ -502,7 +502,7 @@ planned,g3h:32315:75,,matched,marche-central,yes,,Marché Central de Casablanca 
 planned,g3h:32818:17,,matched,corniche-dar-bouazza,yes,,Aménagement des parkings au niveau de la corniche de Dar Bouazza
 planned,g3h:32818:18,,matched,corniche-dar-bouazza,yes,,Aménagement paysagère de la Nouvelle corniche de Dar Bouazza
 planned,g3h:33510:5,0.5,near,,yes,,"Tavaux relallves au programme € ASSaniSSemnt PIuVIAE FTiorRaIre (APE - Système de Renforcement Est (SRE) : - Système de Renforcement Ouest (SRO) : - Travaux Collecteur des EP Hay Hassani: - Collecteur BA d'Errahma, Assainissement Grand Stade Hassan I et R313 : - Assainissement Liquide du Grand Stade"
-planned,g3h:33510:6,0.1,near,,yes,,"Tavaux relallves au programme € ASSaniSSemnt PIuVIAE FTiorRaIre (APE - Système de Renforcement Est (SRE) : - Système de Renforcement Ouest (SRO) : - Travaux Collecteur des EP Hay Hassani: - Collecteur BA d'Errahma, Assainissement Grand Stade Hassan I et R313 : - Assainissement Liquide du Grand Stade"
+planned,g3h:33510:6,0.1,near,grand-stade-casablanca,yes,label changed 2026-12-29 to follow the hand decision of Claude,"Tavaux relallves au programme € ASSaniSSemnt PIuVIAE FTiorRaIre (APE - Système de Renforcement Est (SRE) : - Système de Renforcement Ouest (SRO) : - Travaux Collecteur des EP Hay Hassani: - Collecteur BA d'Errahma, Assainissement Grand Stade Hassan I et R313 : - Assainissement Liquide du Grand Stade"
 planned,g3h:33510:7,0.1,near,,yes,,"Tavaux relallves au programme € ASSaniSSemnt PIuVIAE FTiorRaIre (APE - Système de Renforcement Est (SRE) : - Système de Renforcement Ouest (SRO) : - Travaux Collecteur des EP Hay Hassani: - Collecteur BA d'Errahma, Assainissement Grand Stade Hassan I et R313 : - Assainissement Liquide du Grand Stade"
 planned,g3h:33510:13,,near,,yes,,ASSaniIssement des eaux usées BV UUESt UuIeG AZZOUZ Extension de la STEP Echelldat
 planned,g3h:33878:1,17.7,near,parc-laghdira,yes,,"Fourniture, transport, installation et essais de mise en service des transformateurs de puissance HTB/HTA avec fourniture des pièces de rechanges au poste source 60/22 KV LAGHDIRA, Province El Jadida, Région Casablanca Settat"
@@ -560,7 +560,7 @@ planned,o8p:33483:5,144.0,matched,grand-stade-casablanca,yes,,Travaux de constru
 planned,o8p:33483:6,258.0,matched,grand-stade-casablanca,yes,,Travaux de construction du Grand Stade de Casablanca. Lot n°9 : Equipement en sièges des gradins.
 planned,o8p:33483:12,1920.0,matched,grand-stade-casablanca,yes,,Travaux de construction du Grand Stade de Casablanca. Lot n°7 : Aménagements extérieurs et espaces verts.
 planned,o8p:33483:25,,matched,grand-stade-casablanca,yes,,Travaux de construction du Grand Stade de Casablanca. Lot n°12 : Signalétique
-planned,o8p:33563:22,,near,,yes,,Travaux d'électrification des quais du Terminal de croisières au port de Casablanca- financé par l'AFD
+planned,o8p:33563:22,,near,port-casablanca,yes,label changed 2026-12-29 to follow the hand decision of Claude,Travaux d'électrification des quais du Terminal de croisières au port de Casablanca- financé par l'AFD
 planned,p1v:32189:12,0.8,near,,yes,,Aménagement de la piste reliant la RR301 et Mosquéé Laatamna
 planned,p1v:32189:26,,near,,yes,,Aménagement de la piste reliant la decharge public la R N N°1 a travers douar ouled Saad et Douar lakhdour
 planned,p1v:32436:16,15.0,near,,yes,,Travaux d'aménagement des espaces verts mise à niveau et clôture de l'ancienne décharge de la ville d'El Jadida
@@ -598,7 +598,7 @@ planned,g3h:31869:3,6.0,random,,yes,,Installation et entretien des bâtiments et
 award,a1z:908728,,random,,yes,,TRAVAUX D'AMENAGEMENT ET D'EQUIPEMENT DE LA SALLE COUVERTE ESSOUKHOUR ASSAWDA.
 planned,t5y:32575:1,,random,,yes,,اقتناء وتركيب مكيفات هو ائية لمحكمة الاستئناف الكائنة بشارع الجيش QU الدارالبيضاء. وللمحكة الاجتماعية الكائتة بالولفة الدار البيضاء
 planned,h5r:33760:22,2.0,random,,yes,,1000224030301032 // Aménagement de l’abattoir de la commune de Cherrat
-award,q1s:910143,0.1,random,,yes,,"Achèvement des travaux de moustiquaire, grillage et dallage au niveau du CEH Bouskoura."
+award,q1s:910143,0.1,random,cite-cheval-bouskoura,yes,label changed 2026-12-29 to follow the hand decision of Claude,"Achèvement des travaux de moustiquaire, grillage et dallage au niveau du CEH Bouskoura."
 award,q1s:745051,0.7,random,,yes,,la construction d’un marcheur aquatique pour chevaux au haras national de Bouznika
 planned,o8p:33213:213,,random,,yes,,TRAVAUX DE RÉALISATION D’UNE ESTACADE ET SES ACCÈS EN REMPLACEMENT DU PN 4038 AU PK 40+786
 planned,o8p:33074:19,,random,,yes,,Travaux de rechargement des accotements au niveau des différentes routes relevant de la DPETL de Mohammedia

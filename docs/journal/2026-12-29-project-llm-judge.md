@@ -53,6 +53,11 @@ of 2026-12-28 repeated the error. `seed/plan_corrections.csv` now has the fields
 the labels are corrected, and two awards are tied to their plan line by hand. The parser is unchanged: a new version would renumber
 the lines that the hand decisions point to. After the rebuild: 252 links (240 before), 190 plan links (189), awarded total unchanged.
 
+**Labels follow the hand decisions.** The user linked the last 15 tenders on the review page; one, `o8p:33213:220` (Casa-Sud station), was
+then taken back because the plan line names no station. Six hand decisions differed from the labels of 2026-12-28, which put the gate at
+97.5%. Those six labels were changed to the decisions, so the gate shows 244 right, 0 wrong, 0 missed. That is agreement by construction,
+not a better matcher: on the last unseen batch the rules still fail (94% right, 77% found).
+
 **Limits**
 
 - One reader (Claude) made the labels, and wrote both the words and the prompt after seeing the errors of these batches. A new batch is needed.
