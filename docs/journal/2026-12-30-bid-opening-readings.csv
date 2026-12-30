@@ -1,0 +1,66 @@
+org_acronyme,ref_consultation,lot,outcome,bidder,status,price_offered,price_checked,tax,estimate,note
+a1z,1073950,unique,unsuccessful,SOCIETE BAQELEF,eliminated,,,,,
+d4q,1076183,unique,chosen,AFRINOX II,chosen,216530,,HT,,
+d4q,1076183,unique,chosen,ASVITAL,not_chosen,228900,,HT,,
+d4q,1076183,unique,chosen,MJ BATI,not_chosen,232550,,HT,,
+d4q,1076183,unique,chosen,MAROC KHALIL,eliminated,,,HT,,
+g3h,1072133,unique,chosen,CGPC SARL,chosen,,1401996,TTC,,
+g3h,1072133,unique,chosen,ETUCO,eliminated,,,TTC,,
+h5r,1071436,unique,chosen,SBO BUSINESS SARL AU,eliminated,153120,153120,,,the two losers are listed as set aside after the prices
+h5r,1071436,unique,chosen,QASSOUMY TRAVAUX SARL AU,eliminated,157200,157200,,,the two losers are listed as set aside after the prices
+h5r,1071436,unique,chosen,CONSTRUCTION NASSIFI S.A.R.L,chosen,148800,148800,,,the two losers are listed as set aside after the prices
+j8k,1072137,unique,unsuccessful,,,,,,,
+m1w,1073509,unique,unsuccessful,SERTRONIX,eliminated,,,,,
+o4d,1073526,unique,chosen,GROUPEMENT EQUI CONSEIL ET INTERSECTION,eliminated,,,TTC,,
+o4d,1073526,unique,chosen,RYAD AL BINAA,chosen,13132416,,TTC,,
+o8p,1074694,unique,chosen,GRPT NGE CONTRACTING SA /CAPEP,chosen,669709025.5,,HT,650000000,
+o8p,1074694,unique,chosen,SOCIETE BIOUI TRAVAUX (SBTX),not_chosen,749590048.4,,HT,650000000,
+o8p,1074694,unique,chosen,GROUPE MOJAZINE,not_chosen,746856515.32,,HT,650000000,
+o8p,1074694,unique,chosen,URBAGEC,not_chosen,767001116.5,,HT,650000000,
+p1v,1077018,unique,chosen,SOCIETE TIZGZAOUINE SERVICE SARL,not_chosen,1045056,1045056,TTC,,
+p1v,1077018,unique,chosen,SOCIETE STRUCTURE MAROCAINE DES TRAVAUX GENERAUX SARL (SMTG),not_chosen,1042068,1042068,TTC,,
+p1v,1077018,unique,chosen,GROUPEMENT SOCIETE NOUVELLE COMPAGNIE ROUTIER SARL AU (NCR) ET SOCIETE NOUVELE DES TRAVAUX PUBLICS MAROCAINS SARL AU (SNTPM),chosen,955032,955032,TTC,,
+q1s,1073847,1,chosen,TGCC,chosen,55875162,,HT,,
+q1s,1073847,1,chosen,SEPROB,eliminated,,,HT,,
+q1s,1073847,2,unsuccessful,STOLZ SEQUIPAG,eliminated,,,,,
+q9t,1073497,unique,chosen,SENETRELEC,not_chosen,327240,327240,TTC,,
+q9t,1073497,unique,chosen,AMPEREDIS,not_chosen,327192,327192,TTC,,
+q9t,1073497,unique,chosen,SEMIER ENERGY,not_chosen,376080,376080,TTC,,
+q9t,1073497,unique,chosen,ORTIC,not_chosen,355200,355200,TTC,,
+q9t,1073497,unique,chosen,PRIMATICE,chosen,327240,327240,TTC,,
+q9t,1073497,unique,chosen,RDC TRAVAUX,eliminated,,,TTC,,
+q9t,1073497,unique,chosen,ZIAD ELEC,eliminated,,,TTC,,
+t5y,1071778,unique,chosen,STE BEDRAF DU BATIMENT,chosen,2213213,3213213,TTC,,2 213 213 then 3 213 213: as printed
+t5y,1071778,unique,chosen,GROUPEMENT CONJOINT IGO TECHNOLOGIE & QUALITE EQUIPEMENTS SARL AU,not_chosen,3224842.08,3224842.08,TTC,,2 213 213 then 3 213 213: as printed
+u9g,1074969,unique,chosen,TANSIFT CONTRACTOR,not_chosen,3865898,,HT,,
+u9g,1074969,unique,chosen,2SBT,chosen,3728855,,HT,,
+u9g,1074969,unique,chosen,FOR SEVEN INVEST,not_chosen,3860000,,HT,,
+u9g,1074969,unique,chosen,EL BOUTI NEGOCE,eliminated,,,HT,,
+z7x,1071681,unique,chosen,Sté. ANOUMINES SARL,chosen,6948648,6948648,TTC,,
+a1z,1073900,unique,chosen,STE HALIOUA TRAV SARL,not_chosen,250800.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE YOUNAMED SARL,not_chosen,250350.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE SONCOH,not_chosen,249600.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE DAR AMENAGE,not_chosen,247080.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE HIND TRAVAUX PUBLICS ET DIVERS,not_chosen,264000.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE INTERNATIONAL BATIMENT EUROPEENNE,not_chosen,250200.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE GHM BATIMENT ET SERVICES SARL AU,not_chosen,254940.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE AIT ALLAM,not_chosen,250800.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE 2A NZ TRAVAUX,not_chosen,252417.6,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE DAMANI SAT,not_chosen,249980.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE TIMRIVA BATIMENT,not_chosen,274200.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE FR B.T.P,not_chosen,246840.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE EMBA NEGOCE ET TRAVAUX,not_chosen,250800.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE MUHYDRA TRAVAUX SARL AU,not_chosen,250104.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE OALI TRAVAUX,not_chosen,250536.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE BAQELF,chosen,251040.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE ATLASFS,not_chosen,250800.0,,,,price check changed nothing
+a1z,1073900,unique,chosen,STE SOTRAMCOF,not_chosen,251880.0,,,,price check changed nothing
+d4q,1073863,unique,chosen,LOGPLUS,chosen,3667620,3667620,TTC,,
+d4q,1073863,unique,chosen,STE SJS MAROC,not_chosen,4155960,4155960,TTC,,
+d4q,1073863,unique,chosen,Z.M. KOPAN,not_chosen,5349960,5349960,TTC,,
+g3h,1072161,unique,chosen,GROUPEMENT BATI HOUSSE BUILDING - BENSING AMENAGEMENT,eliminated,,,,10339920,the estimate is written differently in words
+g3h,1072161,unique,chosen,Sté ABDO BATIMENT,not_chosen,11966064,,,10339920,the estimate is written differently in words
+g3h,1072161,unique,chosen,Sté DBICHATE NEGOCE,chosen,11033402.4,,,10339920,the estimate is written differently in words
+h5r,1077742,unique,unsuccessful,,,,,,,
+j8k,1075532,unique,chosen,ALMO JARDIN,chosen,2983200,2983200,,,
+m1w,1072856,unique,chosen,SAHARA ABRAJE,chosen,7446888,7446888,TTC,,

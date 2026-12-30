@@ -33,6 +33,8 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-30 | [Read bidders and prices from the bid-opening extracts: first test](2026-12-30-bid-opening-extraction.md) |
+| 2026-12-30 | [Collect the extracts of bid-opening minutes](2026-12-30-bid-openings.md) |
 | 2026-12-30 | [The LLM step for project links is taken out: a second prompt is better, still mostly wrong](2026-12-30-project-judge-prompt-v2.md) |
 | 2026-12-29 | [Project links on a fourth unseen batch: the gate fails again](2026-12-29-project-retest-batch4.md) |
 | 2026-12-29 | [An LLM finds project links but cannot be trusted to make them](2026-12-29-project-llm-judge.md) |

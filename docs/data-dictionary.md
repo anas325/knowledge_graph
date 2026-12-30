@@ -26,6 +26,9 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Clean open notices and plans](#silver-open-notices-and-plans) | `silver.*` (6 tables) | Open notices, planned contracts, plus the correction files | `silver.build` | silver |
 | [Types of works](#silverwork_types) | `silver.work_types` | Words of the titles in the clean tables | `silver.build` | silver |
 | [Projects and their tenders](#silverprojects-silverproject_links) | `silver.projects`, `silver.project_links` | `seed/projects.csv`, titles and plan links, plus the decisions file | `silver.build` | silver |
+| [Bid openings](#tender_openings_raw) | `tender_openings_raw`, `tender_opening_files_raw` | Tender portal, extracts of bid-opening minutes | `tenders.openings` | raw |
+| [Text of bid openings](#tender_opening_text) | `tender_opening_text` | OCR or PDF/Word text of those files | `tenders.ocr --openings` | derived |
+| [Bidders and prices](#tender_opening_extractions) | `tender_opening_extractions` | LLM reading of that text, checked by rules | `tenders.openings_extract` | derived |
 | [Open notices](#tender_open_raw) | `tender_open_raw` | Tender portal, consultations still open for bids | `tenders.upcoming` | raw |
 | [When open notices were listed](#tender_open_seen) | `tender_open_seen` | - | `tenders.upcoming` | state |
 | [Buyers' plans, list](#tender_plans_raw) | `tender_plans_raw` | Tender portal, multi-year purchase plans | `tenders.upcoming --plans` | raw |
@@ -153,6 +156,51 @@ Files attached to a result, usually a scanned PDF.
 | `ref_consultation` | The result it belongs to |
 | `file_name`, `content`, `sha256` | Name as served, the bytes, and their hash |
 | `fetched_at` | When we stored it |
+
+### tender_openings_raw
+
+Extracts of bid-opening minutes (*extraits de PV*) for works in the region, one row each. The files usually list every bidder, their prices, who was
+eliminated and who was chosen. **The choice is provisional**; the final award is the result notice.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `ref_consultation` | Portal organisation and number of the extract; primary key. Not the number of the tender or of its result: match on buyer, reference and title |
+| `list_html`, `detail_html` | Search card and detail page as served |
+| `fetched_at` | When we stored it |
+
+### tender_opening_files_raw
+
+Files attached to an extract: PDFs with text or scanned, a few photos, Word files and zips. Some extracts carry the same file twice.
+
+| Column | Meaning |
+| --- | --- |
+| `org_acronyme`, `id_avis` | Portal organisation and file number; primary key |
+| `ref_consultation` | The extract it belongs to |
+| `file_name`, `content`, `sha256`, `fetched_at` | As in `tender_documents_raw` |
+
+### tender_opening_text
+
+Text of those files, one row per page and engine, with the columns of `tender_document_text`. Read it through the view `tender_opening_text_best`.
+
+### tender_opening_extractions
+
+What the LLM read in an extract, one row per extract, model and prompt version. Measured on 44 extracts read by eye; not in silver or the graph.
+Key: `org_acronyme`, `ref_consultation`, `model`, `prompt_version`; `created_at`. Fields of `result`:
+
+| Field | Meaning |
+| --- | --- |
+| `opening_date`, `opening_grounded` | Date the bids were opened, as answered; whether the text has it |
+| `received` | Companies in the list of bids received |
+| `lots[].lot`, `lots[].outcome` | Lot number (`1` for a single lot); `chosen`, `unsuccessful`, `cancelled`, `unclear` |
+| `lots[].price_basis` | `TTC` (with tax) or `HT` (without); null if the text does not say (before v6: sometimes a guess) |
+| `lots[].estimate`, `lots[].reference_price` | The buyer's estimate and the reference price in MAD, only when printed |
+| `lots[].bids[]` | `bidder`; `price_offered` and `price_checked` (after the committee's check) in MAD; `status`: `chosen`, `eliminated`, `not_chosen`. On the winner also `price_as_winner` (price beside its name) and `named_as_winner` (its other name, when the price linked the two) |
+| `lots[].problems` | What the checks found wrong; a lot is usable only when this, `unused_prices` and `lines_ignored` are all empty |
+| `unused_prices` | Prices in the text that the answer does not use: maybe a missed bidder |
+| `lines_ignored` | Lines of the answer that fit no lot |
+| `answer` | The raw answer of the LLM (from v7). Read results through `openings_extract._stored()`, which applies the current rules to it |
+
+Rows of versions `opening-v1` to `opening-v6` are trials or replaced; v1 has a different, unreliable shape.
 
 ### tender_document_text
 

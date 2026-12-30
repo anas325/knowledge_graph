@@ -19,6 +19,7 @@ Usage:
     cd Pipelines
     uv run python -m tenders.ocr              # all documents without text for this engine
     uv run python -m tenders.ocr --limit 5
+    uv run python -m tenders.ocr --openings   # the extracts of bid-opening minutes instead (tender_opening_text)
 """
 
 import argparse
@@ -216,12 +217,12 @@ def read_file(name: str, content: bytes, cmd: str, engine: str) -> Iterator[tupl
     # Other formats (.doc, .xls, ...): not handled; reported as skipped.
 
 
-def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None):
-    sql = """
+def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None, files: str, texts: str):
+    sql = f"""
         SELECT d.org_acronyme, d.id_avis, d.file_name, d.content
-        FROM tender_documents_raw d
+        FROM {files} d
         WHERE NOT EXISTS (
-            SELECT 1 FROM tender_document_text t
+            SELECT 1 FROM {texts} t
             WHERE t.org_acronyme = d.org_acronyme AND t.id_avis = d.id_avis
               AND (t.engine IN (%s, 'docx-text') OR t.engine = %s OR t.engine LIKE %s || ' rot%%')
         )
@@ -232,12 +233,13 @@ def pending_documents(conn: psycopg.Connection, engine: str, limit: int | None):
     return conn.execute(sql, (PDF_ENGINE, engine, engine)).fetchall()
 
 
-def main(limit: int | None) -> None:
+def main(limit: int | None, openings: bool = False) -> None:
+    files, texts = ("tender_opening_files_raw", "tender_opening_text") if openings else ("tender_documents_raw", "tender_document_text")
     cmd = tesseract_cmd()
     engine = engine_label(cmd)
     with pg.connect() as conn:
         pg.ensure_schema(conn)
-        docs = pending_documents(conn, engine, limit)
+        docs = pending_documents(conn, engine, limit, files, texts)
         print(f"=== OCR === {len(docs)} documents to read ({engine})")
         done = skipped = failed = 0
 
@@ -262,8 +264,8 @@ def main(limit: int | None) -> None:
                     continue
                 with conn.transaction(), conn.cursor() as cur:
                     cur.executemany(
-                        """
-                        INSERT INTO tender_document_text (org_acronyme, id_avis, member, page, engine, text)
+                        f"""
+                        INSERT INTO {texts} (org_acronyme, id_avis, member, page, engine, text)
                         VALUES (%s, %s, %s, %s, %s, %s)
                         ON CONFLICT DO NOTHING
                         """,
@@ -280,5 +282,6 @@ if __name__ == "__main__":
         raise SystemExit("Missing environment variable: DATABASE_URL")
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--openings", action="store_true", help="extracts of bid-opening minutes instead of result files")
     args = ap.parse_args()
-    main(args.limit)
+    main(args.limit, args.openings)

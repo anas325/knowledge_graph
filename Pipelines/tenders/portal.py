@@ -43,6 +43,7 @@ class Portal:
         self.base = cfg["base_url"]
         self.delay = cfg.get("delay_seconds", 3)
         self.timeout = cfg.get("request_timeout", 60)
+        self.attempts = cfg.get("attempts", 3)      # 1 = report a dropped connection at once
         self.page_size = str(cfg.get("page_size", 50))
         self.session = requests.Session()
         self.session.headers["User-Agent"] = cfg["user_agent"]
@@ -51,14 +52,14 @@ class Portal:
 
     def _request(self, method: str, url: str, **kw) -> requests.Response:
         # Retry only broken transfers (dropped connection, truncated body, timeout).
-        for attempt in range(3):
+        for attempt in range(self.attempts):
             time.sleep(self.delay * (1 + 3 * attempt))
             try:
                 r = self.session.request(method, url, timeout=self.timeout, **kw)
                 break
             except (requests.ConnectionError, requests.Timeout,
                     requests.exceptions.ChunkedEncodingError):
-                if attempt == 2:
+                if attempt == self.attempts - 1:
                     raise
         if r.status_code == 403 or (
             "text/html" in r.headers.get("content-type", "") and "Accès refusé" in r.text

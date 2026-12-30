@@ -38,6 +38,7 @@ TABLES = [
     ("GDELT rows", "gdelt_gkg_raw", "fetched_at", "gdelt"),
     ("Tender notices", "tender_notices_raw", "fetched_at", "tenders"),
     ("Notice files", "tender_documents_raw", "fetched_at", "tenders"),
+    ("Bid openings", "tender_openings_raw", "fetched_at", "tenders"),
     ("Open notices", "tender_open_raw", "fetched_at", "tenders"),
     ("Plans listed", "tender_plans_raw", "fetched_at", "tenders"),
     ("Plan files", "tender_plan_files_raw", "fetched_at", "tenders"),

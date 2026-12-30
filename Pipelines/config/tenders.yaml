@@ -36,6 +36,12 @@ search:
     6487: Province de Berrechid
     6488: Sidi Bennour
 
+# Extracts of bid-opening minutes (tenders/openings.py), same category and places as search:.
+openings:
+  announce_type: 5         # extrait de PV
+  delay_seconds: 10        # slower than above: a run at 3 s kept stalling (2026-12-30)
+  attempts: 1              # no silent retry: a dropped connection makes the run pause
+
 # Buyers' multi-year plans (tenders/upcoming.py --plans). The region's own buyers are picked by name;
 # these national builders are added because they also build here (portal service codes).
 plans:

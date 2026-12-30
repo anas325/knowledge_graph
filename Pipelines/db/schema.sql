@@ -100,6 +100,49 @@ CREATE TABLE IF NOT EXISTS tender_open_seen (
     PRIMARY KEY (org_acronyme, ref_consultation)
 );
 
+-- Extracts of bid-opening minutes (extraits de PV; tenders/openings.py): bidders, their prices, the committee's choice. Kept apart
+-- from the result notices because that choice is provisional.
+CREATE TABLE IF NOT EXISTS tender_openings_raw (
+    org_acronyme     text NOT NULL,
+    ref_consultation text NOT NULL,         -- portal id of the extract; not the id of the tender or of its result notice
+    list_html        text NOT NULL,
+    detail_html      text NOT NULL,
+    fetched_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, ref_consultation)
+);
+CREATE TABLE IF NOT EXISTS tender_opening_files_raw (
+    org_acronyme     text  NOT NULL,
+    ref_consultation text  NOT NULL,
+    id_avis          text  NOT NULL,        -- portal file id
+    file_name        text,
+    content          bytea NOT NULL,
+    sha256           text  NOT NULL,
+    fetched_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, id_avis)
+);
+
+-- Text of those files, as tender_document_text, and what an LLM reads in it (tenders/openings_extract.py): bidders, prices and
+-- provisional winner per lot, with the problems the checks found. Bidders' addresses and people's names are not kept.
+CREATE TABLE IF NOT EXISTS tender_opening_text (
+    org_acronyme text    NOT NULL,
+    id_avis      text    NOT NULL,          -- tender_opening_files_raw row
+    member       text    NOT NULL DEFAULT '',
+    page         integer NOT NULL,
+    engine       text    NOT NULL,
+    text         text    NOT NULL,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, id_avis, member, page, engine)
+);
+CREATE TABLE IF NOT EXISTS tender_opening_extractions (
+    org_acronyme     text  NOT NULL,
+    ref_consultation text  NOT NULL,
+    model            text  NOT NULL,
+    prompt_version   text  NOT NULL,
+    result           jsonb NOT NULL,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (org_acronyme, ref_consultation, model, prompt_version)
+);
+
 -- Buyers' multi-year purchase plans (programmes prévisionnels): the list entry of every buyer in
 -- the country, and the file itself for the buyers selected in tenders/upcoming.py.
 CREATE TABLE IF NOT EXISTS tender_plans_raw (
@@ -237,6 +280,12 @@ FROM tender_document_text
 ORDER BY org_acronyme, id_avis, member, page,
          (engine LIKE '% cells%') DESC, (engine LIKE '% rot%') DESC, created_at DESC;
 
+CREATE OR REPLACE VIEW tender_opening_text_best AS
+SELECT DISTINCT ON (org_acronyme, id_avis, member, page) *
+FROM tender_opening_text
+ORDER BY org_acronyme, id_avis, member, page,
+         (engine LIKE '% cells%') DESC, (engine LIKE '% rot%') DESC, created_at DESC;
+
 CREATE OR REPLACE FUNCTION forbid_raw_update() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'table % is append-only', TG_TABLE_NAME;
@@ -253,6 +302,10 @@ CREATE OR REPLACE TRIGGER tender_documents_raw_append_only
     BEFORE UPDATE ON tender_documents_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_open_raw_append_only
     BEFORE UPDATE ON tender_open_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_openings_raw_append_only
+    BEFORE UPDATE ON tender_openings_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_opening_files_raw_append_only
+    BEFORE UPDATE ON tender_opening_files_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_plans_raw_append_only
     BEFORE UPDATE ON tender_plans_raw FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_plan_files_raw_append_only
@@ -263,6 +316,10 @@ CREATE OR REPLACE TRIGGER tender_plan_items_append_only
     BEFORE UPDATE ON tender_plan_items FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_document_text_append_only
     BEFORE UPDATE ON tender_document_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_opening_text_append_only
+    BEFORE UPDATE ON tender_opening_text FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
+CREATE OR REPLACE TRIGGER tender_opening_extractions_append_only
+    BEFORE UPDATE ON tender_opening_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_extractions_append_only
     BEFORE UPDATE ON tender_extractions FOR EACH ROW EXECUTE FUNCTION forbid_raw_update();
 CREATE OR REPLACE TRIGGER tender_project_judgements_append_only
