@@ -1,5 +1,5 @@
 """
-Ask an LLM which tenders without a major project may belong to one. Its answers only feed the review list.
+Ask an LLM which tenders without a major project may belong to one. Not part of the daily run, and its answers are not shown.
 
 The title words of seed/projects.csv link tenders by themselves, but miss wordings nobody listed. Here every stored tender
 that they left without a project is compared with the titles already linked to each project (rare words and pieces of words
@@ -7,8 +7,9 @@ in common). The closest projects of a title that is close enough to one go to th
 "unsure" for each and quotes the title. Answers are kept in tender_project_judgements, per model and prompt version, and a
 title is only asked again about projects it was not asked about.
 
-silver/project_match.py puts the "same" answers on the review list; a person decides. The LLM never links anything: measured
-on 1,251 unseen titles, 71% of its links were right (docs/journal/2026-12-29-project-llm-judge.md).
+Taken out on 2026-12-30: on fresh titles most of its "same" answers were wrong, with a better prompt too, and it found one link
+in ten that the match words did not (docs/journal/2026-12-30-project-judge-prompt-v2.md). To use it again, set JUDGE_ON_LIST in
+silver/project_match.py, which puts the "same" answers on the review list for a person to decide. It never links anything.
 
 Usage:
     cd Pipelines

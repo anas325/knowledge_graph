@@ -20,7 +20,7 @@ Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news
 
    `tenders/upcoming.py` collects what is coming next, raw only: works consultations still open for bids in the region (estimate, deadline and place are page text, no OCR or LLM), and buyers' multi-year purchase plans (list for the whole country, files for the region's buyers and the national builders under `plans:` in the config). `tenders/plan_tables.py` reads the plan files (Word, Excel, PDF, scans) into text and tables (`tender_plan_tables`), and `tenders/plan_items.py` turns those into one row per planned contract (`tender_plan_items`) by rules on the French and Arabic column titles, with no LLM. `tenders/plan_places.py` links each planned contract to a seed commune or province when read (buyer first, then the place cell, project and object); nothing is stored. `tenders/plan_links.py` links each stored award or open notice to the planned contract it came from (same buyer, title words, then road, lot, year and amount checks), also when read; a planned contract without a link may still have been published, because results are only a sample.
 
-4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words), and the major projects of `seed/projects.csv` with the tenders that belong to them (`projects`, `project_links`). Every amount has a trust status. Rules in Python, no LLM (an LLM's answers in `tender_project_judgements` only add tenders to the review list, never a link); hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
+4. **Silver layer** (`Pipelines/silver`): the tables above are the **bronze** layer and stay untouched; `silver.build` rebuilds clean, linked tables from them in the PostgreSQL schema `silver`: awards (tenders, lots, winners, companies), open notices, buyers' plans and planned contracts, shared buyers, and whether each award or open notice was in its buyer's plan (`plan_checks`, `plan_links`), and the types of works of each (`work_types`, nine types in `seed/sectors.csv`, by title words), and the major projects of `seed/projects.csv` with the tenders that belong to them (`projects`, `project_links`). Every amount has a trust status. Rules in Python, no LLM; hand readings and decisions are CSVs in `seed/`. Read award and plan totals from silver. `silver.graph` then rebuilds the tender part of the graph from silver. A later gold layer (totals per commune, company, buyer) is planned with dbt.
 
 5. **Commune seed** (`Pipelines/seed`): every commune, préfecture d'arrondissements and arrondissement from the HCP 2024 census (1,552 rows) in `seed/communes.csv`, loaded as verified `:Commune` nodes keyed by HCP code, under `:Province` and `:Region` nodes, with population figures in `census_population`.
 
@@ -75,7 +75,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── plan_items.py      # plan tables → one row per planned contract (rules, no LLM); --report
 │   │   ├── plan_places.py     # planned contract → seed commune or province, from buyer, place, project, object
 │   │   ├── plan_links.py      # award or open notice → the planned contract it came from (rules, no LLM); --list, --missed
-│   │   ├── project_judge.py   # LLM: titles without a major project → does it look like one? feeds the review list only, never links
+│   │   ├── project_judge.py   # LLM: titles without a major project → does it look like one? switched off (not in the daily run, answers not shown); never links
 │   │   ├── daily.py           # entry point: the whole tender chain, one step after the other, with retries and a record of failures
 │   │   └── store.py           # tender_notices_raw / tender_documents_raw inserts
 │   ├── seed/
@@ -153,7 +153,7 @@ cd Pipelines && uv run python -m tenders.upcoming --report       # what is open,
 
 # Silver layer: awards, open notices, plans and their links, rebuilt from bronze in one transaction (after any bronze run)
 cd Pipelines && uv run python -m silver.build                   # --review lists doubtful amounts, look-alike companies and links; --report only prints counts
-cd Pipelines && uv run python -m tenders.project_judge           # after silver: LLM on titles without a major project, for the review list; --count, --max-calls N
+cd Pipelines && uv run python -m tenders.project_judge           # switched off, not in the daily run: LLM on titles without a major project; shown on the review list only with JUDGE_ON_LIST; --count, --max-calls N
 cd Pipelines && uv run python -m silver.graph                   # then the tender part of the graph, compared with silver; --check only compares
 
 # Seed data (idempotent; rebuild the graph's verified nodes from the CSVs in Git)

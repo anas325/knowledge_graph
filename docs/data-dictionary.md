@@ -412,15 +412,16 @@ without a row may still belong to a project that is not listed. Only the most pr
 ### tender_project_judgements
 
 What an LLM says about a tender title without a major project and the projects it looks like (`tenders/project_judge.py`). One row per buyer,
-title, project, model and prompt version. **Never a link:** `same` only puts the tender on the review list, and most of those are wrong
-(about one clear title in four was right on the test titles). A planned contract repeated in several plans, or a notice with the same title, shares the answer.
+title, project, model and prompt version. **Not used since 2026-12-30:** the step is out of the daily run
+and no answer is read while `JUDGE_ON_LIST` in `silver/project_match.py` is off, because most `same` answers were wrong. When on, `same` puts the
+tender on the review list; it is never a link. A planned contract repeated in several plans, or a notice with the same title, shares the answer.
 
 | Column | Meaning |
 | --- | --- |
 | `buyer_id` | -> `silver.buyers`, without a foreign key: silver is rebuilt |
 | `title` | The title asked about; for a planned contract, `project column // object` |
 | `project_id` | -> `seed/projects.csv`; only the closest projects are asked about, so no row does not mean "different" |
-| `model`, `prompt_version` | The current version is `JUDGE_PROMPT` in `silver/project_match.py`; only its answers are read |
+| `model`, `prompt_version` | The current version is `JUDGE_PROMPT` in `silver/project_match.py`; only its answers are read, and only when `JUDGE_ON_LIST` is on |
 | `answer` | `same`, `different` or `unsure` (stored, not listed) |
 | `quote` | Words of the title given as evidence; not checked, may be empty |
 | `created_at` | When it was asked |
@@ -674,7 +675,7 @@ Links between a notice and a planned contract decided by reading both texts.
 ### seed/project_link_decisions.csv
 
 Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build. A line here takes the tender
-off the review list (loose words, misspellings, and `same` answers of `tender_project_judgements`; `seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
+off the review list (loose words and misspellings; `seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
 `/review` write lines here; links change at the next `silver.build`.
 
 | Column | Meaning |

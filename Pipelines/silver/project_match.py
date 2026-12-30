@@ -10,8 +10,9 @@ The projects are those of seed/projects.csv, entered by hand. No LLM ever links 
 
 A project can be part of another (`part_of`). Only the most precise projects are stored: the whole is reached through
 its parts, so nothing is counted twice. A title naming projects that have nothing in common gets no link and goes to
-the review list. So does a title without a link that has the loose words of a project (`near`), or a
-misspelling of its rare words, or that an LLM thinks belongs to one (tenders/project_judge.py). It stays there until seed/project_link_decisions.csv says "same" or "different".
+the review list. So does a title without a link that has the loose words of a project (`near`), or a misspelling of its
+rare words. It stays there until seed/project_link_decisions.csv says "same" or "different". The answers of an LLM
+(tenders/project_judge.py) can feed the list too, but are switched off (JUDGE_ON_LIST): most were wrong.
 """
 
 import csv
@@ -34,6 +35,7 @@ _SAME = [(r"\broute regionale(?: cotiere)?(?: rr)?(?= ?\d| rr)", "rr"), (r"\brou
          (r"\b(?:oulad|ouled)\b", "oulad"), (r"\bzmamra\b", "zemamra")]
 TO_DECIDE = "tenders near a project, to decide"      # heading of the review list
 JUDGE_PROMPT = "project-judge-v1"      # version of the prompt in tenders/project_judge.py whose answers are read
+JUDGE_ON_LIST = False  # its "same" answers on the review list; off since 2026-12-30: 62-80% were wrong on fresh titles
 RARE = 25               # a word in more titles than this says nothing about a project
 LLM_SAYS = "an LLM thinks so, quoting "
 ALIKE = 0.85            # likeness of two spellings of a rare word
@@ -238,7 +240,9 @@ def match_rows(out: dict[str, list], review: dict[str, list], judged: dict[tuple
 
 
 def judgements(conn) -> dict[tuple[str, str], dict[str, tuple]]:
-    """{(buyer_id, title as asked): {project: (answer, quote)}}, the newest answer of the current prompt."""
+    """{(buyer_id, title as asked): {project: (answer, quote)}}, the newest answer of the current prompt. Empty while JUDGE_ON_LIST is off."""
+    if not JUDGE_ON_LIST:
+        return {}
     out = defaultdict(dict)
     for buyer_id, title, pid, answer, quote in conn.execute(
             """SELECT buyer_id, title, project_id, answer, quote FROM tender_project_judgements WHERE prompt_version = %s
