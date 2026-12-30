@@ -27,7 +27,7 @@ STATUSES = {"", "announced", "in_progress", "completed", "paused"}
 READINGS = Path(__file__).parents[2] / "docs" / "journal" / "2026-12-28-project-links-readings.csv"
 # Portal notices that are not in silver: titles only, drawn after the match words were written.
 UNSEEN = [READINGS.with_name(n) for n in ("2026-12-28-project-links-unseen-readings.csv", "2026-12-29-project-words-portal-readings.csv",
-                                               "2026-12-29-project-review-list-readings.csv")]
+                                               "2026-12-29-project-review-list-readings.csv", "2026-12-29-project-retest-batch4-readings.csv")]
 MIN_RIGHT, MIN_FOUND = 0.98, 0.95       # the gate
 
 
