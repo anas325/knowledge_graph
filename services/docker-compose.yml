@@ -21,9 +21,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   # Local Postgres browser. Desktop mode (no login), so it only listens on 127.0.0.1.
-  # Same image as the user's other projects, so nothing new is downloaded.
   pgadmin:
-    image: dpage/pgadmin4:8.14
+    image: dpage/pgadmin4:9.20
     ports:
       - "127.0.0.1:${PGADMIN_PORT:-5051}:80"   # http://localhost:5051
     environment:
@@ -31,11 +30,25 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?set PGADMIN_DEFAULT_PASSWORD}  # required by the image; unused in desktop mode
       PGADMIN_CONFIG_SERVER_MODE: "False"
       PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      # AI assistant through OpenRouter. pgAdmin refuses any address missing from the allowed list.
+      PGADMIN_CONFIG_DEFAULT_LLM_PROVIDER: "'openai'"   # = any OpenAI-compatible service
+      PGADMIN_CONFIG_OPENAI_API_URL: "'https://openrouter.ai/api/v1'"
+      PGADMIN_CONFIG_OPENAI_API_MODEL: "'nvidia/nemotron-3.5-super-vl:free'"
+      PGADMIN_CONFIG_ALLOWED_LLM_API_URLS: "['https://openrouter.ai:443']"
+    secrets:
+      - source: openrouter_key
+        target: /home/pgadmin/.openai-api-key   # pgAdmin's default key file
+        uid: "5050"
+        mode: 0400
     volumes:
       - ./pgadmin-servers.json:/pgadmin4/servers.json:ro
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
       - postgres
+
+secrets:
+  openrouter_key:
+    environment: OPEN_ROUTER_1_API_KEY   # from services/.env
 
 volumes:
   falkordb_data:
