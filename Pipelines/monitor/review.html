@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tenders to review</title>
 <style>
-  :root { --bg: #f6f6f4; --card: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
-          --accent: #2f6f5e; --accent-soft: #d9ebe5; --warn: #a15c07; --warn-soft: #f6e7d2; --bad: #a3322a; --bad-soft: #f5dcd9; }
+  :root { --bg: #f5f7fa; --card: #fff; --ink: #111827; --muted: #5b6575; --line: #e2e6ee;
+          --accent: #2457d6; --accent-soft: #e9effc; --ok: #137a3e; --ok-soft: #e1f3e8;
+          --warn: #935f05; --warn-soft: #fbefd3; --bad: #b42318; --bad-soft: #fce7e5; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9a9993; --line: #33332f;
-            --accent: #6cc3a6; --accent-soft: #23362f; --warn: #e3a556; --warn-soft: #3a2d1b; --bad: #ef8a80; --bad-soft: #3d2220; } }
+    :root { --bg: #0f1218; --card: #171b23; --ink: #e6e9ef; --muted: #949db0; --line: #272d39;
+            --accent: #7aa5ff; --accent-soft: #1d2842; --ok: #5fcf8a; --ok-soft: #153023;
+            --warn: #e5b454; --warn-soft: #352a10; --bad: #f58a81; --bad-soft: #3b1d1c; } }
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
          font: 14px/1.45 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
@@ -35,7 +37,7 @@
   #view img { width: 100%; } #view p { padding: 0 16px; }
   select { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
   .pill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--line); }
-  .same { background: var(--accent-soft); color: var(--accent); } .unsure { background: var(--warn-soft); color: var(--warn); }
+  .same { background: var(--ok-soft); color: var(--ok); } .unsure { background: var(--warn-soft); color: var(--warn); }
   .different { background: var(--bad-soft); color: var(--bad); }
   .near { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
   .near ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }

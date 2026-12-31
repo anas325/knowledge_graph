@@ -281,6 +281,13 @@ def daily(conn) -> list[dict]:
             for r, s, st, p, a, f, sec in rows]
 
 
+def daily_running(conn) -> bool:
+    """Whether a daily run is going now: it holds an advisory lock for as long as it runs."""
+    from tenders.daily import LOCK
+    return conn.execute("SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND classid = 0 AND objid = %s)",
+                        (LOCK,)).fetchone()[0]
+
+
 def gate() -> dict | None:
     """Last computed gate (None until the first one is ready); starts a refresh when it is over a minute old."""
     if time.monotonic() - _gate_cache["at"] > 60 and _gate_lock.acquire(blocking=False):
@@ -301,7 +308,8 @@ def status() -> dict:
     with pg.connect() as conn:
         out = {"now": datetime.now(timezone.utc).isoformat(), "stale_hours": STALE_HOURS,
                "tables": tables(conn), "tenders": tenders(conn),
-               "collection": collection(conn), "plans": plans(conn), "daily": daily(conn)}
+               "collection": collection(conn), "plans": plans(conn), "daily": daily(conn),
+               "daily_running": daily_running(conn)}
     out["gate"] = gate()
     out["graph"] = graph()
     return out

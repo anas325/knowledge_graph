@@ -6,66 +6,87 @@
 <title>Pipeline monitor</title>
 <style>
   :root {
-    --bg: #f6f6f4; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
-    --accent: #2f6f5e; --accent-soft: #d9ebe5; --warn: #a15c07; --warn-soft: #f6e7d2; --bad: #a3322a; --bad-soft: #f5dcd9;
+    --bg: #f5f7fa; --card: #ffffff; --ink: #111827; --muted: #5b6575; --line: #e2e6ee;
+    --accent: #2457d6; --accent-soft: #e9effc; --ok: #137a3e; --ok-soft: #e1f3e8;
+    --warn: #935f05; --warn-soft: #fbefd3; --bad: #b42318; --bad-soft: #fce7e5;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #9a9993; --line: #33332f;
-      --accent: #6cc3a6; --accent-soft: #23362f; --warn: #e3a556; --warn-soft: #3a2d1b; --bad: #ef8a80; --bad-soft: #3d2220;
+      --bg: #0f1218; --card: #171b23; --ink: #e6e9ef; --muted: #949db0; --line: #272d39;
+      --accent: #7aa5ff; --accent-soft: #1d2842; --ok: #5fcf8a; --ok-soft: #153023;
+      --warn: #e5b454; --warn-soft: #352a10; --bad: #f58a81; --bad-soft: #3b1d1c;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-  h1 { font-size: 20px; margin: 0; font-weight: 650; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .top { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; }
+  h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  nav { display: flex; gap: 4px; overflow-x: auto; margin-top: 8px; }
+  nav a { padding: 8px 14px 10px; color: var(--muted); text-decoration: none; font-weight: 550; border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav a:hover { color: var(--ink); }
+  nav a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
+  nav a.out { margin-left: auto; }
+  main.wrap { padding-top: 20px; padding-bottom: 48px; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { font-size: 15px; margin: 0; font-weight: 650; }
   .meta { color: var(--muted); font-size: 13px; }
+  .muted { color: var(--muted); }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; vertical-align: 1px; }
-  .dot.live { background: var(--accent); } .dot.err { background: var(--bad); }
-  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
-  .span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
-  .span-8 { grid-column: span 8; } .span-4 { grid-column: span 4; }
-  @media (max-width: 860px) { .span-7, .span-5, .span-8, .span-4 { grid-column: span 12; } }
-  .run-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .big { font-size: 30px; font-weight: 650; letter-spacing: -.01em; }
-  .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 12px 0 8px; }
-  .bar > span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
-  .kv { display: flex; gap: 22px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
-  .kv b { color: var(--ink); font-weight: 600; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-  .tile .v { font-size: 22px; font-weight: 650; }
-  .tile .l { color: var(--muted); font-size: 12px; }
-  .tile.gate { border-color: var(--accent); background: var(--accent-soft); }
-  .tile.gate.below { border-color: var(--warn); background: var(--warn-soft); }
-  .funnel .row { display: grid; grid-template-columns: 130px 1fr 48px; gap: 10px; align-items: center; margin: 6px 0; }
-  .funnel .track { height: 16px; background: var(--line); border-radius: 4px; overflow: hidden; }
-  .funnel .track span { display: block; height: 100%; background: var(--accent); opacity: .85; }
-  .funnel .n { text-align: right; font-weight: 600; }
-  .steps .row { display: grid; grid-template-columns: 120px 1fr 110px 190px 90px; gap: 14px; align-items: center; margin: 10px 0; }
-  .steps .bar { margin: 0; }
-  .steps .r { text-align: right; }
-  @media (max-width: 860px) { .steps .row { grid-template-columns: 1fr auto; gap: 4px 12px; } .steps .bar { grid-column: 1 / -1; } }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  td.num, th.num { text-align: right; white-space: nowrap; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .ok { background: var(--accent-soft); color: var(--accent); }
+  .dot.live { background: var(--ok); } .dot.err { background: var(--bad); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--line); color: var(--muted); }
+  .ok { background: var(--ok-soft); color: var(--ok); }
   .warn { background: var(--warn-soft); color: var(--warn); }
   .bad { background: var(--bad-soft); color: var(--bad); }
-  .muted { color: var(--muted); }
-  td.buyer { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .tile { border-radius: 10px; }
+  .tile .v { font-size: 26px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  .tile.good { border-color: var(--ok); background: var(--ok-soft); }
+  .tile.low { border-color: var(--warn); background: var(--warn-soft); }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+  .kv { display: flex; gap: 6px 24px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .kv b { color: var(--ink); font-weight: 600; }
+  .progress .row { display: grid; grid-template-columns: 130px 1fr 130px 190px 80px; gap: 14px; align-items: center; padding: 7px 0; }
+  .r { text-align: right; }
+  .verdict { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; margin-bottom: 6px; background: var(--line); }
+  .verdict b { font-size: 15px; } .verdict span { font-size: 13px; }
+  .verdict.ok b, .verdict.warn b, .verdict.bad b { color: inherit; }
+  .verdict span { color: var(--ink); }
+  .phase { font-size: 12px; font-weight: 650; color: var(--muted); margin: 14px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .task { display: grid; grid-template-columns: 22px 1fr auto 56px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .task .mark { width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 700; display: grid; place-items: center; background: var(--line); color: var(--muted); }
+  .task .mark.ok { background: var(--ok-soft); color: var(--ok); } .task .mark.bad { background: var(--bad-soft); color: var(--bad); }
+  .task .mark.warn { background: var(--warn-soft); color: var(--warn); }
+  .task .why { grid-column: 2 / -1; font-size: 12px; overflow-wrap: anywhere; color: var(--bad); }
+  .alerts { list-style: none; margin: 0; padding: 0; }
+  .alerts li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .alerts li:last-child { border-bottom: 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.group td { font-weight: 650; font-size: 12px; color: var(--muted); padding-top: 16px; }
+  td.buyer { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .x { color: var(--bad); font-weight: 600; }
-  .err-box { background: var(--bad-soft); color: var(--bad); padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; display: none; }
+  .err-box { background: var(--bad-soft); color: var(--bad); padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; }
   #latest tr[data-id] { cursor: pointer; }
   #latest tr[data-id]:hover, #latest tr.sel { background: var(--accent-soft); }
   #latest tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 1fr; }
+    .progress .row { grid-template-columns: 1fr auto; gap: 4px 12px; } .progress .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
   dialog { width: min(1500px, 96vw); height: 94vh; max-width: none; max-height: none; padding: 0; border: 1px solid var(--line);
            border-radius: 10px; background: var(--card); color: var(--ink); overflow: hidden; }
   dialog[open] { display: flex; flex-direction: column; }
@@ -93,80 +114,86 @@
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Pipeline monitor</h1>
-    <div class="meta"><a href="/review">Tenders to review</a> · <span id="dot" class="dot"></span><span id="updated">connecting…</span></div>
-  </header>
-  <div id="error" class="err-box"></div>
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <h1>Pipeline monitor</h1>
+      <div class="meta"><span id="dot" class="dot"></span><span id="updated">connecting…</span></div>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#awards">Award results</a>
+      <a href="#plans">Buyers' plans</a>
+      <a href="#data">Data</a>
+      <a class="out" href="/review">Tenders to review ↗</a>
+    </nav>
+  </div>
+</div>
 
-  <div class="grid">
-    <section class="card span-12">
-      <div class="run-head"><h2>Daily run</h2><span class="meta" id="daily-when"></span></div>
-      <div class="kv" id="daily-steps"></div>
-    </section>
+<main class="wrap">
+  <div id="error" class="err-box" hidden></div>
 
-    <section class="card span-12">
-      <div class="run-head"><h2>Award collection</h2><span class="meta" id="col-run"></span></div>
-      <div class="steps" id="col-steps"></div>
+  <div class="stack" data-tab="overview">
+    <div class="tiles" id="summary"></div>
+    <div class="cols">
+      <section class="card">
+        <div class="head"><h2>Daily run</h2><span class="meta" id="daily-when"></span></div>
+        <div id="daily"></div>
+      </section>
+      <section class="card">
+        <div class="head"><h2>Needs attention</h2></div>
+        <ul class="alerts" id="alerts"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="stack" data-tab="awards" hidden>
+    <section class="card">
+      <div class="head"><h2>Progress</h2><span class="meta" id="col-run"></span></div>
+      <div class="progress" id="col-steps"></div>
       <div class="kv" id="col-kv"></div>
     </section>
-
-    <section class="card span-12">
-      <div class="run-head"><h2>Buyers' plans</h2><span class="meta" id="plan-files"></span></div>
-      <div class="steps" id="plan-steps"></div>
-      <div class="kv" id="plan-kv"></div>
-    </section>
-
-    <section class="card span-12">
-      <div class="run-head">
-        <h2>Tender extraction</h2>
-        <span class="meta" id="run-model"></span>
-      </div>
-      <div class="run-head">
-        <div><span class="big" id="run-count">–</span> <span class="muted" id="run-of"></span></div>
-        <span id="run-state"></span>
-      </div>
-      <div class="bar"><span id="run-bar" style="width:0"></span></div>
-      <div class="kv">
-        <span>Rate <b id="run-rate">–</b></span>
-        <span>Remaining <b id="run-pending">–</b></span>
-        <span>ETA <b id="run-eta">–</b></span>
-        <span>Last result <b id="run-last">–</b></span>
-      </div>
-    </section>
-
-    <section class="card span-7">
-      <h2>Milestone-4 gate <span class="muted" style="text-transform:none;letter-spacing:0">· notices with an awarded lot, refreshed each minute</span></h2>
+    <section class="card">
+      <div class="head"><h2>Quality gate (milestone 4)</h2><span class="meta">awarded notices, refreshed each minute</span></div>
       <div class="tiles" id="gate"></div>
     </section>
-
-    <section class="card span-5">
-      <h2>Tender funnel</h2>
-      <div class="funnel" id="funnel"></div>
-    </section>
-
-    <section class="card span-12">
-      <h2>Latest extractions <span class="muted" style="text-transform:none;letter-spacing:0">· select a row to see the document and what was extracted</span></h2>
-      <table>
+    <section class="card">
+      <div class="head"><h2>Latest extractions</h2><span class="meta">select a row to compare it with its document</span></div>
+      <div class="scroll"><table>
         <thead><tr><th>Reference</th><th>Buyer</th><th>Outcome</th><th>Winner</th><th class="num">Amount (MAD)</th><th>Place</th><th class="num">When</th></tr></thead>
         <tbody id="latest"></tbody>
-      </table>
+      </table></div>
     </section>
+  </div>
 
-    <section class="card span-8">
-      <h2>Sources and tables</h2>
-      <table>
-        <thead><tr><th>Data</th><th>Pipeline</th><th class="num">Rows</th><th class="num">Last hour</th><th class="num">24 h</th><th class="num">Last write</th><th></th></tr></thead>
-        <tbody id="tables"></tbody>
-      </table>
+  <div class="stack" data-tab="plans" hidden>
+    <section class="card">
+      <div class="head"><h2>Reading buyers' plans</h2><span class="meta" id="plan-files"></span></div>
+      <div class="progress" id="plan-steps"></div>
+      <div class="kv" id="plan-kv"></div>
     </section>
+  </div>
 
-    <section class="card span-4">
-      <h2>Graph nodes</h2>
-      <table><tbody id="graph"></tbody></table>
-      <h2 style="margin-top:18px">Extraction runs</h2>
-      <table><tbody id="runs"></tbody></table>
+  <div class="stack" data-tab="data" hidden>
+    <div class="cols">
+      <section class="card">
+        <div class="head"><h2>Sources and tables</h2></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Data</th><th class="num">Rows</th><th class="num">Added in 24 h</th><th class="num">Last write</th><th class="num">Status</th></tr></thead>
+          <tbody id="tables"></tbody>
+        </table></div>
+      </section>
+      <section class="card">
+        <div class="head"><h2>Graph nodes</h2></div>
+        <table><tbody id="graph"></tbody></table>
+      </section>
+    </div>
+    <section class="card">
+      <div class="head"><h2>Extraction versions</h2><span class="meta">results kept per model and prompt version</span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Prompt</th><th class="num">Notices</th><th class="num">Last result</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table></div>
     </section>
   </div>
 </main>
@@ -187,6 +214,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-US");
 const pct = (k, n) => n ? Math.round(100 * k / n) + "%" : "–";
+const pill = (text, cls = "") => `<span class="pill ${cls}">${esc(text)}</span>`;
+const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? "" : "s"}`;
 
 function ago(iso) {
   if (!iso) return "never";
@@ -198,8 +227,124 @@ function ago(iso) {
 }
 
 const dur = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
+const took = s => s < 60 ? s + " s" : dur(Math.round(s / 60));
+const when = iso => new Date(iso).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+const tile = (label, value, sub, cls = "") => `<div class="tile ${cls}"><div class="l">${esc(label)}</div><div class="v">${value}</div><div class="l">${esc(sub)}</div></div>`;
 
-function renderPlans(p, stepRow) {
+// --- tabs: the address keeps the open one across reloads ---
+const TABS = ["overview", "awards", "plans", "data"];
+function showTab() {
+  const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : TABS[0];
+  for (const panel of document.querySelectorAll("[data-tab]")) panel.hidden = panel.dataset.tab !== tab;
+  for (const a of document.querySelectorAll('nav a[href^="#"]'))
+    a.getAttribute("href") === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+}
+addEventListener("hashchange", () => { showTab(); scrollTo(0, 0); });
+showTab();
+
+// --- daily run: the steps of tenders/daily.py, in its order, in plain words ---
+const PHASES = [
+  ["1. Collect from the tender portal", [["open notices", "List tenders open for bids"], ["results", "Download new award results"], ["plans", "Download buyers' purchase plans"]]],
+  ["2. Read the files", [["read results", "Turn result notices into text (OCR)"], ["extract results", "Find winners and amounts (AI)"],
+                         ["read plans", "Turn plan files into tables"], ["plan lines", "Turn plan tables into planned contracts"]]],
+  ["3. Publish", [["silver", "Rebuild the clean tables"], ["graph", "Rebuild the graph"]]],
+];
+const MARKS = {ok: ["ok", "✓", "done"], failed: ["bad", "✕", "failed"], skipped: ["warn", "–", "skipped"]};
+
+function runState(d) {
+  const steps = d.daily || [];
+  if (!steps.length) return d.daily_running ? {cls: "", title: "Running now", note: "No step has finished yet."}
+    : {cls: "warn", title: "No daily run recorded yet", note: "Start one with: uv run python -m tenders.daily"};
+  const total = PHASES.flatMap(p => p[1]).length, portal = PHASES[0][1].map(s => s[0]);
+  const failed = steps.filter(s => s.status === "failed"), done = new Set(steps.map(s => s.step));
+  const spent = took(Math.round((new Date(steps.at(-1).finished) - new Date(steps[0].run_at)) / 1000));
+  const late = Date.now() - new Date(steps[0].run_at) > d.stale_hours * 3600e3;
+  const processingOnly = portal.every(s => !done.has(s)) && done.has("graph");
+  if (d.daily_running) return {cls: "", title: "Running now", note: `${steps.length} of ${total} steps finished.`};
+  if (failed.length) return {cls: "bad", title: `${plural(failed.length, "step")} failed`, note: `The other steps still ran. Took ${spent}.`};
+  if (steps.length < total && !processingOnly) return {cls: "warn", title: "Run not complete", note: `${steps.length} of ${total} steps recorded: it stopped early or is still running.`};
+  if (late) return {cls: "warn", title: "Run overdue", note: `The last one succeeded, but started over ${d.stale_hours} h ago.`};
+  return {cls: "ok", title: "Last run succeeded", note: processingOnly ? `Stored data only, portal not visited. Took ${spent}.` : `All ${total} steps done in ${spent}.`};
+}
+
+function renderDaily(d) {
+  const steps = d.daily || [], by = Object.fromEntries(steps.map(s => [s.step, s])), v = runState(d);
+  $("daily-when").textContent = steps.length ? `started ${when(steps[0].run_at)} · ${ago(steps[0].run_at)}` : "";
+  $("daily").innerHTML = `<div class="verdict ${v.cls}"><div><b>${esc(v.title)}</b><br><span>${esc(v.note)}</span></div></div>`
+    + PHASES.map(([phase, list]) => `<div class="phase">${phase}</div>` + list.map(([name, label]) => {
+      const s = by[name], [cls, sign, word] = s ? MARKS[s.status] || MARKS.skipped : ["", "·", "not run"];
+      return `<div class="task"><span class="mark ${cls}" title="${word}" aria-label="${word}">${sign}</span><span>${label}${s?.attempts > 1 ? ` <span class="muted">(${s.attempts} attempts)</span>` : ""}</span>
+        <span class="meta r">${s ? (s.status === "ok" ? "" : word) : "not run"}</span><span class="meta r">${s && s.status !== "skipped" ? took(s.seconds) : ""}</span>${s?.problem ? `<span class="why">${esc(s.problem)}</span>` : ""}</div>`;
+    }).join("")).join("");
+}
+
+const isStale = (r, hours) => r.pipeline !== "seed" && r.total > 0 && (!r.last || Date.now() - new Date(r.last) > hours * 3600e3);
+
+function renderOverview(d) {
+  const g = d.gate && !d.gate.error ? d.gate : null, f = d.tenders.funnel;
+  const nodes = d.graph.error ? null : d.graph.labels.reduce((n, l) => n + l.count, 0);
+  $("summary").innerHTML = tile("Award results stored", fmt(f.notices), `${fmt(f.extracted)} read by the AI`)
+    + tile("Quality gate", g ? pct(g.gate, g.awarded) : "–", "winner, amount and place · target 80%", g ? (g.gate >= 0.8 * g.awarded ? "good" : "low") : "")
+    + tile("Planned contracts", fmt(d.plans?.steps[1].rows), `from ${fmt(d.plans?.files)} plan files`)
+    + tile("Graph nodes", fmt(nodes), nodes == null ? "FalkorDB unreachable" : "companies, tenders, communes…");
+
+  const alerts = [];
+  const add = (cls, word, text) => alerts.push(`<li>${pill(word, cls)}<span>${text}</span></li>`);
+  const run = runState(d);
+  if (run.cls === "bad" || run.cls === "warn") add(run.cls, "daily run", `<a href="#overview">${esc(run.title)}</a>`);
+  if (d.graph.error) add("bad", "graph", "FalkorDB unreachable");
+  if (d.gate?.error) add("bad", "gate", esc(d.gate.error));
+  for (const r of d.tables) {
+    if (r.error) add("bad", "error", `${esc(r.label)}: ${esc(r.error)}`);
+    else if (r.total === 0) add("bad", "empty", `${esc(r.label)} has no rows`);
+    else if (isStale(r, d.stale_hours)) add("warn", "stale", `${esc(r.label)}: last write ${ago(r.last)}`);
+  }
+  $("alerts").innerHTML = alerts.join("") || '<li class="muted">Nothing. All sources are fresh.</li>';
+}
+
+// One line per step of a chain: a bar, the count, the pace and whether it is moving.
+function stepRow(s, goal) {
+  const live = s.last && Date.now() - new Date(s.last) < 5 * 60e3;
+  const state = !s.left ? pill("complete", "ok") : live ? pill("running", "ok") : pill("idle");
+  const pace = s.eta_min != null ? `${s.per_min.toFixed(1)} / min · ~${dur(s.eta_min)} left` : s.left ? `${fmt(s.left)} left` : `updated ${ago(s.last)}`;
+  return `<div class="row"><span>${esc(s.label)}</span><div class="bar"><span style="width:${goal ? 100 * s.done / goal : 0}%"></span></div><span class="r"><b>${fmt(s.done)}</b> <span class="muted">of ${fmt(goal)}</span></span><span class="meta r">${pace}</span><span class="r">${state}</span></div>`;
+}
+
+function renderAwards(d) {
+  const t = d.tenders, col = d.collection, run = col.run;
+  $("col-run").textContent = run ? (run.finished ? "download finished " + ago(run.finished) : "download started " + ago(run.started)) : "no download recorded yet";
+  $("col-steps").innerHTML = col.steps.map(s => stepRow(s, col.goal)).join("");
+  $("col-kv").innerHTML = (run ? `<span>On the portal <b>${fmt(run.on_display)}</b></span><span>Fetched in the last download <b>${fmt(run.fetched)} of ${fmt(run.to_fetch)}</b></span><span>Failed downloads <b>${fmt(run.failed)}</b></span>` : "")
+    + `<span>With a file <b>${fmt(t.funnel.with_files)}</b></span><span>AI requests today (UTC) <b>${fmt(col.extracted_today)}</b> of 1,000 free</span>`;
+
+  const g = d.gate;
+  if (g && !g.error) {
+    const a = g.awarded, c = g.communes;
+    $("gate").innerHTML = tile("Winner, amount and place", pct(g.gate, a), `${fmt(g.gate)} of ${fmt(a)} · target 80%`, a && g.gate / a >= 0.8 ? "good" : "low")
+      + tile("Winner found", pct(g.winner_ok, a), `${fmt(g.winner_ok)} of ${fmt(a)}`)
+      + tile("Amount found", pct(g.amount_ok, a), `${fmt(g.amount_ok)} of ${fmt(a)}`)
+      + tile("Commune found", pct(c.commune, a), `${fmt(c.commune)} of ${fmt(a)} · ${fmt(c.province_only)} province only`);
+  } else {
+    $("gate").innerHTML = `<span class="muted">${esc(g?.error || "computing…")}</span>`;
+  }
+
+  const none = '<span class="muted">–</span>', mark = ok => ok ? "" : ' <span class="x" title="not found in text">✕</span>';
+  const focused = document.activeElement.closest?.("#latest tr")?.dataset;
+  $("latest").innerHTML = t.latest.map(r => {
+    const lots = r.lots.length ? r.lots : [{outcome: "–"}];
+    const aw = lots.filter(l => l.outcome === "awarded");
+    const show = aw.length ? aw : [lots[0]];
+    const winner = show.map(l => l.winner ? esc(l.winner) + mark(l.winner_ok) : none).join("<br>");
+    const amount = show.map(l => l.amount != null ? fmt(l.amount) + mark(l.amount_ok) : none).join("<br>");
+    const outcome = aw.length ? pill("awarded" + (aw.length > 1 ? " ×" + aw.length : ""), "ok") : pill(lots[0].outcome, "warn");
+    return `<tr tabindex="0" data-org="${esc(r.org)}" data-id="${esc(r.id)}" aria-label="Inspect ${esc(r.ref)}"><td>${esc(r.ref)}</td><td class="muted buyer" title="${esc(r.buyer)}">${esc(r.buyer)}</td><td>${outcome}</td><td>${winner}</td><td class="num">${amount}</td><td>${esc(r.locality) || none}</td><td class="num muted">${ago(r.at)}</td></tr>`;
+  }).join("") || '<tr><td colspan="7" class="muted">No extractions yet</td></tr>';
+  markSelected();
+  if (focused) latestRow(focused)?.focus({preventScroll: true});   // the rows were just replaced
+}
+
+function renderPlans(p) {
+  if (!p) { $("plan-files").textContent = "restart the monitor to see this"; return; }   // page newer than the running server
   const [read, lines] = p.steps;
   $("plan-files").textContent = `${fmt(p.files)} files stored · ${read.version} · ${lines.version}`;
   $("plan-steps").innerHTML = p.steps.map(s => stepRow(s, s.goal)).join("");
@@ -207,92 +352,29 @@ function renderPlans(p, stepRow) {
   $("plan-kv").innerHTML = `<span>Pages read <b>${fmt(read.rows)}</b>${was(read)}</span><span>Planned contracts <b>${fmt(lines.rows)}</b>${was(lines)}</span><span>Last file read <b>${ago(read.last)}</b></span>`;
 }
 
-function renderDaily(steps, staleHours) {
-  if (!steps || !steps.length) { $("daily-when").textContent = "no daily run recorded yet"; $("daily-steps").innerHTML = ""; return; }
-  const late = Date.now() - new Date(steps[0].run_at) > staleHours * 3600e3;
-  $("daily-when").innerHTML = `latest started ${ago(steps[0].run_at)}` + (late ? ' <span class="pill warn">overdue</span>' : "");
-  const cls = { ok: "ok", failed: "bad", skipped: "warn" };
-  $("daily-steps").innerHTML = steps.map(s => {
-    const took = s.seconds < 60 ? s.seconds + " s" : dur(Math.round(s.seconds / 60));
-    return `<span>${esc(s.step)} <span class="pill ${cls[s.status] || "warn"}">${esc(s.status)}</span> <span class="muted">${took}${s.problem ? " · " + esc(s.problem) : ""}</span></span>`;
-  }).join("");
-}
+const GROUPS = {tenders: "Tender portal", rss: "Moroccan media", gdelt: "GDELT", seed: "Seed data"};
 
-function render(d) {
-  renderDaily(d.daily, d.stale_hours);
-  const t = d.tenders, f = t.funnel;
-  $("run-model").textContent = `${t.model} · ${t.prompt_version}`;
-  $("run-count").textContent = fmt(f.extracted);
-  $("run-of").textContent = `of ${fmt(f.with_text)} notices with text`;
-  $("run-bar").style.width = (f.with_text ? 100 * f.extracted / f.with_text : 0) + "%";
-  $("run-rate").textContent = t.rate_per_min ? t.rate_per_min.toFixed(1) + " / min" : "idle";
-  $("run-pending").textContent = fmt(t.pending);
-  $("run-eta").textContent = t.eta_min != null ? `~${t.eta_min} min` : (t.pending ? "stalled or not running" : "done");
-  $("run-last").textContent = ago(t.last_extraction);
-  const active = t.last_extraction && (Date.now() - new Date(t.last_extraction)) < 5 * 60e3;
-  $("run-state").innerHTML = t.pending === 0 ? '<span class="pill ok">complete</span>'
-    : active ? '<span class="pill ok">running</span>' : '<span class="pill warn">not running</span>';
-
-  const col = d.collection, run = col.run;
-  $("col-run").textContent = run ? `${run.finished ? "download finished " + ago(run.finished) : "download started " + ago(run.started)}` : "no run recorded yet";
-  const stepRow = (s, goal) => {
-    const live = s.last && Date.now() - new Date(s.last) < 5 * 60e3;
-    const pill = !s.left ? '<span class="pill ok">complete</span>' : live ? '<span class="pill ok">running</span>' : '<span class="pill warn">waiting</span>';
-    const pace = s.eta_min != null ? `${s.per_min.toFixed(1)} / min · ~${dur(s.eta_min)} left` : s.left ? `${fmt(s.left)} left` : "";
-    return `<div class="row"><span>${s.label}</span><div class="bar"><span style="width:${goal ? 100 * s.done / goal : 0}%"></span></div><span class="r"><b>${fmt(s.done)}</b> <span class="muted">of ${fmt(goal)}</span></span><span class="muted r">${pace}</span><span class="r">${pill}</span></div>`;
-  };
-  $("col-steps").innerHTML = col.steps.map(s => stepRow(s, col.goal)).join("");
-  if (d.plans) renderPlans(d.plans, stepRow);
-  else $("plan-files").textContent = "restart the monitor to see this";   // page newer than the running server
-  $("col-kv").innerHTML = (run ? `<span>On the portal <b>${fmt(run.on_display)}</b></span><span>Fetched this run <b>${fmt(run.fetched)} of ${fmt(run.to_fetch)}</b></span><span>Failed downloads <b>${fmt(run.failed)}</b></span>` : "")
-    + `<span>Extracted today (UTC) <b>${fmt(col.extracted_today)}</b> · free limit 1,000 requests a day</span>`;
-
-  const g = d.gate;
-  if (g && !g.error) {
-    const a = g.awarded, c = g.communes;
-    const tiles = [
-      ["Awarded notices", fmt(a), `of ${fmt(g.extracted)} extracted`],
-      ["Winner found", pct(g.winner_ok, a), `${g.winner_ok}/${a}`],
-      ["Amount found", pct(g.amount_ok, a), `${g.amount_ok}/${a}`],
-      ["Seed commune", pct(c.commune, a), `${c.commune}/${a} · ${c.province_only} province level`],
-    ];
-    const gateOk = a && g.gate / a >= 0.8;
-    $("gate").innerHTML = tiles.map(([l, v, s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${esc(s)}</div></div>`).join("")
-      + `<div class="tile gate ${gateOk ? "" : "below"}"><div class="l">Winner + amount + commune or province</div><div class="v">${pct(g.gate, a)}</div><div class="l">${g.gate}/${a} · target 80%</div></div>`;
-  } else {
-    $("gate").innerHTML = `<span class="muted">${esc(g?.error || "computing…")}</span>`;
-  }
-
-  const steps = [["Notices", f.notices], ["With a file", f.with_files], ["With text", f.with_text], ["Extracted", f.extracted]];
-  const max = Math.max(1, f.notices);
-  $("funnel").innerHTML = steps.map(([l, n]) =>
-    `<div class="row"><span>${l}</span><div class="track"><span style="width:${100 * n / max}%"></span></div><span class="n">${fmt(n)}</span></div>`).join("");
-
-  const focused = document.activeElement.closest?.("#latest tr")?.dataset;
-  $("latest").innerHTML = t.latest.map(r => {
-    const lots = r.lots.length ? r.lots : [{outcome: "–"}];
-    const aw = lots.filter(l => l.outcome === "awarded");
-    const show = aw.length ? aw : [lots[0]];
-    const winner = show.map(l => l.winner ? esc(l.winner) + (l.winner_ok ? "" : ' <span class="x" title="not found in text">✕</span>') : '<span class="muted">–</span>').join("<br>");
-    const amount = show.map(l => l.amount != null ? fmt(l.amount) + (l.amount_ok ? "" : ' <span class="x" title="not found in text">✕</span>') : '<span class="muted">–</span>').join("<br>");
-    const outcome = aw.length ? `<span class="pill ok">awarded${aw.length > 1 ? " ×" + aw.length : ""}</span>` : `<span class="pill warn">${esc(lots[0].outcome)}</span>`;
-    return `<tr tabindex="0" data-org="${esc(r.org)}" data-id="${esc(r.id)}" aria-label="Inspect ${esc(r.ref)}"><td>${esc(r.ref)}</td><td class="muted buyer" title="${esc(r.buyer)}">${esc(r.buyer)}</td><td>${outcome}</td><td>${winner}</td><td class="num">${amount}</td><td>${esc(r.locality) || '<span class="muted">–</span>'}</td><td class="num muted">${ago(r.at)}</td></tr>`;
-  }).join("") || '<tr><td colspan="7" class="muted">No extractions yet</td></tr>';
-  markSelected();
-  if (focused) latestRow(focused)?.focus({preventScroll: true});   // the rows were just replaced
-
-  $("tables").innerHTML = d.tables.map(r => {
-    if (r.error) return `<tr><td>${esc(r.label)}</td><td class="muted">${r.pipeline}</td><td colspan="5" class="muted">${esc(r.error)}</td></tr>`;
-    const age = r.last ? (Date.now() - new Date(r.last)) / 3600e3 : Infinity;
-    const flag = r.pipeline === "seed" ? "" : r.total === 0 ? '<span class="pill bad">empty</span>'
-      : age > d.stale_hours ? `<span class="pill warn" title="nothing new for over ${d.stale_hours} h">stale</span>`
-      : r.last_hour ? '<span class="pill ok">active</span>' : "";
-    return `<tr><td>${esc(r.label)}</td><td class="muted">${r.pipeline}</td><td class="num">${fmt(r.total)}</td><td class="num">${fmt(r.last_hour)}</td><td class="num">${fmt(r.last_24h)}</td><td class="num muted">${ago(r.last)}</td><td>${flag}</td></tr>`;
+function renderData(d) {
+  $("tables").innerHTML = Object.entries(GROUPS).map(([key, name]) => {
+    const rows = d.tables.filter(r => r.pipeline === key);
+    return rows.length ? `<tr class="group"><td colspan="5">${name}</td></tr>` + rows.map(r => {
+      if (r.error) return `<tr><td>${esc(r.label)}</td><td colspan="4" class="muted">${esc(r.error)}</td></tr>`;
+      const state = r.total === 0 ? pill("empty", "bad") : isStale(r, d.stale_hours) ? pill("stale", "warn") : key === "seed" ? pill("static") : pill("fresh", "ok");
+      return `<tr><td>${esc(r.label)}</td><td class="num">${fmt(r.total)}</td><td class="num">${r.last_24h ? fmt(r.last_24h) : '<span class="muted">0</span>'}</td><td class="num muted">${ago(r.last)}</td><td class="num">${state}</td></tr>`;
+    }).join("") : "";
   }).join("");
 
   $("graph").innerHTML = d.graph.error ? `<tr><td class="muted">FalkorDB unreachable: ${esc(d.graph.error)}</td></tr>`
     : d.graph.labels.map(l => `<tr><td>${esc(l.label)}</td><td class="num">${fmt(l.count)}</td></tr>`).join("") || '<tr><td class="muted">Empty graph</td></tr>';
-  $("runs").innerHTML = t.runs.map(r => `<tr><td>${esc(r.model)}<br><span class="muted">${esc(r.prompt_version)} · ${ago(r.last)}</span></td><td class="num">${fmt(r.count)}</td></tr>`).join("");
+  $("runs").innerHTML = d.tenders.runs.map(r => `<tr><td>${esc(r.model)}</td><td>${esc(r.prompt_version)}</td><td class="num">${fmt(r.count)}</td><td class="num muted">${ago(r.last)}</td></tr>`).join("");
+}
+
+function render(d) {
+  renderDaily(d);
+  renderOverview(d);
+  renderAwards(d);
+  renderPlans(d.plans);
+  renderData(d);
 }
 
 // --- inspector: the stored file next to what was extracted from it ---
@@ -394,12 +476,12 @@ async function tick() {
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || res.statusText);
     render(d);
-    $("error").style.display = "none";
+    $("error").hidden = true;
     $("dot").className = "dot live";
     $("updated").textContent = "updated " + new Date().toLocaleTimeString();
   } catch (e) {
     $("error").textContent = "Could not read status: " + e.message;
-    $("error").style.display = "block";
+    $("error").hidden = false;
     $("dot").className = "dot err";
   }
   setTimeout(tick, 10000);   // after the answer, so slow requests never overlap

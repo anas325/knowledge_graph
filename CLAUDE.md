@@ -113,7 +113,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── server.py          # read-only status page on 127.0.0.1:8765 (stdlib http.server, polls Postgres + FalkorDB); also serves one extraction and its stored file
 │   │   ├── review.py          # data of /review: tenders near a major project, with details, similar links and stored files
 │   │   ├── review.html        # the page: list, details, the PDF beside them, and the Same / Different buttons
-│   │   └── index.html         # the page: award collection and extraction progress/ETA, progress of reading buyers' plans, gate, tender funnel, table freshness, graph counts; a row of the latest extractions opens the file beside its extraction
+│   │   └── index.html         # the page, in tabs: overview (last daily run step by step, key figures, what needs attention), award results (progress, gate, latest extractions; a row opens the file beside its extraction), buyers' plans, data (table freshness, graph counts)
 │   ├── scripts/schedule_daily.ps1  # registers the daily tender run in Windows Task Scheduler
 │   └── Dockerfile             # runs rss.pipeline
 ├── backfill/                  # dormant: Wayback CDX harvester
