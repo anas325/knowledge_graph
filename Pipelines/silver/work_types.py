@@ -80,10 +80,11 @@ def work_types(title: str | None) -> dict[str, str]:
     return found
 
 
-def type_rows(tenders: list[tuple], open_notices: list[tuple], planned: list[tuple]) -> list[tuple]:
-    """silver.work_types rows for awards, open notices and usable planned works."""
+def type_rows(tenders: list[tuple], open_notices: list[tuple], planned: list[tuple], openings: list[tuple]) -> list[tuple]:
+    """silver.work_types rows for awards, open notices, usable planned works and bid openings."""
     titles = [("award", t[0], t[3]) for t in tenders] + [("open", o[0], o[3]) for o in open_notices]
     titles += [("planned", p[0], p[3]) for p in planned if p[5] is None and p[6] in ("travaux", None)]
+    titles += [("opening", o[0], o[3]) for o in openings]
     return [(kind, key, s, word) for kind, key, title in titles for s, word in work_types(title).items()]
 
 
@@ -91,10 +92,11 @@ def report(conn) -> None:
     q = lambda sql: conn.execute(sql).fetchall()  # noqa: E731
     print("\n=== Types of works ===")
     counts = {(s, k): n for s, k, n in q("SELECT sector, kind, count(*) FROM silver.work_types GROUP BY 1, 2")}
-    print(f"  {'':22}{'awards':>8}{'open':>8}{'planned':>9}")
+    print(f"  {'':22}{'awards':>8}{'open':>8}{'planned':>9}{'openings':>10}")
     for s in SECTORS:
-        print(f"  {s:22}{counts.get((s, 'award'), 0):8}{counts.get((s, 'open'), 0):8}{counts.get((s, 'planned'), 0):9}")
+        print(f"  {s:22}{counts.get((s, 'award'), 0):8}{counts.get((s, 'open'), 0):8}{counts.get((s, 'planned'), 0):9}{counts.get((s, 'opening'), 0):10}")
     totals = dict(q("""SELECT 'award', count(*) FROM silver.tenders UNION ALL SELECT 'open', count(*) FROM silver.open_notices
+                       UNION ALL SELECT 'opening', count(*) FROM silver.openings
                        UNION ALL SELECT 'planned', count(*) FROM silver.planned_contracts
                        WHERE issue IS NULL AND (category = 'travaux' OR category IS NULL)"""))
     for kind, typed, several in q("""SELECT kind, count(*), count(*) FILTER (WHERE n > 1)

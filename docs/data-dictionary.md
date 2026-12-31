@@ -185,7 +185,7 @@ Text of those files, one row per page and engine, with the columns of `tender_do
 
 ### tender_opening_extractions
 
-What the LLM read in an extract, one row per extract, model and prompt version. Measured on 56 extracts read by eye. Use [the silver tables](#silver-bid-openings), which keep only the lots that pass every check; not in the graph.
+What the LLM read in an extract, one row per extract, model and prompt version. Measured on 56 extracts read by eye. Use [the silver tables](#silver-bid-openings), which keep only the lots that pass every check; the graph has them as `BID_ON`.
 Key: `org_acronyme`, `ref_consultation`, `model`, `prompt_version`; `created_at`. Fields of `result`:
 
 | Field | Meaning |
@@ -439,7 +439,7 @@ several types, so do not add amounts across types. An item without a row has no 
 
 | Column | Meaning |
 | --- | --- |
-| `kind`, `item_key` | `award` -> `silver.tenders.tender_id`; `open` -> `silver.open_notices.notice_id`; `planned` -> `silver.planned_contracts.planned_id` (usable lines that are works or have no category) |
+| `kind`, `item_key` | `award` -> `silver.tenders.tender_id`; `open` -> `silver.open_notices.notice_id`; `planned` -> `silver.planned_contracts.planned_id` (usable lines that are works or have no category); `opening` -> `silver.openings.opening_id` |
 | `sector` | -> `seed/sectors.csv` |
 | `word` | The word of the title, without accents, that gave the type |
 
@@ -831,29 +831,31 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `:Feed` | `url` | `name`, `language` |
 | `:Source` | `domain` | GDELT's source website |
 | `:Article` | `url` | `title`, `published_at`, `language`, `feed_url` (RSS); `analyzed_at` = when the LLM read it; `gkg_record_id`, `gdelt_tone`, `gdelt_positive`, `gdelt_negative`, `gdelt_polarity`, `word_count` (GDELT) |
-| `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen`; `tender_key` = `silver.companies.company_id` when it won a tender |
+| `:Company` | `normalized_name` | `name`, `status` (always `candidate`: not verified), `first_seen`, `last_seen`; `tender_key` = `silver.companies.company_id` when it won or bid on a tender |
 | `:Person` | `normalized_name` | `name`, `role`; people in public business or government roles only |
 | `:Commune` | `id` (HCP code) | `name`, `name_ar`, `kind`, `province_code`, `province`, `region_code`, `region`, `population`, `census_year` (HCP legal population; a city's includes its arrondissements), `verified` (always true), `source` |
 | `:Province` | `id` (HCP code) | `name`, `population` (sum of its communes), `census_year`, `verified`, `source`; the 75 provinces and préfectures |
 | `:Region` | `id` (HCP code) | `name`, `population` (sum of its communes), `census_year`, `verified`, `source`; the 12 regions, Casablanca-Settat is `6` |
 | `:Buyer` | `id` (`silver.buyers.buyer_id`) | `name`, `org_acronyme`, `commune_code`; only buyers with a tender in the graph |
 | `:Tender` | `id` | See below |
-| `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. Results only: an open notice has no lots here |
+| `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. When its bid opening was collected: `bids_received`, `estimate_mad`, `reference_price_mad`. Lots of an `opened` tender have the outcome of the opening (`chosen` = provisional winner) and no amount; an open notice has no lots here |
 | `:Sector` | `id` | `name`, `name_fr`, `verified`; the types of works in `seed/sectors.csv` |
 | `:Project` | `id` (`silver.projects.project_id`) | `name`, `status`, `owner`, `budget_mad` (press figure) with `budget_confidence`, `note`, `source`, `checked_on`, `verified` (always true) |
 
-**`:Tender`** holds awards, open notices and planned contracts. `id` is `silver.tenders.tender_id`, `silver.open_notices.notice_id` or
-`silver.planned_contracts.planned_id`. A call for bids whose result is published is one node, under the result's `tender_id`.
+**`:Tender`** holds awards, open notices, planned contracts and bid openings. `id` is `silver.tenders.tender_id`, `silver.open_notices.notice_id`,
+`silver.planned_contracts.planned_id` or `silver.openings.opening_id`. An opening joins its result, or else its call for bids, and is a node of its own only without either. A call for bids whose result is published is one node, under the result's `tender_id`.
 
 | Property | Meaning |
 | --- | --- |
-| `stage` | `planned`; `open`, `closed` (deadline passed, no result yet) or `withdrawn`, as of the last listing, so also compare `deadline` with today; `result` |
+| `stage` | `planned`; `open`, `closed` (deadline passed, no result yet) or `withdrawn`, as of the last listing, so also compare `deadline` with today; `opened` (bids opened, no result in our data); `result` |
 | `outcome` | Results only, as in `silver.tenders` |
 | `portal_refs` | Every portal notice of this tender, `org_acronyme:ref_consultation` |
 | `place_name`, `place_level`, `place_how` | As in silver. `LOCATED_IN` carries the same place as a link |
 | `province_code` | HCP code of the province, whether the place is a commune or a province |
 | `deadline`, `first_deadline`, `estimate_mad`, `estimate_rule` | From the call for bids; for planned contracts `estimate_mad` with `estimate_status` |
-| `opening_date`, `first_published`, `is_construction` | Results only |
+| `opening_date` | Results and `opened`; the date of the bid opening when the result gives none |
+| `first_published`, `is_construction` | Results only |
+| `bid_lots_left_out` | Present when the bid opening was collected: its lots that failed a check, so without bids here |
 | `small_firms` | Reserved for small firms: from the plan line or the call for bids; absent = not stated |
 | `budget_year`, `month_from`, `month_to`, `month_kind`, `project`, `category`, `scanned` | Planned contracts only |
 | `in_force` | Planned contracts only: false when a newer plan dropped the line (kept because a notice is linked to it) |
@@ -865,15 +867,17 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `(:Tender)-[:LOCATED_IN]->(:Commune)`, `(:Province)` or `(:Region)` | The most precise place known, one per tender; none when national or outside the region. The region means "somewhere in it": several places, or none named. For everything in a province or region, follow `PART_OF` upwards: `-[:LOCATED_IN]->()-[:PART_OF*0..4]->(:Region)` | `how` |
 | `(:Lot)-[:PART_OF]->(:Tender)` | Lot of a result; one even when the tender is not split | Shared ones |
 | `(:Company)-[:WON]->(:Lot)` | Won it, alone or in a joint bid | `winner_printed`, `joint_bid`, `group_size` |
+| `(:Company)-[:BID_ON]->(:Lot)` | Bid on it, alone or jointly; only for the openings collected so far. One per member of a joint bid, with the same `bid_no` and price: never add them up | `status` (`chosen` is provisional, `not_chosen`, `eliminated`), `price_mad`, `price_offered_mad`, `includes_tax`, `bid_no`, `joint_bid`, `group_size`, `bidder_printed`; `won` = the company has the award of this lot, absent when there is no award |
 | `(:Tender)-[:HAS_TYPE]->(:Sector)` | Type of works; may have several | `word` that gave the type |
 | `(:Tender)-[:PLANNED_AS]->(:Tender)` | The planned contract it came from | `outcome` (`clear` or `likely`), `score`, `how` |
 | `(:Tender)-[:BELONGS_TO]->(:Project)` | Part of this major project; may have several, the most precise ones only. For everything in a project: `-[:BELONGS_TO]->()-[:PART_OF*0..4]->(:Project)`, each tender once | `outcome` (`clear` or `likely`), `how`, `evidence` |
 
-These seven share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
+These eight share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
 `last_confirmed` and `confidence`. Confidence is the share found right in hand checks (`CONFIDENCE` in `silver/graph.py`), 1.0 for the
 buyer as published and for links read by hand; it is missing where nothing was measured (`LOCATED_IN`, `PART_OF`). On `WON` it is about
 the winner; for the amount read the lot's `amount_status`. On `BELONGS_TO` it is a cautious figure (0.99 clear, 0.88 likely): no error was
-found, but the labels also served to write the patterns.
+found, but the labels also served to write the patterns. On `BID_ON` it is 0.93 for the same reason: no error in
+44 lots read by eye.
 
 Projects also have `(:Project)-[:PART_OF]->(:Project)`, `(:Project)-[:LOCATED_IN]->(:Commune)` or `(:Province)` (none when in several places)
 and `(:Project)-[:HAS_TYPE]->(:Sector)`, from `seed/projects.csv`, with `source`, `extracted_by` and `last_confirmed`.

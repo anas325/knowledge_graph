@@ -577,8 +577,8 @@ CREATE TABLE IF NOT EXISTS silver.bid_companies (
 
 -- Type of works by the words of the title (silver/work_types.py); several per item, no row when no word is known.
 CREATE TABLE IF NOT EXISTS silver.work_types (
-    kind        text NOT NULL,          -- award | open | planned
-    item_key    text NOT NULL,          -- silver.tenders.tender_id | open_notices.notice_id | planned_contracts.planned_id
+    kind        text NOT NULL,          -- award | open | planned | opening
+    item_key    text NOT NULL,          -- silver.tenders.tender_id | open_notices.notice_id | planned_contracts.planned_id | openings.opening_id
     sector      text NOT NULL,          -- seed/sectors.csv
     word        text NOT NULL,          -- the word of the title that gave the type
     PRIMARY KEY (kind, item_key, sector)

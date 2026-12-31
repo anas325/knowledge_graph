@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-31 | [Bids in the graph](2026-12-31-bids-in-graph.md) |
 | 2026-12-31 | [Bid openings in silver](2026-12-31-bid-openings-in-silver.md) |
 | 2026-12-30 | [Read bidders and prices from the bid-opening extracts: first test](2026-12-30-bid-opening-extraction.md) |
 | 2026-12-30 | [Collect the extracts of bid-opening minutes](2026-12-30-bid-openings.md) |

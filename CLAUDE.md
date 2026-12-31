@@ -100,7 +100,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── build.py           # entry point: bronze + CSVs → silver.* (rebuilt whole, one transaction); --report, --review
 │   │   ├── awards.py          # tenders, lots, winners, companies
 │   │   ├── upcoming.py        # open notices, plans, planned contracts; shared buyers
-│   │   ├── openings.py        # bid openings: lots that pass every check, bids, bidders; winner provisional, not in the graph
+│   │   ├── openings.py        # bid openings: lots that pass every check, bids, bidders; winner provisional
 │   │   ├── plan_lines.py      # rules for one plan line: category, period, estimate, readable or not
 │   │   ├── plan_versions.py   # which plan file replaced which, and each line's dates in force (SCD type 2)
 │   │   ├── plan_match.py      # award or open notice → planned contract, with hand decisions
@@ -225,10 +225,11 @@ Unique constraints are created by each loader's `ensure_constraints()` on startu
 (Commune)-[:PART_OF]->(Province {id, name, population, verified: true})-[:PART_OF]->(Region {id, name, population, verified: true})   # one path up from any place
 
 # Tenders (silver/graph.py); all properties in docs/data-dictionary.md
-(:Buyer {id})  (:Tender {id, stage: planned | open | closed | withdrawn | result, outcome, ...})  (:Lot {id, amount_mad, amount_status, ...})
+(:Buyer {id})  (:Tender {id, stage: planned | open | closed | withdrawn | opened | result, outcome, ...})  (:Lot {id, amount_mad, amount_status, ...})
 (:Sector {id, name, verified: true})               # nine types of works, seed/sectors.csv
 (Buyer)-[:ISSUED]->(Tender)-[:LOCATED_IN]->(Commune | Province | Region)   # one per tender, the most precise place known
 (Company)-[:WON]->(Lot)-[:PART_OF]->(Tender)-[:HAS_TYPE]->(Sector)
+(Company)-[:BID_ON {status, price_mad, bid_no, won}]->(Lot)   # openings collected so far; "chosen" is provisional; a joint bid shares bid_no
 (Tender)-[:PLANNED_AS]->(Tender {stage: "planned"})
 (:Project {id, name, status, budget_mad, verified: true})   # seed/projects.csv; budget_mad = press figure, never added to awards
 (Tender)-[:BELONGS_TO {outcome, how, evidence, confidence}]->(Project)-[:PART_OF]->(Project)   # most precise project only; count each tender once

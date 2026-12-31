@@ -29,7 +29,7 @@ judged blind against web search). Scope: construction in Casablanca-Settat.
 | 12 | Which road projects are planned in El Jadida province, for how much and when? | Now |
 | 13 | Which planned works in Berrechid province are reserved for small firms? | Now |
 | 14 | How far below the buyer's estimate do winning bids for road works usually land? | History |
-| 15 | Which types of works attract the fewest bidders? | Later: bidder lists |
+| 15 | Which types of works attract the fewest bidders? | Sample: bidders of 119 lots, more as openings are collected |
 | 16 | Which buyers take longest to publish results after opening bids? | History |
 | | **Companies: who is winning** | |
 | 17 | Which contractors recently won projects above 20M MAD in or near Benslimane province? | History |

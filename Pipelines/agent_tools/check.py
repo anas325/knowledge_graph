@@ -96,6 +96,37 @@ async def projects(call, sql) -> None:
     check("projects of a province, places inside it included", "Project:grand-stade-casablanca" in text and "Project:rn1-benslimane" in text, text)
 
 
+async def bids(call, sql) -> None:
+    print("\nBids")
+    lot = """SELECT opening_id, lot_no, coalesce(o.tender_id, o.notice_id, o.opening_id) || '#' || lot_no AS id FROM silver.opening_lots l
+             JOIN silver.openings o USING (opening_id)"""
+    company, n, chosen = sql("""SELECT company_id, count(DISTINCT (opening_id, lot_no)), count(*) FILTER (WHERE status = 'chosen') FROM silver.bid_companies
+                                JOIN silver.bids USING (opening_id, lot_no, bid_no) GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1""")[0]
+    ref = "Company:" + get_graph().ro_query("MATCH (c:Company {tender_key: $k}) RETURN c.normalized_name", {"k": company}).result_set[0][0]
+    text = (await call("explore", ref=ref))[0]
+    check(f"{ref}: bid on {n} lots, chosen {chosen} times", f"Bid on {n} lots" in text and f"(provisionally) {chosen} times" in text, text)
+    want = {x[0] for x in sql(f"SELECT x.id FROM ({lot}) x JOIN silver.bid_companies USING (opening_id, lot_no) WHERE company_id = '{company}'")}
+    text = (await call("explore", ref=ref, relation="bids", limit=100))[0]
+    check("its bids, each with its own price or status", set(re.findall(r"^Lot:(\S+) \| its bid: ", text, re.M)) == want, text)
+    want = sql(f"""SELECT count(DISTINCT b.company_id) FROM silver.bid_companies a JOIN silver.bid_companies b USING (opening_id, lot_no)
+                   WHERE a.company_id = '{company}' AND b.company_id <> a.company_id AND b.bid_no <> a.bid_no""")[0][0]
+    text = (await call("explore", ref=ref, relation="rivals", limit=100))[0]
+    check(f"its {want} rivals, partners left out", f"rivals: {want} companies" in text, text)
+    other = re.search(r"^(Company:.+?) \|", "\n".join(text.splitlines()[2:]), re.M).group(1)
+    text = (await call("find_connections", a=ref, b=other))[0]
+    check(f"{ref} and {other} are linked by bids against each other", "against each other" in text or "-WON-" in text, text)
+    key, count, prices = sql(f"""SELECT x.id, l.bids, array_agg(b.price_mad) FROM ({lot}) x JOIN silver.opening_lots l USING (opening_id, lot_no)
+                                 JOIN silver.bids b USING (opening_id, lot_no) WHERE l.bids BETWEEN 3 AND 8 GROUP BY 1, 2 HAVING bool_and(b.price_mad > 0) ORDER BY 1 LIMIT 1""")[0]
+    text = (await call("explore", ref=f"Lot:{key}"))[0]
+    check(f"{key}: {count} bids with their prices", f"{count} bid(s) received" in text and all(f"{p:,.0f} MAD" in text for p in prices), text)
+    key = sql("SELECT opening_id FROM silver.openings JOIN silver.opening_lots USING (opening_id) WHERE tender_id IS NULL AND notice_id IS NULL AND outcome = 'chosen' ORDER BY 1 LIMIT 1")[0][0]
+    text = (await call("explore", ref=f"Tender:{key}"))[0]
+    check("a tender without a result shows a provisional winner, not an award", "opened" in text and "PROVISIONAL" in text and "awarded lot" not in text, text)
+    n = sql("SELECT count(*) FROM silver.openings WHERE tender_id IS NULL")[0][0]
+    text = (await call("query_graph", cypher="MATCH (t:Tender {stage: 'opened'}) RETURN count(t) AS n"))[0]
+    check(f"{n} tenders opened without a result", text.splitlines()[2] == str(n), text)
+
+
 async def names(call) -> None:
     print("\nNames")
     for name, ref in (("Grands Travaux Routiers", "Company:gtr"), ("Sté GTR SARL", "Company:gtr"), ("طنجة", "Commune:1511010"),
@@ -191,6 +222,7 @@ async def main() -> None:
 
             await answers(call, lambda query: conn.execute(query, ()).fetchall())
             await projects(call, lambda query: conn.execute(query, ()).fetchall())
+            await bids(call, lambda query: conn.execute(query, ()).fetchall())
             await names(call)
             await safety(call)
             await limits(call)

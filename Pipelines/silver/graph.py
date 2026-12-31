@@ -1,5 +1,5 @@
 """
-Load the tender part of the graph from silver: buyers, tenders, lots, winners, places, types of works, plans, major projects.
+Load the tender part of the graph from silver: buyers, tenders, lots, bidders, winners, places, types of works, plans, major projects.
 
 The tender part is removed and written again on every run, so the graph always equals silver. Never touched: news (:Article, :Feed,
 :Source, :Person), communes, provinces, regions, and companies that a news article mentions. Everything is read and checked before anything is removed;
@@ -7,10 +7,12 @@ if a run stops half way, run it again.
 
   (:Buyer)-[:ISSUED]->(:Tender)-[:LOCATED_IN]->(:Commune | :Province | :Region)      the most precise place known, one per tender
   (:Company)-[:WON]->(:Lot)-[:PART_OF]->(:Tender)-[:HAS_TYPE]->(:Sector)
+  (:Company)-[:BID_ON {status, price_mad, bid_no}]->(:Lot)      from bid openings; status "chosen" is provisional, WON is the award
   (:Tender)-[:PLANNED_AS]->(:Tender {stage: "planned"})
   (:Tender)-[:BELONGS_TO]->(:Project)-[:PART_OF]->(:Project)      only the most precise project; the whole through PART_OF
   (:Project)-[:LOCATED_IN]->(:Commune | :Province), (:Project)-[:HAS_TYPE]->(:Sector)
 
+A tender whose bids were opened and whose result we do not hold has stage "opened"; its lots have no amount.
 Amounts sit on the lot, once, also for joint bids. Totals are computed in PostgreSQL, not here.
 
 Usage:
@@ -38,6 +40,7 @@ from db import pg
 from db.db import ensure_unique_constraints, get_graph
 from silver.companies import company_key
 from tenders.extract import PROMPT_VERSION
+from tenders.openings_extract import PROMPT_VERSION as OPENING_VERSION
 
 SECTORS = Path(__file__).parents[1] / "seed" / "sectors.csv"
 PORTAL = "https://www.marchespublics.gov.ma/index.php?page=entreprise.EntrepriseDetailsConsultation&refConsultation={}&orgAcronyme={}"
@@ -60,6 +63,7 @@ CONFIDENCE = {
     # would still give no error in 1 case out of 20.
     "project clear": 0.99,      # 216 of 216 links
     "project likely": 0.88,     # 24 of 24 links
+    "bid": 0.93,                # no error in the 44 lots read by eye that pass every check; same rule
 }
 
 
@@ -110,6 +114,14 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
     opened = q("SELECT * FROM silver.open_notices ORDER BY notice_id")
     call_of = {o["tender_id"]: o for o in opened if o["tender_id"]}
 
+    # --- bid openings: joined to their result, or else to their call for bids ---
+    openings = q("""SELECT o.*, r.fetched_at FROM silver.openings o JOIN tender_openings_raw r
+                    ON r.org_acronyme = split_part(o.opening_id, ':', 1) AND r.ref_consultation = split_part(o.opening_id, ':', 2) ORDER BY opening_id""")
+    opening_of = {o["tender_id"] or o["notice_id"]: o for o in openings if o["tender_id"] or o["notice_id"]}
+
+    def opening(o: dict | None) -> dict:
+        return {"bid_lots_left_out": o["lots_left_out"]} if o else {}
+
     def call(o: dict) -> dict:
         return {"estimate_mad": o["estimate_mad"], "estimate_rule": o["estimate_rule"], "deadline": o["deadline"],
                 "first_deadline": o["first_deadline"], "small_firms": o["small_firms"]}
@@ -121,15 +133,16 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
                              min(r.fetched_at) AS first_seen, max(r.fetched_at) AS last_confirmed
                       FROM silver.tender_notices s JOIN tender_notices_raw r USING (org_acronyme, ref_consultation) GROUP BY 1) n
                   USING (tender_id) ORDER BY tender_id"""):
-        tid, o = t["tender_id"], call_of.get(t["tender_id"])
+        tid, o, b = t["tender_id"], call_of.get(t["tender_id"]), opening_of.get(t["tender_id"])
         tender_of["award", tid] = tid
         fact = {"source": PORTAL.format(t["source"] or t["refs"][-1].split(":")[1], tid.split(":")[0]),
                 "event_date": t["opening_date"] or t["last_published"], "published_at": t["last_published"],
                 "first_seen": min(t["first_seen"], o["first_seen"]) if o else t["first_seen"], "last_confirmed": t["last_confirmed"]}
         tender({"id": tid, "stage": "result", "outcome": t["outcome"], "title": t["title"], "reference": t["reference"],
-                "procedure": t["procedure"], "is_construction": t["is_construction"], "opening_date": t["opening_date"],
+                "procedure": t["procedure"], "is_construction": t["is_construction"], "opening_date": t["opening_date"] or (b and b["opening_date"]),
                 "published_at": t["last_published"], "first_published": t["first_published"],
-                "portal_refs": t["refs"] + ([o["notice_id"]] if o else []), **place(t), **(call(o) if o else {})}, t["buyer_id"], fact)
+                "portal_refs": t["refs"] + ([o["notice_id"]] if o else []) + ([b["opening_id"]] if b else []),
+                **place(t), **(call(o) if o else {}), **opening(b)}, t["buyer_id"], fact)
         locate(tid, t)
 
     for o in opened:
@@ -138,10 +151,25 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
         if o["tender_id"]:
             continue
         org, ref = tid.split(":")
+        b = opening_of.get(tid)
         fact = {"source": PORTAL.format(ref, org), "event_date": o["deadline"].date() if o["deadline"] else None,
                 "published_at": o["published_at"], "first_seen": o["first_seen"], "last_confirmed": o["last_seen"]}
-        tender({"id": tid, "stage": o["status"], "title": o["title"], "reference": o["reference"], "procedure": o["procedure"],
-                "published_at": o["published_at"], "portal_refs": [tid], **place(o), **call(o)}, o["buyer_id"], fact)
+        tender({"id": tid, "stage": "opened" if b else o["status"], "title": o["title"], "reference": o["reference"], "procedure": o["procedure"],
+                "published_at": o["published_at"], "opening_date": b and b["opening_date"],
+                "portal_refs": [tid] + ([b["opening_id"]] if b else []), **place(o), **call(o), **opening(b)}, o["buyer_id"], fact)
+        locate(tid, o)
+
+    bid_fact = {}
+    for o in openings:
+        org, ref = o["opening_id"].split(":")
+        bid_fact[o["opening_id"]] = {"source": PORTAL.format(ref, org), "event_date": o["opening_date"] or o["published_at"],
+                                     "published_at": o["published_at"], "first_seen": o["fetched_at"], "last_confirmed": o["fetched_at"]}
+        tid = tender_of["opening", o["opening_id"]] = o["tender_id"] or o["notice_id"] or o["opening_id"]
+        if tid != o["opening_id"]:
+            continue
+        tender({"id": tid, "stage": "opened", "title": o["title"], "reference": o["reference"], "procedure": o["procedure"],
+                "opening_date": o["opening_date"], "published_at": o["published_at"], "portal_refs": [tid], **place(o), **opening(o)},
+               o["buyer_id"], bid_fact[tid])
         locate(tid, o)
 
     # --- planned contracts: works in the region, and any other line a notice is linked to ---
@@ -164,7 +192,17 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
     nodes["Buyer"] = [{"id": b["buyer_id"], "name": b["name"], "org_acronyme": b["org_acronyme"], "commune_code": b["commune_code"]}
                       for b in q("SELECT * FROM silver.buyers ORDER BY buyer_id") if b["buyer_id"] in issuers]
 
-    # --- lots and winners ---
+    # --- lots, winners and bidders ---
+    # The lots of an opening are matched to those of its result by position: only when both have as many.
+    lots_of = {t: n for t, n in ((r["tender_id"], r["n"]) for r in q("SELECT tender_id, count(*) AS n FROM silver.lots GROUP BY 1"))}
+    read_lots = q("""SELECT l.*, o.tender_id, o.lots_left_out + count(*) OVER (PARTITION BY opening_id) AS lots_read
+                     FROM silver.opening_lots l JOIN silver.openings o USING (opening_id) ORDER BY opening_id, lot_no""")
+    bid_lot = {(l["opening_id"], l["lot_no"]): f"{tender_of['opening', l['opening_id']]}#{l['lot_no']}" for l in read_lots
+               if not l["tender_id"] or lots_of.get(l["tender_id"]) == l["lots_read"]}
+    if len(bid_lot) < len(read_lots):
+        print(f"Bids left out, the opening and its result have different lots: {len(read_lots) - len(bid_lot)} lots")
+    opened_lot = {bid_lot[k]: {"bids_received": l["bids"], "estimate_mad": l["estimate_mad"], "reference_price_mad": l["reference_price_mad"]}
+                  for l in read_lots if (k := (l["opening_id"], l["lot_no"])) in bid_lot}
     joint = {(w["tender_id"], w["lot_no"]): w["group_size"] for w in q("SELECT * FROM silver.lot_winners WHERE is_group")}
     lot_id = lambda r: f"{r['tender_id']}#{r['lot_no']}"  # noqa: E731
     for l in q("SELECT * FROM silver.lots ORDER BY tender_id, lot_no"):
@@ -172,14 +210,29 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
         nodes["Lot"].append({"id": lot_id(l), "lot_no": l["lot_no"], "label": l["lot_label"], "outcome": l["outcome"],
                              "amount_mad": l["amount_mad"], "amount_min_mad": l["amount_min_mad"], "includes_tax": l["includes_tax"],
                              "amount_other_currency": l["amount_other_currency"], "amount_status": l["amount_status"],
-                             "joint_bid": bool(size)})
+                             "joint_bid": bool(size), **opened_lot.get(lot_id(l), {})})
         rels["PART_OF"].append({"from": lot_id(l), "to": l["tender_id"], "extracted_by": PROMPT_VERSION, **facts[l["tender_id"]]})
     for w in q("SELECT * FROM silver.lot_winners ORDER BY tender_id, lot_no, member_no"):
         rels["WON"].append({"from": w["company_id"], "to": lot_id(w), "winner_printed": w["winner_printed"], "joint_bid": w["is_group"],
                             "group_size": w["group_size"], "extracted_by": PROMPT_VERSION, "confidence": CONFIDENCE["winner"],
                             **facts[w["tender_id"]]})
+    awarded = {lot["id"] for lot in nodes["Lot"] if lot["outcome"] == "awarded"}
+    won = {(w["from"], w["to"]) for w in rels["WON"]}
+    for l in read_lots:
+        if not l["tender_id"]:                  # no result yet: the lot is known from the opening only
+            lid = bid_lot[l["opening_id"], l["lot_no"]]
+            nodes["Lot"].append({"id": lid, "lot_no": l["lot_no"], "label": l["lot_label"], "outcome": l["outcome"], **opened_lot[lid]})
+            rels["PART_OF"].append({"from": lid, "to": lid.split("#")[0], "extracted_by": OPENING_VERSION, **bid_fact[l["opening_id"]]})
+    for b in q("""SELECT b.*, c.company_id, l.includes_tax FROM silver.bids b JOIN silver.bid_companies c USING (opening_id, lot_no, bid_no)
+                  JOIN silver.opening_lots l USING (opening_id, lot_no) ORDER BY opening_id, lot_no, bid_no, member_no"""):
+        if lid := bid_lot.get((b["opening_id"], b["lot_no"])):
+            rels["BID_ON"].append({"from": b["company_id"], "to": lid, "status": b["status"], "price_mad": b["price_mad"],
+                                   "price_offered_mad": b["price_offered"], "includes_tax": b["includes_tax"], "bid_no": b["bid_no"],
+                                   "joint_bid": b["is_group"], "group_size": b["group_size"], "bidder_printed": b["bidder"],
+                                   "won": (b["company_id"], lid) in won if lid in awarded else None,
+                                   "extracted_by": OPENING_VERSION, "confidence": CONFIDENCE["bid"], **bid_fact[b["opening_id"]]})
     seen: dict[str, list] = defaultdict(list)
-    for r in rels["WON"]:
+    for r in rels["WON"] + rels["BID_ON"]:
         seen[r["from"]].append(r["first_seen"])
     nodes["Company"] = [{"tender_key": c["company_id"], "normalized_name": normalize_name(c["name"]), "name": c["name"],
                          "first_seen": min(seen[c["company_id"]]), "last_seen": max(seen[c["company_id"]])}
@@ -228,6 +281,7 @@ ENDS = {
     "ISSUED": (("Buyer", "id"), ("Tender", "id")), "LOCATED_IN": (("Tender", "id"), ("Commune", "id")),
     "LOCATED_IN Province": (("Tender", "id"), ("Province", "id")), "LOCATED_IN Region": (("Tender", "id"), ("Region", "id")),
     "PART_OF": (("Lot", "id"), ("Tender", "id")), "WON": (("Company", "tender_key"), ("Lot", "id")),
+    "BID_ON": (("Company", "tender_key"), ("Lot", "id")),
     "HAS_TYPE": (("Tender", "id"), ("Sector", "id")), "PLANNED_AS": (("Tender", "id"), ("Tender", "id")),
     "BELONGS_TO": (("Tender", "id"), ("Project", "id")), "PART_OF Project": (("Project", "id"), ("Project", "id")),
     "LOCATED_IN Project, Commune": (("Project", "id"), ("Commune", "id")), "LOCATED_IN Project, Province": (("Project", "id"), ("Province", "id")),
@@ -303,7 +357,7 @@ def check(graph, nodes: dict, rels: dict) -> bool:
     """Counts, and the awarded amount, in the graph against silver."""
     one = lambda query: graph.query(query).result_set[0][0]  # noqa: E731
     rows = [(f":{label}", len(nodes[label]), one(f"MATCH (n:{label}) RETURN count(n)")) for label in OWN_NODES]
-    rows.append((":Company with a win", len(nodes["Company"]), one("MATCH (c:Company)-[:WON]->() RETURN count(DISTINCT c)")))
+    rows.append((":Company that bid or won", len(nodes["Company"]), one("MATCH (c:Company)-[:WON|BID_ON]->() RETURN count(DISTINCT c)")))
     for name, ((a, _), (b, _)) in ENDS.items():
         rows.append((name, len(rels[name]), one(f"MATCH (:{a})-[r:{name.split()[0]}]->(:{b}) RETURN count(r)")))
     rows.append(("awarded, MAD", round(sum(float(l["amount_mad"] or 0) for l in nodes["Lot"] if l["outcome"] == "awarded")),

@@ -50,7 +50,7 @@ def build(conn) -> dict[str, list]:
     openings.opening_rows(conn, buyers, out, review)
     out["buyers"] = list(buyers.rows.values())
     plan_match.match_rows(_award_notices(sources, out["tenders"], out["lots"]) + opened, planned, newest, buyers.national, out, review)
-    out["work_types"] = work_types.type_rows(out["tenders"], out["open_notices"], out["planned_contracts"])
+    out["work_types"] = work_types.type_rows(out["tenders"], out["open_notices"], out["planned_contracts"], out["openings"])
     project_match.match_rows(out, review, project_match.judgements(conn))
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("TRUNCATE " + ", ".join(f"silver.{t}" for t in TABLES))

@@ -26,9 +26,9 @@ from silver.companies import company_key, load_aliases, resolve
 
 KEYS = {"Company": "normalized_name", "Buyer": "id", "Tender": "id", "Lot": "id", "Commune": "id", "Province": "id", "Region": "id",
         "Sector": "id", "Project": "id", "Article": "url", "Person": "normalized_name", "Feed": "url", "Source": "domain"}
-RELATIONS = {"ISSUED", "LOCATED_IN", "PART_OF", "WON", "HAS_TYPE", "PLANNED_AS", "BELONGS_TO", "PUBLISHED", "MENTIONS", "MENTIONS_PERSON"}
+RELATIONS = {"ISSUED", "LOCATED_IN", "PART_OF", "WON", "BID_ON", "HAS_TYPE", "PLANNED_AS", "BELONGS_TO", "PUBLISHED", "MENTIONS", "MENTIONS_PERSON"}
 PLACES = ("Commune", "Province", "Region")
-STAGES = ("planned", "open", "closed", "withdrawn", "result")
+STAGES = ("planned", "open", "closed", "withdrawn", "opened", "result")
 KINDS = {"company": ("Company",), "buyer": ("Buyer",), "place": PLACES, "type": ("Sector",), "project": ("Project",),
          "tender": ("Tender",)}
 
@@ -177,13 +177,15 @@ def _index() -> Index:
     entries: list[Entry] = []
 
     printed = defaultdict(set)      # names as printed on the notices, for wins without partners
-    for key, name in _rows("MATCH (c:Company)-[w:WON]->() WHERE w.joint_bid = false RETURN DISTINCT c.normalized_name, w.winner_printed"):
+    for key, name in _rows("MATCH (c:Company)-[w:WON|BID_ON]->() WHERE w.joint_bid = false "
+                           "RETURN DISTINCT c.normalized_name, coalesce(w.winner_printed, w.bidder_printed)"):
         if name:
             printed[key].add(name)
-    for key, name, tender_key, won in _rows("MATCH (c:Company) OPTIONAL MATCH (c)-[:WON]->(l:Lot) "
-                                            "RETURN c.normalized_name, c.name, c.tender_key, count(l)"):
+    for key, name, tender_key, won, bids in _rows("MATCH (c:Company) OPTIONAL MATCH (c)-[:WON]->(l:Lot) WITH c, count(l) AS won "
+                                                  "OPTIONAL MATCH (c)-[:BID_ON]->(b:Lot) "
+                                                  "RETURN c.normalized_name, c.name, c.tender_key, won, count(DISTINCT b)"):
         known = {name or key, *printed[key]}
-        entries.append(Entry("Company", key, name or key, f"{won} lots won", {normalize_name(n) for n in known},
+        entries.append(Entry("Company", key, name or key, f"{won} lots won" + (f", {bids} known bids" if bids else ""), {normalize_name(n) for n in known},
                              {company_key(n) for n in known} | ({tender_key} if tender_key else set())))
     for key, name, n in _rows("MATCH (b:Buyer) OPTIONAL MATCH (b)-[:ISSUED]->(t:Tender) RETURN b.id, b.name, count(t)"):
         entries.append(Entry("Buyer", key, name, f"{n} tenders", {normalize_name(name)}, {_squash(name)}))
@@ -301,6 +303,8 @@ _BELOW = "(t:Tender)-[:LOCATED_IN]->()-[:PART_OF*0..4]->(n)"
 VIEWS: dict[str, dict[str, tuple[str, str, str, str]]] = {
     "Company": {"wins": ("lots it won", "(n)-[:WON]->(l:Lot)", "l", "Lot"),
                 "partners": ("companies it won a lot with, jointly", "(n)-[:WON]->(:Lot)<-[:WON]-(c:Company)", "c", "Company"),
+                "bids": ("lots it bid on, in the bid openings collected so far", "(n)-[:BID_ON]->(l:Lot)", "l", "Lot"),
+                "rivals": ("companies that bid against it", "(n)-[x:BID_ON]->(:Lot)<-[y:BID_ON]-(c:Company)", "c", "Company"),
                 "articles": ("news naming it", "(n)<-[:MENTIONS]-(a:Article)", "a", "Article")},
     "Buyer": {"tenders": ("tenders it plans or published", "(n)-[:ISSUED]->(t:Tender)", "t", "Tender")},
     "Sector": {"tenders": ("tenders of this type", "(n)<-[:HAS_TYPE]-(t:Tender)", "t", "Tender")},
@@ -317,6 +321,7 @@ VIEWS: dict[str, dict[str, tuple[str, str, str, str]]] = {
                 "place": ("where; none = several places", "(n)-[:LOCATED_IN]->(p)", "p", ""),
                 "types": ("type of works", "(n)-[:HAS_TYPE]->(s:Sector)", "s", "Sector")},
     "Lot": {"winners": ("who won it", "(n)<-[:WON]-(c:Company)", "c", "Company"),
+            "bidders": ("companies that bid on it, when known", "(n)<-[:BID_ON]-(c:Company)", "c", "Company"),
             "tender": ("the tender it belongs to", "(n)-[:PART_OF]->(t:Tender)", "t", "Tender")},
     "Article": {"companies": ("companies it names", "(n)-[:MENTIONS]->(c:Company)", "c", "Company"),
                 "people": ("people in public roles it names", "(n)-[:MENTIONS_PERSON]->(p:Person)", "p", "Person")},
@@ -355,6 +360,8 @@ def _tender_lines(ids: list[str]) -> list[str]:
                 parts.append("dropped from the newer plan")
         elif p["stage"] == "result":
             parts.append(f"bids opened {p.get('opening_date') or '?'}, published {p.get('published_at') or '?'}")
+        elif p["stage"] == "opened":
+            parts.append(f"bids opened {p.get('opening_date') or '?'}, no result in our data")
         else:
             deadline = (p.get("deadline") or "")[:10]
             parts.append(f"deadline {deadline or 'unknown'}" + (" (passed)" if deadline and deadline < str(date.today()) else ""))
@@ -368,6 +375,8 @@ def _tender_lines(ids: list[str]) -> list[str]:
                          + (f", {missing} without amount" if missing and known else "") + (f", {single} read only once" if single else ""))
             names = list(dict.fromkeys(w for x in awarded for w in x[3]))
             parts.append("won by " + ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else ""))
+        elif chosen := [x for x in lots if x[0] == "chosen"]:
+            parts.append(f"{len(chosen)} lot(s) with a PROVISIONAL winner, see relation=\"lots\"")
         elif p.get("estimate_mad"):
             parts.append(f"estimate {_mad(p['estimate_mad'])}")
         parts += [f"buyer {_short(buyer, 100)}", f"source {source}"]
@@ -375,8 +384,29 @@ def _tender_lines(ids: list[str]) -> list[str]:
     return [details[i] for i in ids if i in details]
 
 
-def _lot_lines(ids: list[str]) -> list[str]:
-    details = {}
+def _bids(ids: list[str]) -> dict[str, list[dict]]:
+    """The bids on each lot, cheapest first; a joint bid is one bid."""
+    found: dict[str, dict] = defaultdict(dict)
+    for lot, no, name, key, status, price, tax, source in _rows(
+            """MATCH (l:Lot)<-[x:BID_ON]-(c:Company) WHERE l.id IN $ids
+               RETURN l.id, x.bid_no, c.name, c.normalized_name, x.status, x.price_mad, x.includes_tax, x.source ORDER BY x.bid_no, c.name""", ids=ids):
+        bid = found[lot].setdefault(no, {"names": [], "keys": set(), "status": status, "price": price, "tax": tax, "source": source})
+        bid["names"].append(name)
+        bid["keys"].add(key)
+    return {lot: sorted(bids.values(), key=lambda b: (b["price"] is None, b["price"] or 0)) for lot, bids in found.items()}
+
+
+_STATUS = {"chosen": "chosen, provisional", "not_chosen": "not chosen", "eliminated": "eliminated"}
+
+
+def _bid(b: dict) -> str:
+    tax = {True: "", False: " without tax"}.get(b["tax"], ", tax not stated")
+    return (_mad(b["price"]) + tax if b["price"] is not None else "no price") + f" ({_STATUS.get(b['status'], b['status'])})"
+
+
+def _lot_lines(ids: list[str], bidder: str | None = None) -> list[str]:
+    """`bidder`: show this company's own bid first."""
+    details, bids = {}, _bids(ids)
     for l, winners, confidence, t, buyer, source in _rows(
             """MATCH (l:Lot)-[r:PART_OF]->(t:Tender) WHERE l.id IN $ids OPTIONAL MATCH (b:Buyer)-[:ISSUED]->(t) WITH l, r, t, b
                OPTIONAL MATCH (l)<-[w:WON]-(c:Company)
@@ -385,12 +415,21 @@ def _lot_lines(ids: list[str]) -> list[str]:
         winners = [w for w in winners if w[1]]
         amount = _mad(p["amount_mad"]) if p.get("amount_mad") is not None else "no amount"
         parts = [_ref("Lot", p["id"]), p.get("outcome") or "?",
+                 "no result in our data" if tp.get("stage") == "opened" else
                  f"{amount} ({p.get('amount_status') or 'no status'}{', joint bid, amount for all winners together' if p.get('joint_bid') else ''})"]
+        received = bids.get(p["id"], [])
+        if own := [b for b in received if bidder in b["keys"]]:
+            parts.insert(1, "its bid: " + ", ".join(map(_bid, own)))
         if p.get("amount_min_mad") is not None:
             parts.append(f"minimum {_mad(p['amount_min_mad'])}")
         if winners:
             parts.append("won by " + ", ".join(f"{n} ({_ref('Company', k)})" for n, k in winners)
                          + (f", confidence {confidence}" if confidence else ""))
+        if p.get("bids_received") is not None:
+            shown = "; ".join(f"{' + '.join(b['names'])} {_bid(b)}" for b in received[:8])
+            parts.append(f"{p['bids_received']} bid(s) received" + (f": {shown}" if shown else "")
+                         + (f" and {len(received) - 8} more" if len(received) > 8 else "")
+                         + (f" [bids from {received[0]['source']}]" if received and received[0]["source"] != source else ""))
         parts += [f'"{_short(tp.get("title") or "no title", 160)}"', f"at {tp.get('place_name') or 'no place named'}",
                   f"bids opened {tp.get('opening_date') or '?'}", f"buyer {_short(buyer, 100)}", f"source {source}"]
         details[p["id"]] = " | ".join(parts)
@@ -401,6 +440,8 @@ def _from(label: str, pattern: str) -> str:
     # The WITH is needed: without it FalkorDB finds nothing when a path of variable length ends at a node matched just before.
     # The WHERE too: FalkorDB may walk the same relation there and back, making a company its own partner.
     itself = " WHERE c <> n" if "(c:Company)" in pattern and pattern.startswith("(n)-[:WON]") else ""
+    if "[y:BID_ON]" in pattern:         # partners of a joint bid share its number: not rivals
+        itself = " WHERE c <> n AND x.bid_no <> y.bid_no"
     return f"MATCH (n:{label} {{{KEYS[label]}: $key}}) WITH n MATCH {pattern}{itself}"
 
 
@@ -425,13 +466,13 @@ def _neighbours(label: str, view: tuple, key: str, stage: str | None, limit: int
     if target == "Lot":
         ids = _rows(f"{match} WITH DISTINCT {var} AS y MATCH (y)-[:PART_OF]->(x:Tender) RETURN y.id ORDER BY {_TENDER_ORDER}, y.lot_no {page}",
                     **args)
-        return _lot_lines([i for i, in ids])
+        return _lot_lines([i for i, in ids], key if label == "Company" and view is VIEWS["Company"]["bids"] else None)
     if target == "Article":
         rows = _rows(f"{match} WITH DISTINCT {var} AS x RETURN x.title, x.url, x.published_at ORDER BY coalesce(x.published_at, '') DESC {page}",
                      **args)
         return [f'"{_short(t or "no title", 160)}" | {(d or "no date")[:10]} | source {u}' for t, u, d in rows]
     rows = _rows(f"{match} WITH {var} AS x, count(*) AS times RETURN x, times ORDER BY times DESC, x.name {page}", **args)
-    many = " | {} times" if view is VIEWS["Company"]["partners"] else ""
+    many = " | {} times" if view in (VIEWS["Company"]["partners"], VIEWS["Company"]["rivals"]) else ""
     return [f"{_node_ref(x)} | {_short(x.properties.get('name') or '')}"
             + (f" | {x.properties['kind'].replace('_', ' ')}" if x.properties.get("kind") else "") + many.format(n) for x, n in rows]
 
@@ -445,6 +486,17 @@ def _company_sum(key: str) -> str | None:
         return None
     return (f"Won {lots} lots, bids opened {first} to {last}: {_mad(total)} over the {known} with an amount"
             + (f". {joint} were joint bids, counted here in full although shared" if joint else ""))
+
+
+def _bid_sum(key: str) -> str | None:
+    lots, chosen, eliminated, first, last = _rows(
+        """MATCH (:Company {normalized_name: $key})-[x:BID_ON]->(l:Lot) RETURN count(DISTINCT l),
+           toInteger(sum(CASE WHEN x.status = "chosen" THEN 1 ELSE 0 END)), toInteger(sum(CASE WHEN x.status = "eliminated" THEN 1 ELSE 0 END)),
+           min(x.event_date), max(x.event_date)""", key=key)[0]
+    if not lots:
+        return None
+    return (f"Bid on {lots} lots in the bid openings collected so far, {first} to {last}: chosen (provisionally) {chosen} times, eliminated {eliminated}. "
+            "Only a sample of openings is collected: never compute its success rate from wins and bids together")
 
 
 def _project_sum(key: str, budget: float | None) -> str:
@@ -469,7 +521,7 @@ def explore(ref: str, relation: str | None = None, stage: str | None = None, lim
         raise GraphSearchError(f"A {label} has these relations: {', '.join(views)}.")
     if stage and not any(v[3] == "Tender" for r, v in views.items() if relation in (None, r)):
         raise GraphSearchError(f"stage only filters tenders, and {'this relation' if relation else 'a ' + label} does not list any."
-                               + (" Every lot is from a result." if label in ("Company", "Lot") else ""))
+                               + (""))
     title = f"{_ref(label, key)} | {_short(node.properties.get('name') or node.properties.get('title') or '')}"
 
     if relation:
@@ -490,6 +542,8 @@ def explore(ref: str, relation: str | None = None, stage: str | None = None, lim
     head.append("Facts: " + _short("; ".join(f"{k} = {_value(v)}" for k, v in sorted(node.properties.items()) if k not in skip), 1500))
     if label == "Company" and (won := _company_sum(key)):
         head.append(won)
+    if label == "Company" and (bids := _bid_sum(key)):
+        head.append(bids)
     if label == "Project":
         head.append(_project_sum(key, node.properties.get("budget_mad")))
     lines = []
@@ -506,7 +560,7 @@ def explore(ref: str, relation: str | None = None, stage: str | None = None, lim
 
 # --- how two nodes are linked ---------------------------------------------------------
 
-_PATH_RELATIONS = ["WON", "PART_OF", "ISSUED", "PLANNED_AS", "BELONGS_TO", "MENTIONS"]
+_PATH_RELATIONS = ["WON", "BID_ON", "PART_OF", "ISSUED", "PLANNED_AS", "BELONGS_TO", "MENTIONS"]
 _THROUGH = {"places": "LOCATED_IN", "types": "HAS_TYPE"}
 _PLAIN = ("Lot", "Tender")      # steps on the way; what matters is the buyer, company or place in between
 
@@ -525,7 +579,7 @@ def find_connections(a: str, b: str, through: list[str] | None = None, max_hops:
     rows = _rows(f"""MATCH (a:{la} {{{KEYS[la]}: $a}}), (b:{lb} {{{KEYS[lb]}: $b}}) WITH a, b
                      MATCH p = allShortestPaths((a)-[:{'|'.join(relations)}*..{int(max_hops)}]-(b))
                      RETURN [n IN nodes(p) | [labels(n)[0], coalesce(n.normalized_name, n.id, n.url), coalesce(n.name, n.title, n.id)]],
-                            [r IN relationships(p) | type(r)], [r IN relationships(p) | r.source] LIMIT {MAX_PATHS}""", a=ka, b=kb)
+                            [r IN relationships(p) | type(r)], [r IN relationships(p) | r.source], [r IN relationships(p) | [r.won, r.bid_no]] LIMIT {MAX_PATHS}""", a=ka, b=kb)
     names = f"{_ref(la, ka)} ({_short(na.properties.get('name') or '', 80)}) and {_ref(lb, kb)} ({_short(nb.properties.get('name') or '', 80)})"
     left_out = [t for t in _THROUGH if t not in use]
     if not rows:
@@ -533,7 +587,12 @@ def find_connections(a: str, b: str, through: list[str] | None = None, max_hops:
         return _answer([f"No link of at most {max_hops} steps between {names}.{hint}"], [], 0)
 
     groups: dict[tuple, list] = defaultdict(list)
-    for nodes, kinds, sources in rows:
+    for nodes, kinds, sources, bids in rows:
+        if any(k == "BID_ON" and b[0] for k, b in zip(kinds, bids)):
+            continue                    # the winner's own bid: the same path is there through WON
+        for i, node in enumerate(nodes[1:-1]):
+            if node[0] == "Lot" and kinds[i] == kinds[i + 1] == "BID_ON":
+                kinds[i] = "BID_ON (same joint bid)" if bids[i][1] == bids[i + 1][1] else "BID_ON (against each other)"
         via = tuple(n[1] if n[0] not in _PLAIN else "" for n in nodes[1:-1])
         groups[tuple(n[0] for n in nodes), tuple(kinds), via].append((nodes, sources))
     lines = []
