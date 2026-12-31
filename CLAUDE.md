@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Keep the journal.** After an important decision, a new prompt/OCR/matching version or a gate measurement, add an entry to `docs/journal/` (rules in its README) and update `tender-extraction-metrics.md`.
 
-**Keep the data dictionary.** `docs/data-dictionary.md` describes every table, column, JSON field, seed file and graph element. Any change that adds, removes or changes the meaning of one updates it in the same commit; read it before querying the data.
+**Keep the data dictionary.** `docs/data-dictionary.md` describes every table, column, JSON field, seed file and graph element. Any change that adds, removes or changes the meaning of one updates it in the same commit; read it before querying the data. `docs/data-overview.md` is the one-page version (where data lives, how silver tables join); update it when a table is added, renamed or removed.
 
 Goal: a knowledge graph of where money moves in Morocco (tenders, projects, news, census), linked by company and commune, queried by an AI agent through a local read-only MCP server. The first version covers construction in Casablanca-Settat. Stock-price prediction is out of scope; the repo's earlier BVC/stock code has been removed.
 
@@ -37,6 +37,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 ├── docs/PRD.md                # product requirements: scope, rules, milestones
 ├── docs/benchmark/questions.md  # the 30 business questions for PRD milestones 1 and 7, with the data each needs
 ├── docs/backlog/              # deferred fixes and open questions, one file per item
+├── docs/data-overview.md      # one page: the layers, the silver tables and how they join, the traps
 ├── docs/data-dictionary.md    # catalog: every table, field, seed file and graph element, kept current
 ├── docs/journal/              # decisions, changes and measured results, one file per entry + metrics per version
 ├── Pipelines/                 # uv-managed Python project (3.12)

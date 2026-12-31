@@ -1,5 +1,7 @@
 # Data dictionary
 
+For a one-page view of how the data is stored, see [data-overview.md](data-overview.md).
+
 What every stored table, field, file and graph element means, where it comes from and how to read it.
 **Update this file in the same change** that adds, removes or changes the meaning of any of them (rule in
 `CLAUDE.md`). `Pipelines/db/schema.sql` and the loaders are the source of truth for types; if they disagree with
