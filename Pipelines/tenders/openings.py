@@ -1,12 +1,13 @@
 """
 Extracts of bid-opening minutes (extraits de PV) for works in Casablanca-Settat, stored raw in PostgreSQL. An extract usually
 lists every bidder, their prices, who was eliminated and who the committee chose. That choice is provisional: the final award is
-the result notice (tenders/pipeline.py), which is why the extracts have tables of their own and nothing reads them yet.
+the result notice (tenders/pipeline.py), which is why the extracts have tables of their own.
 
 Pace: one request at a time, delay_seconds under openings: in config/tenders.yaml. On 2026-12-30 the portal dropped every connection
 after about 160 requests, four at a time; the same day a run with 3 s between requests kept stalling, and one with 10 s was
 dropped after 33 extracts, then after 1 or 2: ask for small batches (--limit). When the portal refuses or drops
-us, the run waits PAUSE_MINUTES and goes on; after MAX_PAUSES waits without RECOVERED extracts stored since the last one, it stops.
+us, the run waits and goes on, twice as long each time (WAITS); RECOVERED extracts stored since the last wait bring it back to the first one.
+Refused again after the longest wait, it stops.
 
 Resumable: each extract is stored as it arrives, page of the list by page. Stored ones are skipped, failed ones are tried again by the
 next run.
@@ -35,9 +36,8 @@ from tenders.parser import ListCard, detail_title, parse_detail, parse_list_page
 from tenders.pipeline import CONFIG_FILE, _classify
 from tenders.portal import Portal, PortalBlocked
 
-PAUSE_MINUTES = 30      # after the portal refused or dropped us
-MAX_PAUSES = 3          # then the run stops
-RECOVERED = 100         # extracts stored since the last pause before the count of pauses starts again
+WAITS = (2, 4, 8, 16, 32)   # minutes, after each refusal or drop in a row; then the run stops
+RECOVERED = 10              # extracts stored since the last wait before the waits start again from the shortest
 REFUSED = (PortalBlocked, requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError)
 
 
@@ -105,11 +105,11 @@ def collect(limit: int, only_new: bool) -> None:
                 if counts["since_pause"] >= RECOVERED:
                     pauses = 0
                 counts["since_pause"] = 0
-                if not _refused(e) or pauses == MAX_PAUSES:
+                if not _refused(e) or pauses == len(WAITS):
                     raise SystemExit(f"[STOP] after {pauses} pauses, {counts['stored']} extracts stored by this run: {str(e)[:200]}")
-                pauses += 1
-                print(f"  [PAUSE] {time.strftime('%H:%M')}, {PAUSE_MINUTES} minutes, {counts['stored']} stored so far: {str(e)[:150]}", flush=True)
-            time.sleep(PAUSE_MINUTES * 60)          # then from the top of the list: the search does not survive a drop
+                wait, pauses = WAITS[pauses], pauses + 1
+                print(f"  [PAUSE] {time.strftime('%H:%M')}, {wait} minutes, {counts['stored']} stored so far: {str(e)[:150]}", flush=True)
+            time.sleep(wait * 60)          # then from the top of the list: the search does not survive a drop
     print(f"Done. {counts['stored']} extracts and {counts['files']} files stored; {counts['failed']} failed and will be retried by the next run.")
 
 

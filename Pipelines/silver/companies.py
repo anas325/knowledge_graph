@@ -56,6 +56,7 @@ _ADDRESS = re.compile(r"\s*\((?=[^()]*n\s*°)[^()]*\)", re.I)      # "(N°244 Q.
 _GROUP = re.compile(r"\bgroupem\s?ents?\b", re.I)
 _GROUP_LEAD = re.compile(r"\b(?:le\s+)?groupem\s?ents?\b(?:\s+(?:conjoint|solidaire|momentan[eé]))*"
                          r"(?:\s+(?:de\s+|des\s+)?(?:soci[eé]t[eé]s|st[eé]s|entreprises))?\s*[:\-]?\s*", re.I)
+_GROUP_SHORT = re.compile(r"^\W*(?:grpt?|gpt)\b[\s.:]*(?=\w)", re.I)      # "GRP : CAMPEZO/SMP"
 _LEAD_FIRM = re.compile(r"^.*\bmandataire\s+(?:du|d['’]un)\s+(?=groupem)", re.I)
 _ROLE = re.compile(r"\((?:[^()]*(?:chef de fil|mandataire)[^()]*)\)", re.I)
 # Unambiguous borders: "... ET STE ..." and "... SARL ET ...".
@@ -71,7 +72,7 @@ _CONTINUES = re.compile(r"(?:d['’e]|des?|du|fournitures?|services?|travaux|am[
 
 def split_winner(printed: str) -> tuple[list[str], bool]:
     """(members, is_group). One member with is_group = a joint bid whose members could not be told apart."""
-    s = _ADDRESS.sub("", _ROLE.sub(" ", printed))
+    s = _GROUP_SHORT.sub("Groupement ", _ADDRESS.sub("", _ROLE.sub(" ", printed)))
     s = _LEAD_FIRM.sub("", s)
     named = bool(_GROUP.search(s))
     body = " ".join(re.sub(r"[«»\"“”]", " ", _GROUP_LEAD.sub(" ", s)).split()).strip(" :;,-—")

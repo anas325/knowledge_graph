@@ -177,6 +177,7 @@ def _same(a: str, b: str) -> bool:
 _NO_BIDS = re.compile(r"(?:plis?|offres?|electronique|concurrents?|pmmp|publics|soumissionnaires?)\W+(?:\w\W+)?neant|aucune? (?:offre|pli|depot)|n e a n t")
 _TAX_WORDS = {"TTC": re.compile(r"\bt\W?[ti]\W?c\b|toutes taxes|tva comprise|احتساب", re.I),
               "HT": re.compile(r"\bh\W?t\b|\bhtva\b|hors tax|hors tva", re.I)}
+_FOREIGN = re.compile(r"(?:\ben|\d)\s*(?:eur|euros?|usd|dollars?)\b", re.I)       # "montant en EUR HT", "239 528,00 euros"
 _DATE = re.compile(r"\b\d{1,2} ?[./-] ?\d{1,2} ?[./-]+ ?\d{4}\b|\b\d{4}[./-]\d{1,2}[./-]\d{1,2}\b")
 
 
@@ -238,6 +239,8 @@ def checked(result: dict, text: str) -> dict:
                 problems.append(f"the winner's price differs from the table of prices: {bid['price_as_winner']} {_price(bid)}")
             elif amount_readings_agree(_price(bid), text) is False:
                 problems.append(f"price of the chosen bidder in only one of the two readings: {_price(bid)}")
+        if _FOREIGN.search(text) and any(_price(b) for b in lot["bids"]):
+            problems.append("prices not in dirhams")
         if lot["outcome"] == "unclear":
             problems.append("outcome not given")
         if not lot["bids"] and not _NO_BIDS.search(normalize_name(text)):

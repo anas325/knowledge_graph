@@ -116,7 +116,7 @@ async def bids(call, sql) -> None:
     text = (await call("find_connections", a=ref, b=other))[0]
     check(f"{ref} and {other} are linked by bids against each other", "against each other" in text or "-WON-" in text, text)
     key, count, prices = sql(f"""SELECT x.id, l.bids, array_agg(b.price_mad) FROM ({lot}) x JOIN silver.opening_lots l USING (opening_id, lot_no)
-                                 JOIN silver.bids b USING (opening_id, lot_no) WHERE l.bids BETWEEN 3 AND 8 GROUP BY 1, 2 HAVING bool_and(b.price_mad > 0) ORDER BY 1 LIMIT 1""")[0]
+                                 JOIN silver.bids b USING (opening_id, lot_no) WHERE l.bids BETWEEN 3 AND 8 GROUP BY 1, 2 HAVING bool_and(b.price_mad IS NOT NULL) ORDER BY 1 LIMIT 1""")[0]
     text = (await call("explore", ref=f"Lot:{key}"))[0]
     check(f"{key}: {count} bids with their prices", f"{count} bid(s) received" in text and all(f"{p:,.0f} MAD" in text for p in prices), text)
     key = sql("SELECT opening_id FROM silver.openings JOIN silver.opening_lots USING (opening_id) WHERE tender_id IS NULL AND notice_id IS NULL AND outcome = 'chosen' ORDER BY 1 LIMIT 1")[0][0]
