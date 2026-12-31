@@ -578,6 +578,7 @@ One row per plan on the portal's list, **for the whole country**.
 
 The portal lists one file per buyer and year. That file can be an amendment holding only the changed lines, so a
 stored plan is **not necessarily the buyer's full plan**. A changed plan gets a new `plan_id` and the old one leaves the list; both stay here.
+Each run lists last year (from 2026 on), this year and next year, as far as the portal offers them.
 
 ### tender_plans_seen
 
@@ -770,15 +771,16 @@ Links between a notice and a planned contract decided by reading both texts.
 
 ### seed/project_link_decisions.csv
 
-Whether a tender belongs to a project, decided by reading. A wrong project, tender or decision stops the build. A line here takes the tender
+Whether a tender belongs to a project, decided by reading. Every award and open notice of 20M MAD or more gets a project or `none`; those without either are
+listed by `silver.build --review` and `seed.projects --review`. A wrong project, tender or decision stops the build. A line here takes the tender
 off the review list (loose words and misspellings; `seed.projects --review`, or the monitor's `/review` page) for that project. The buttons of
 `/review` write lines here; links change at the next `silver.build`.
 
 | Column | Meaning |
 | --- | --- |
 | `kind`, `item_key` | As in `silver.project_links` |
-| `project_id` | -> `seed/projects.csv` |
-| `decision` | `same` links them, and replaces what the rules say for this tender; `different` rules the project out |
+| `project_id` | -> `seed/projects.csv`; empty with `none` |
+| `decision` | `same` links them, and replaces what the rules say for this tender; `different` rules the project out; `none`: it belongs to no project of the list, so no rule links it (if a project added later is named in its title, the review list says so) |
 | `note` | Why; `decided on the review page` when nothing was typed there |
 
 ### seed/project_link_suggestions.csv

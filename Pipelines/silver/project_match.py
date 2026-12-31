@@ -2,7 +2,8 @@
 
 The projects are those of seed/projects.csv, entered by hand. No LLM ever links a tender. Evidence, strongest first:
 
-1. A decision taken by a person, in seed/project_link_decisions.csv ("same" links, "different" rules the project out).
+1. A decision taken by a person, in seed/project_link_decisions.csv ("same" links, "different" rules the project out, "none"
+   with an empty project_id says that the tender belongs to no project of the list).
 2. The words of the title: `match` and `exclude` are regular expressions on project_key(title).
 3. A clear plan link: when only one of the notice and its planned contract names a project, the other takes it (likely).
 4. The project column of the buyer's plan, when the line itself names no project (likely): a plan can repeat a project's
@@ -13,6 +14,8 @@ its parts, so nothing is counted twice. A title naming projects that have nothin
 the review list. So does a title without a link that has the loose words of a project (`near`), or a misspelling of its
 rare words. It stays there until seed/project_link_decisions.csv says "same" or "different". The answers of an LLM
 (tenders/project_judge.py) can feed the list too, but are switched off (JUDGE_ON_LIST): most were wrong.
+
+Every award and open notice of BIG MAD or more gets an answer: a project, or "none". Those without one are listed too.
 """
 
 import csv
@@ -36,6 +39,7 @@ _SAME = [(r"\broute regionale(?: cotiere)?(?: rr)?(?= ?\d| rr)", "rr"), (r"\brou
 TO_DECIDE = "tenders near a project, to decide"      # heading of the review list
 JUDGE_PROMPT = "project-judge-v1"      # version of the prompt in tenders/project_judge.py whose answers are read
 JUDGE_ON_LIST = False  # its "same" answers on the review list; off since 2026-12-30: 62-80% were wrong on fresh titles
+BIG = 20_000_000
 RARE = 25               # a word in more titles than this says nothing about a project
 LLM_SAYS = "an LLM thinks so, quoting "
 ALIKE = 0.85            # likeness of two spellings of a rare word
@@ -113,13 +117,18 @@ def _decisions(ids: set[str], items: set[tuple[str, str]]) -> dict[tuple[str, st
     with DECISIONS.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             item = (r["kind"], r["item_key"])
-            if r["decision"] not in ("same", "different"):
+            if r["decision"] not in ("same", "different", "none"):
                 raise ValueError(f"project_link_decisions.csv: unknown decision {r['decision']!r} for {r['item_key']}")
-            if r["project_id"] not in ids:
+            if (r["decision"] == "none") != (not r["project_id"]):
+                raise ValueError(f"project_link_decisions.csv: only 'none' goes without a project: {r['item_key']}")
+            if r["project_id"] and r["project_id"] not in ids:
                 raise ValueError(f"project_link_decisions.csv: unknown project {r['project_id']!r} for {r['item_key']}")
             if item not in items:
                 raise ValueError(f"project_link_decisions.csv: no {r['kind']} {r['item_key']} in silver")
             out[item][r["project_id"]] = r["decision"]
+    for item, c in out.items():
+        if "none" in c.values() and "same" in c.values():
+            raise ValueError(f"project_link_decisions.csv: {item[1]} is marked both none and same")
     return out
 
 
@@ -135,7 +144,7 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
     column = {("planned", p[0]): p[4] for p in lines if p[4]}
     buyer = {("award", t[0]): t[1] for t in tenders} | {("open", o[0]): o[1] for o in open_notices} | {("planned", p[0]): p[2] for p in lines}
     decided = _decisions(m.ids, set(title))
-    refused = {item: {p for p, d in c.items() if d == "different"} for item, c in decided.items()}
+    refused = {item: m.ids if "" in c else {p for p, d in c.items() if d == "different"} for item, c in decided.items()}
     show = lambda item: f"{item[0]} {item[1]} {' // '.join(filter(None, (column.get(item), title[item])))[:150]}"  # noqa: E731
 
     links: dict[tuple[str, str], dict[str, tuple]] = {}
@@ -154,6 +163,10 @@ def link_rows(projects: list[dict], tenders: list[tuple], open_notices: list[tup
     for item, text in title.items():
         if same := {p: "decision" for p, d in decided.get(item, {}).items() if d == "same"}:
             links[item] = {p: ("clear", "read by hand", w) for p, w in m.precise(same).items()}
+        elif "" in decided.get(item, {}):
+            # a project added after the decision, unless it was ruled out by name
+            if found := m.named(text).keys() - decided[item].keys():
+                review["marked none, but the title names a project"].append(f"{show(item)}\n      ? {', '.join(found)}")
         else:
             add(item, m.named(text), "clear", "title")
 
@@ -228,6 +241,22 @@ def _misspelled(title: dict, projects: list[dict], links: dict, refused: dict, s
             review[TO_DECIDE].append(ToDecide(*item, dict(found), f"{show(item)}\n      ? " + ", ".join(f"{pid} ({w})" for pid, w in found)))
 
 
+def _big_without_project(tenders: list[tuple], lots: list[tuple], open_notices: list[tuple], links: list[tuple], review: dict[str, list]) -> None:
+    """Awards and open notices of BIG MAD or more with neither a project nor the decision "none", largest first."""
+    amount = Counter()
+    for lot in lots:
+        amount["award", lot[0]] += lot[4] or 0
+    title = {("award", t[0]): t[3] for t in tenders}
+    for o in open_notices:
+        if not o[16]:                           # with a result, the award is the one to decide
+            title["open", o[0]], amount["open", o[0]] = o[3], o[9] or 0
+    with DECISIONS.open(encoding="utf-8") as f:
+        settled = {(r["kind"], r["item_key"]) for r in csv.DictReader(f) if r["decision"] == "none"} | {link[:2] for link in links}
+    review["20M MAD or more without a project"] += [
+        f"{kind} {key} {amount[kind, key] / 1_000_000:,.1f} M MAD  {title[kind, key][:150]}"
+        for kind, key in sorted(title, key=lambda i: -amount[i]) if amount[kind, key] >= BIG and (kind, key) not in settled]
+
+
 def match_rows(out: dict[str, list], review: dict[str, list], judged: dict[tuple[str, str], dict[str, tuple]]) -> None:
     projects = read_projects()
     # parents first, for the foreign key
@@ -237,6 +266,7 @@ def match_rows(out: dict[str, list], review: dict[str, list], judged: dict[tuple
                         p["checked_on"], p["note"] or None) for p in order]
     out["project_links"] = link_rows(projects, out["tenders"], out["open_notices"], out["planned_contracts"], out["plan_checks"],
                                      out["plan_links"], review, judged)
+    _big_without_project(out["tenders"], out["lots"], out["open_notices"], out["project_links"], review)
 
 
 def judgements(conn) -> dict[tuple[str, str], dict[str, tuple]]:
@@ -255,7 +285,9 @@ def stored_rows(conn, review: dict[str, list], unlinked: dict[tuple[str, str], s
     """The links that today's CSVs give on the stored silver tables, without a rebuild."""
     rows = [conn.execute(f"SELECT * FROM silver.{t}").fetchall()
             for t in ("tenders", "open_notices", "planned_contracts", "plan_checks", "plan_links")]
-    return link_rows(read_projects(), *rows, review, judgements(conn), unlinked)
+    links = link_rows(read_projects(), *rows, review, judgements(conn), unlinked)
+    _big_without_project(rows[0], conn.execute("SELECT * FROM silver.lots").fetchall(), rows[1], links, review)
+    return links
 
 
 # --- report --------------------------------------------------------------------------------

@@ -32,8 +32,8 @@ before building anything. Add a source only if it helps answer one of the 30 bus
 
 ## Done
 
-- **Major projects, entered by hand:** 51 projects in `Pipelines/seed/projects.csv`, linked to their tenders in silver and the graph.
-  Big tenders outside the list are in `big-tenders-without-project.md`.
+- **Major projects, entered by hand:** 76 projects in `Pipelines/seed/projects.csv`, linked to their tenders in silver and the graph.
+  Titles still to settle are in `big-tenders-without-project.md`.
 - **Tender portal, open notices and buyers' plans:** collected by `tenders/upcoming.py`. Plans from before 2026 are in
   `older-plans.md`.
 - **Tender portal, older results:** every result on display is stored, December 2022 to December 2026 (1,485 notices on

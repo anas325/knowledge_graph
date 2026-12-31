@@ -33,6 +33,7 @@ measured, or an approach is tried and dropped. Small fixes stay in the commit me
 | Date | Entry |
 | --- | --- |
 | updated | [Tender extraction: metrics per version](tender-extraction-metrics.md) |
+| 2026-12-31 | [Every big tender has a project or none](2026-12-31-big-tenders-projects.md) |
 | 2026-12-31 | [30 more bid openings, and shorter waits after a drop](2026-12-31-openings-backoff.md) |
 | 2026-12-31 | [Bids in the graph](2026-12-31-bids-in-graph.md) |
 | 2026-12-31 | [Bid openings in silver](2026-12-31-bid-openings-in-silver.md) |

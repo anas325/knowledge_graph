@@ -30,6 +30,7 @@ UNSEEN = [READINGS.with_name(n) for n in ("2026-12-28-project-links-unseen-readi
                                                "2026-12-29-project-review-list-readings.csv", "2026-12-29-project-retest-batch4-readings.csv",
                                                "2026-12-30-project-judge-prompt-v2-readings.csv")]
 MIN_RIGHT, MIN_FOUND = 0.98, 0.95       # the gate
+LABELLED = "2026-12-28"                 # the labels know only the projects listed by then: later ones are left out of the comparison
 
 
 def problems(projects: list[dict]) -> list[str]:
@@ -68,7 +69,8 @@ def compare(rows: list[tuple]) -> bool:
     with READINGS.open(encoding="utf-8") as f:
         labels = list(csv.DictReader(f))
     got = defaultdict(dict)
-    for kind, key, pid, outcome, how, _ in rows:
+    later = {p["project_id"] for p in read_projects() if p["checked_on"] > LABELLED}
+    for kind, key, pid, outcome, how, _ in (r for r in rows if r[2] not in later):
         got[kind, key][pid] = f"{outcome}, {how}"
     tally, errors = defaultdict(Counter), []
     for r in labels:
@@ -97,7 +99,7 @@ def compare(rows: list[tuple]) -> bool:
 
 def compare_unseen() -> None:
     """The title words alone on titles outside silver: linked, only put on the review list, or lost."""
-    m = Matcher(read_projects())
+    m = Matcher([p for p in read_projects() if p["checked_on"] <= LABELLED])
     for path in UNSEEN:
         t, lost = Counter(), []
         with path.open(encoding="utf-8") as f:

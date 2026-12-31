@@ -90,7 +90,7 @@ Keep the architecture minimal: FalkorDB for the graph, PostgreSQL for raw data, 
 │   │   ├── sectors.csv        # the nine types of works
 │   │   ├── projects.csv       # major projects entered by hand, with the title words that link their tenders (match) or only send them to review (near); part_of = project inside a project
 │   │   ├── projects.py        # checks projects.csv and counts the tenders of each project; --titles lists them, --check compares with the hand labels, --review lists tenders to decide
-│   │   ├── project_link_decisions.csv  # tender and project decided to be the same or different
+│   │   ├── project_link_decisions.csv  # tender and project decided to be the same or different, or a big tender with no project (none)
 │   │   ├── project_link_suggestions.csv  # Claude's suggestions for the review list, shown on /review; never link anything
 │   │   ├── award_corrections.csv  # amounts and winners read by eye on the scans; override the extraction in silver
 │   │   ├── company_aliases.csv  # company names decided to be the same or different
