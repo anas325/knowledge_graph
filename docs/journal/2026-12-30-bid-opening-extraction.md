@@ -59,5 +59,21 @@ Labels: [first](2026-12-30-bid-opening-readings-2.csv), [second](2026-12-30-bid-
 mostly for real doubts: misread names, a price seen in only one reading, prices given in two parts, a company neither priced nor listed as eliminated. None of the
 47 lots read by eye passes with an error.
 
-**Limits.** 44 extracts read by eye, and only a few with several lots: that case is hardly tested. The labels are Claude's readings, not checked by a second person. All the
+**Extracts of the 10-second trial (read by the model 30 and 31 December).** 36 new ones, same `opening-v7`, no change of code or prompt since the second sample.
+12 of them were read by eye before seeing any answer ([labels](2026-12-30-bid-opening-readings-4.csv)); one has 32 bidders.
+
+| | Third sample |
+| --- | --- |
+| Bidders found; invented | 57/57; 2 |
+| Prices right; statuses right; outcomes right | 47/48; 57/57; 12/12 |
+| Lots fully right | 9/12 |
+| Lots that pass every check | 7/12 |
+| Lots that pass but are wrong | **0** |
+
+The three lots with an error are all flagged: a joint line "KINAPRO - EEZ EQUIPEMENTS" taken for a third bidder, "PROCIVIL SARL" misread as "PROCIVIE SARE" in one
+list, and one price of the 32 not copied. The other two flagged lots are right. 32 of the 57 bidders come from one extract, so the bidder figures lean on it.
+All 36: 37 lots, 138 bids, 94 with a price; 25 lots (68%) pass, 11 extracts flagged. **All 157 with a file: 172 lots, 652 bids, 520 with a price; 124 lots (72%) pass**, 40
+extracts flagged. None of the 59 lots read by eye passes with an error in v7; that is few lots, so rare errors can remain.
+
+**Limits.** 56 extracts read by eye, and only a few with several lots: that case is hardly tested. The labels are Claude's readings, not checked by a second person. All the
 extracts stored so far are recent; older layouts may differ. Reading all 4,474 takes one request each, about 5 days of the free limit.

@@ -6,14 +6,15 @@ the text and lists the problems found; a lot is usable only when its list of pro
 The committee's choice is provisional: the final award is the result notice (tenders/extract.py). Bidders' addresses and
 people's names are left out on purpose.
 
-Results go to tender_opening_extractions (append-only, one row per extract, model and prompt version). Nothing reads them yet.
+Results go to tender_opening_extractions (append-only, one row per extract, model and prompt version). silver/openings.py
+keeps the lots that pass every check.
 
 Usage:
     cd Pipelines
     uv run python -m tenders.ocr --openings                      # first: the text of the files
     uv run python -m tenders.openings_extract                    # extracts not read yet; --limit N, --only org/ref ...
     uv run python -m tenders.openings_extract --report           # how many lots pass the checks
-    uv run python -m tenders.openings_extract --check [CSV]      # against extracts read by eye (docs/journal, three CSVs)
+    uv run python -m tenders.openings_extract --check [CSV]      # against extracts read by eye (docs/journal, four CSVs)
 """
 
 import argparse

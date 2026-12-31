@@ -24,6 +24,7 @@ would go stale. Prompt versions and their measured quality are in `docs/journal/
 | [Award facts](#tender_extractions) | `tender_extractions` | LLM reading of that text | `tenders.extract` | derived |
 | [Clean awards](#silver-clean-awards) | `silver.*` (7 tables) | Award results, their text and facts, plus the correction files | `silver.build` | silver |
 | [Clean open notices and plans](#silver-open-notices-and-plans) | `silver.*` (6 tables) | Open notices, planned contracts, plus the correction files | `silver.build` | silver |
+| [Clean bid openings](#silver-bid-openings) | `silver.*` (4 tables) | Bid-opening extracts and what the LLM read in them | `silver.build` | silver |
 | [Types of works](#silverwork_types) | `silver.work_types` | Words of the titles in the clean tables | `silver.build` | silver |
 | [Projects and their tenders](#silverprojects-silverproject_links) | `silver.projects`, `silver.project_links` | `seed/projects.csv`, titles and plan links, plus the decisions file | `silver.build` | silver |
 | [Bid openings](#tender_openings_raw) | `tender_openings_raw`, `tender_opening_files_raw` | Tender portal, extracts of bid-opening minutes | `tenders.openings` | raw |
@@ -184,7 +185,7 @@ Text of those files, one row per page and engine, with the columns of `tender_do
 
 ### tender_opening_extractions
 
-What the LLM read in an extract, one row per extract, model and prompt version. Measured on 44 extracts read by eye; not in silver or the graph.
+What the LLM read in an extract, one row per extract, model and prompt version. Measured on 56 extracts read by eye. Use [the silver tables](#silver-bid-openings), which keep only the lots that pass every check; not in the graph.
 Key: `org_acronyme`, `ref_consultation`, `model`, `prompt_version`; `created_at`. Fields of `result`:
 
 | Field | Meaning |
@@ -324,16 +325,18 @@ One row per winner of a lot; several for a joint bid.
 
 ### silver.companies, silver.company_names
 
+Winners of awards and, since 31 December 2026, bidders in bid openings: a row here is not proof of an award, use `lot_winners`.
+
 | Column | Meaning |
 | --- | --- |
-| `company_id` | The name in lower case without legal form, "Société"/"Sté", a trailing town or short name in brackets, spaces and marks. It changes when an alias is approved, so do not store it elsewhere |
+| `company_id` | The name in lower case without legal form, "Société"/"Sté", "L'" before "Etablissement", a trailing town or short name in brackets, spaces and marks. It changes when an alias is approved, so do not store it elsewhere |
 | `companies.name` | Most frequent spelling |
 | `companies.status` | `candidate`: not yet matched to a verified company |
 | `company_names.name`, `how` | Each spelling seen, and why it belongs to the company: `same_key` or `approved_alias` |
 
 ### silver.buyers
 
-Shared by awards, open notices and plans.
+Shared by awards, open notices, plans and bid openings.
 
 | Column | Meaning |
 | --- | --- |
@@ -473,6 +476,49 @@ tender on the review list; it is never a link. A planned contract repeated in se
 | `answer` | `same`, `different` or `unsure` (stored, not listed) |
 | `quote` | Words of the title given as evidence; not checked, may be empty |
 | `created_at` | When it was asked |
+
+## Silver: bid openings
+
+Written by `silver.build` (`silver/openings.py`) from the extracts of bid-opening minutes: who bid, at what price, and the committee's choice.
+**The choice is provisional**: the award is in `silver.lots`. Only lots that pass every check are kept, from the extracts collected so far, so these tables are a sample.
+
+### silver.openings
+
+One row per opening; the same file put online twice by a buyer counts once.
+
+| Column | Meaning |
+| --- | --- |
+| `opening_id` | `org_acronyme:ref_consultation` of the extract. Not the number of the tender or of its result |
+| `buyer_id`, `reference`, `title`, `procedure` | As in `silver.tenders` |
+| `opening_date` | Date the bids were opened; empty when not found in the text |
+| `published_at` | Date the extract was put online |
+| `place_code`, `place_name`, `place_level`, `place_how`, `place_printed` | As in `silver.open_notices`: from the title, buyer and portal |
+| `tender_id` | -> `silver.tenders`, its result: same buyer, reference and title. Empty when we do not hold it |
+| `notice_id` | -> `silver.open_notices`, its call for bids, matched the same way |
+| `lots_left_out` | Lots read that failed a check and are not in the tables below |
+
+### silver.opening_lots
+
+| Column | Meaning |
+| --- | --- |
+| `opening_id`, `lot_no`, `lot_label` | Position in the extract (not the `lot_no` of `silver.lots`), and the number as printed |
+| `outcome` | `chosen` (provisional), `unsuccessful`, `cancelled` |
+| `includes_tax` | Whether the prices include tax; empty when the text does not say |
+| `estimate_mad`, `reference_price_mad` | The buyer's estimate and the reference price, only when printed |
+| `bids` | Number of bids |
+
+### silver.bids, silver.bid_companies
+
+`bids` has one row per bid; a joint bid is one row, and its members are in `bid_companies`. Do not add prices over `bid_companies`.
+
+| Column | Meaning |
+| --- | --- |
+| `opening_id`, `lot_no`, `bid_no` | The bid; `bid_no` is only a position |
+| `bids.bidder` | As read |
+| `bids.status` | `chosen` (provisional), `eliminated`, `not_chosen` |
+| `bids.price_offered`, `price_checked`, `price_mad` | Price offered, price after the committee's check when printed, and the one to use |
+| `bids.is_group`, `group_size` | As in `silver.lot_winners` |
+| `bid_companies.member_no`, `company_id`, `name` | Each member -> `silver.companies` |
 
 ## PostgreSQL: what is coming next
 

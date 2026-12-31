@@ -17,7 +17,12 @@ the gaps match the collector's 10-minute wait after a refusal.
 
 Now 10 seconds between requests, and no silent retry of a dropped connection (the portal client made three attempts before reporting one). After a refusal
 the run waits 30 minutes; it stops after three waits, unless 100 extracts came in since the last one. Extracts are stored page by page of the list, instead
-of after listing all 90 pages. Checked with a fake portal only: whether 10 seconds is slow enough is not known yet.
+of after listing all 90 pages.
+
+**Trial at 10 seconds (same day, 15:54 to 17:50 UTC): not slow enough.** 36 extracts stored of the 100 asked for; 158 in all. The portal dropped the first
+request, two hours after the last run. After 30 minutes it let 33 extracts through in 20 minutes (one every 32 seconds), then dropped us. After each of the
+next two waits of 30 minutes it let one or two through and dropped us again; the run stopped by itself, as designed. The limit looks like a quota over a longer time
+rather than a pace, but we were already refused earlier that day, so a rested start may do better: not tested. A full collection in one go is not realistic.
 
 **Other sections looked at, not collected** (works in our region unless stated): cancelled tenders 2,137, closed calls for bids 4,338 (with the buyer's
 estimate), terminations 35, completion reports 86, evaluation reports 123, excluded companies (national, with trade register number), purchase orders

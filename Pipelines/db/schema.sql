@@ -518,6 +518,63 @@ CREATE TABLE IF NOT EXISTS silver.plan_links (
     FOREIGN KEY (kind, notice_key) REFERENCES silver.plan_checks
 );
 
+-- Bid openings (silver/openings.py): only the lots that pass every check. The committee's choice is provisional; awards are in silver.lots.
+CREATE TABLE IF NOT EXISTS silver.openings (
+    opening_id     text PRIMARY KEY,    -- org_acronyme:ref_consultation of the extract, not of the tender
+    buyer_id       text NOT NULL REFERENCES silver.buyers,
+    reference      text,
+    title          text NOT NULL,
+    procedure      text,
+    opening_date   date,                -- NULL when not found in the text
+    published_at   date,                -- extract put online
+    place_code     text,
+    place_name     text,
+    place_level    text NOT NULL,       -- as in silver.tenders
+    place_how      text,
+    place_printed  text,                -- place of execution, as the portal lists it
+    tender_id      text REFERENCES silver.tenders,          -- its result, when we hold it
+    notice_id      text REFERENCES silver.open_notices,     -- its call for bids, when we hold it
+    lots_left_out  integer NOT NULL     -- lots read that failed a check: not in opening_lots
+);
+
+CREATE TABLE IF NOT EXISTS silver.opening_lots (
+    opening_id          text    NOT NULL REFERENCES silver.openings,
+    lot_no              integer NOT NULL,   -- position in the extract, 1-based; not the lot_no of silver.lots
+    lot_label           text,               -- lot number as printed
+    outcome             text    NOT NULL,   -- chosen (provisional) | unsuccessful | cancelled
+    includes_tax        boolean,            -- prices; NULL = not stated
+    estimate_mad        numeric,            -- buyer's estimate, only when printed
+    reference_price_mad numeric,
+    bids                integer NOT NULL,
+    PRIMARY KEY (opening_id, lot_no)
+);
+
+CREATE TABLE IF NOT EXISTS silver.bids (
+    opening_id     text    NOT NULL,
+    lot_no         integer NOT NULL,
+    bid_no         integer NOT NULL,
+    bidder         text    NOT NULL,    -- as read; a joint bid is one row
+    status         text    NOT NULL,    -- chosen (provisional) | eliminated | not_chosen
+    price_offered  numeric,
+    price_checked  numeric,             -- after the committee's check, when printed
+    price_mad      numeric,             -- the one to use: checked, else offered
+    is_group       boolean NOT NULL,
+    group_size     integer NOT NULL,    -- 1 with is_group = members not separated
+    PRIMARY KEY (opening_id, lot_no, bid_no),
+    FOREIGN KEY (opening_id, lot_no) REFERENCES silver.opening_lots
+);
+
+CREATE TABLE IF NOT EXISTS silver.bid_companies (
+    opening_id text    NOT NULL,
+    lot_no     integer NOT NULL,
+    bid_no     integer NOT NULL,
+    member_no  integer NOT NULL,
+    company_id text    NOT NULL REFERENCES silver.companies,
+    name       text    NOT NULL,
+    PRIMARY KEY (opening_id, lot_no, bid_no, member_no),
+    FOREIGN KEY (opening_id, lot_no, bid_no) REFERENCES silver.bids
+);
+
 -- Type of works by the words of the title (silver/work_types.py); several per item, no row when no word is known.
 CREATE TABLE IF NOT EXISTS silver.work_types (
     kind        text NOT NULL,          -- award | open | planned

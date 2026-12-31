@@ -4,7 +4,8 @@ lists every bidder, their prices, who was eliminated and who the committee chose
 the result notice (tenders/pipeline.py), which is why the extracts have tables of their own and nothing reads them yet.
 
 Pace: one request at a time, delay_seconds under openings: in config/tenders.yaml. On 2026-12-30 the portal dropped every connection
-after about 160 requests, four at a time; the same day a run with 3 s between requests kept stalling. When the portal refuses or drops
+after about 160 requests, four at a time; the same day a run with 3 s between requests kept stalling, and one with 10 s was
+dropped after 33 extracts, then after 1 or 2: ask for small batches (--limit). When the portal refuses or drops
 us, the run waits PAUSE_MINUTES and goes on; after MAX_PAUSES waits without RECOVERED extracts stored since the last one, it stops.
 
 Resumable: each extract is stored as it arrives, page of the list by page. Stored ones are skipped, failed ones are tried again by the

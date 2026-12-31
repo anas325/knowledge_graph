@@ -1,7 +1,7 @@
 """Winner names -> companies: one key per company, joint bids split into members.
 
-Names merge by themselves only when they differ by legal form, "Société"/"Sté", a trailing acronym or town, spaces or
-marks. Spelling look-alikes ("ORTIS MAROC" / "OTIS MAROC") are suggested by look_alikes() and merge only once
+Names merge by themselves only when they differ by legal form, "Société"/"Sté", "L'" before "Etablissement", a trailing
+acronym or town, spaces or marks. Spelling look-alikes ("ORTIS MAROC" / "OTIS MAROC") are suggested by look_alikes() and merge only once
 approved in seed/company_aliases.csv: two different firms can be one letter apart.
 """
 
@@ -19,7 +19,7 @@ ALIASES = Path(__file__).parents[1] / "seed" / "company_aliases.csv"
 
 _LEGAL = r"(?:s\.?\s?a\.?\s?r\.?\s?l\.?|s\.?a\.?s\.?|s\.?n\.?c\.?|s\.?l\.?u\.?|s\.?a\.?)(?:[\s.\-/]*(?:d['’\s]*)?a\.?\s?u\b\.?)?"
 _TRAILING_LEGAL = re.compile(rf"(?:[\s.,\-(]|(?<=\w)\.)+(?:{_LEGAL}|a\.?u\.?)\s*\)?[\s.,;:\-]*$")
-_LEADING = re.compile(r"^(?:(?:la|l['’])\s*)?(?:societe|ste)\b[\s.:]*")
+_LEADING = re.compile(r"^(?:(?:la|l['’])\s*)?(?:societe|ste)(?:\b|(?=\d))[\s.:]*|^l\s?['’]\s?(?=etablissements?\b)")      # also "Sté2LA", "L'Etablissement"
 _ACRONYM = re.compile(r"\s*\(\s*[a-z0-9.]{2,7}\s*\)\s*$")
 _LEGAL_THEN_TOWN = re.compile(rf"^(.*?[\s.]{_LEGAL})[\s,/(\-]+([a-z' \-]+?)\)?$")
 _MARK_THEN_TOWN = re.compile(r"^(.*?)\s*(?:\s-\s?|/|,|\(|\sa\s)\s*([a-z' \-]+?)\)?$")      # "GFTR à Salé"

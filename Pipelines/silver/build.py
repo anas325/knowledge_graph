@@ -1,5 +1,5 @@
 """
-Rebuild the silver layer: awards, open notices, buyers' plans, the link between them, types of works, and major projects.
+Rebuild the silver layer: awards, open notices, buyers' plans, the link between them, bid openings, types of works, and major projects.
 
 Everything is recomputed from the bronze tables and the hand-kept CSVs in seed/, and written in one transaction: the
 same input gives the same tables, and a run that fails leaves the previous ones in place. No LLM, no network.
@@ -20,13 +20,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from db import pg
-from silver import awards, plan_match, project_match, upcoming, work_types
+from silver import awards, openings, plan_match, project_match, upcoming, work_types
 from tenders.plan_links import Notice, _provinces
 
 # Parents first; the order in which rows are written.
 TABLES = ("buyers", "tenders", "tender_notices", "lots", "companies", "company_names", "lot_winners", "open_notices",
-          "open_lots", "plans", "planned_contracts", "plan_checks", "plan_links", "work_types",
-          "projects", "project_links")
+          "open_lots", "plans", "planned_contracts", "plan_checks", "plan_links",
+          "openings", "opening_lots", "bids", "bid_companies", "work_types", "projects", "project_links")
 
 
 def _award_notices(sources: list, tenders: list[tuple], lots: list[tuple]) -> list[tuple[str, Notice]]:
@@ -41,12 +41,13 @@ def _award_notices(sources: list, tenders: list[tuple], lots: list[tuple]) -> li
 
 
 def build(conn) -> dict[str, list]:
-    review: dict[str, list] = defaultdict(list)
+    review: dict[str, list] = defaultdict(list, {openings.PROVEN: []})        # the best supported, so listed first
     out, sources = awards.build(conn, review)
     out = defaultdict(list, out)
     buyers = upcoming.Buyers(out["buyers"])
     opened = upcoming.open_rows(conn, buyers, out["tenders"], out)
     planned, newest = upcoming.plan_rows(conn, buyers, out, review)
+    openings.opening_rows(conn, buyers, out, review)
     out["buyers"] = list(buyers.rows.values())
     plan_match.match_rows(_award_notices(sources, out["tenders"], out["lots"]) + opened, planned, newest, buyers.national, out, review)
     out["work_types"] = work_types.type_rows(out["tenders"], out["open_notices"], out["planned_contracts"])
@@ -72,5 +73,5 @@ if __name__ == "__main__":
                 print(f"{title}: {len(found)}")
                 if args.review:
                     print("".join(f"  {x}\n" for x in found), end="")
-        for part in (awards, upcoming, plan_match, work_types, project_match):
+        for part in (awards, upcoming, plan_match, openings, work_types, project_match):
             part.report(conn)
