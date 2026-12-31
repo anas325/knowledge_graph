@@ -18,3 +18,6 @@ real one is not known.
 **Now in silver and the graph.** 181 openings, 139 lots, 403 bids, 446 `BID_ON`, 334 companies; 57 lots left out. 186 extracts read: 144 of 201 lots pass (72%).
 Awards unchanged. 47 lots have a provisional winner and an award with an amount: same price in 47, same company in 46. The other is CONSTRUCTION NOUAJA / NOUAIJA, one letter apart;
 the new review list put it first. Approved and merged the same day, so all 47 agree.
+
+**Later the same day.** The user confirmed the three look-alike bidder names as the same companies: CONSTRUCTION TRAVAUX ROUTIERS (CTR) / CONSTRUCTION ET TRAVAUX ROUTIERS, EL OUATACAR / OUATACAR,
+AFRINOX Il / AFRINOX II. After the merge: 332 bidding companies, 1,013 in all, no look-alike left to decide; bids and awards unchanged.
