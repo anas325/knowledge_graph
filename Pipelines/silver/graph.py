@@ -210,12 +210,14 @@ def read(conn) -> tuple[dict[str, list], dict[str, list]]:
         nodes["Lot"].append({"id": lot_id(l), "lot_no": l["lot_no"], "label": l["lot_label"], "outcome": l["outcome"],
                              "amount_mad": l["amount_mad"], "amount_min_mad": l["amount_min_mad"], "includes_tax": l["includes_tax"],
                              "amount_other_currency": l["amount_other_currency"], "amount_status": l["amount_status"],
+                             "amount_rule": l["amount_rule"],
                              "joint_bid": bool(size), **opened_lot.get(lot_id(l), {})})
         rels["PART_OF"].append({"from": lot_id(l), "to": l["tender_id"], "extracted_by": PROMPT_VERSION, **facts[l["tender_id"]]})
     for w in q("SELECT * FROM silver.lot_winners ORDER BY tender_id, lot_no, member_no"):
+        by_hand = w["winner_rule"] == "read_on_scan"
         rels["WON"].append({"from": w["company_id"], "to": lot_id(w), "winner_printed": w["winner_printed"], "joint_bid": w["is_group"],
-                            "group_size": w["group_size"], "extracted_by": PROMPT_VERSION, "confidence": CONFIDENCE["winner"],
-                            **facts[w["tender_id"]]})
+                            "group_size": w["group_size"], "extracted_by": "seed/award_corrections.csv" if by_hand else PROMPT_VERSION,
+                            "confidence": 1.0 if by_hand else CONFIDENCE["winner"], **facts[w["tender_id"]]})
     awarded = {lot["id"] for lot in nodes["Lot"] if lot["outcome"] == "awarded"}
     won = {(w["from"], w["to"]) for w in rels["WON"]}
     for l in read_lots:

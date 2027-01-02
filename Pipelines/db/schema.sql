@@ -407,6 +407,8 @@ CREATE TABLE IF NOT EXISTS silver.lot_winners (
     PRIMARY KEY (tender_id, lot_no, member_no),
     FOREIGN KEY (tender_id, lot_no) REFERENCES silver.lots
 );
+ALTER TABLE silver.lot_winners
+    ADD COLUMN IF NOT EXISTS winner_rule text;          -- extracted | read_on_scan (seed/award_corrections.csv)
 
 -- Open notices and buyers' plans, cleaned (silver/upcoming.py), and the plan line each notice came from (silver/plan_match.py).
 CREATE TABLE IF NOT EXISTS silver.open_notices (

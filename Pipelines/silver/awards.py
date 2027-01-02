@@ -91,6 +91,7 @@ def load_bronze(conn, same: dict[str, str]) -> list[Notice]:
             if fix:
                 used.add((org, ref, i))
                 lot["winner"] = fix["winner"] or lot["winner"]
+            lot["winner_rule"] = "read_on_scan" if fix.get("winner") else "extracted"
             if lot["outcome"] == "awarded":
                 lot["amount"] = amounts.judge(lot, n.text, float(fix["amount_mad"]) if fix.get("amount_mad") else None)
                 names, lot["is_group"] = split_winner(fix.get("winner") or lot.get("winner_printed") or lot["winner"]) \
@@ -209,7 +210,7 @@ def build(conn, review: dict[str, list]) -> tuple[dict[str, list], list[tuple[st
             for j, (company, name) in enumerate(lot["members"], start=1):
                 spellings[company][name] += 1
                 out["lot_winners"].append((tender_id, i + 1, company, j, lot["is_group"], len(lot["members"]), name,
-                                           lot.get("winner_printed")))
+                                           lot.get("winner_printed"), lot["winner_rule"]))
     out["buyers"] = list(buyers.values())
     for company, names in spellings.items():
         best = min(names, key=lambda x: (-names[x], len(x), x))

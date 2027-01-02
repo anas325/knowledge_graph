@@ -70,13 +70,14 @@ Tender: title, stage (planned, open, closed, withdrawn, opened = bids opened and
 not_extracted), opening_date, published_at, deadline, estimate_mad, place_name, reference, procedure, small_firms (reserved for small firms: planned contracts and calls for bids;
 absent = not stated), bid_lots_left_out (present when its bid opening was collected: lots whose bids could not be read safely); planned only: budget_year, month_from, month_to, in_force.
 Lot (stage result or opened): outcome (awarded; chosen = provisional, stage opened only; unsuccessful, cancelled), bids_received (absent = not known), joint_bid;
-results only: amount_mad, amount_status (confirmed, single_reading, rejected, missing).
+results only: amount_mad, amount_status (confirmed, single_reading, rejected, missing), amount_rule (why; read_on_scan = read by a person).
 Project: name, status (announced, in_progress, completed, paused, unknown), owner, budget_mad (press figure), note, source.
 Buyer: name. Company: name. Province, Region: name. Commune: name, kind, province.
 Commune, Province, Region: population, census_year (HCP). Per resident: divide a place's sum, tenders inside it (PART_OF*0..4) included, by its
 population. A city's figure includes its arrondissements: never add levels. Tenders placed only at a province are in no commune's sum.
 Sector id: roads, buildings, water, energy, public_space, education, health, sport_culture, transport_hubs.
-ISSUED, WON, BID_ON, PART_OF (lot), LOCATED_IN, HAS_TYPE, PLANNED_AS and BELONGS_TO carry source, event_date, published_at, last_confirmed."""
+ISSUED, WON, BID_ON, PART_OF (lot), LOCATED_IN, HAS_TYPE, PLANNED_AS and BELONGS_TO carry source, event_date, published_at, last_confirmed, extracted_by
+(on WON: seed/award_corrections.csv = winner read by a person, else the LLM prompt version)."""
 
 _call: ContextVar[dict | None] = ContextVar("call", default=None)     # filled by the tool, written by the log
 

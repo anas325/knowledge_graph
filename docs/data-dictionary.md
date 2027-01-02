@@ -323,7 +323,8 @@ One row per winner of a lot; several for a joint bid.
 | `tender_id`, `lot_no`, `member_no` | Lot, and the member's position |
 | `company_id` | -> `silver.companies` |
 | `is_group`, `group_size` | Joint bid, and its number of members. Size 1 with `is_group` = members not separated |
-| `name`, `winner_printed` | This member's name, and the whole winner cell as read |
+| `name`, `winner_printed` | This member's name, and the whole winner cell as read by the model, also when corrected |
+| `winner_rule` | `extracted` (read by the model) or `read_on_scan` (read by hand, from `seed/award_corrections.csv`) |
 
 ### silver.companies, silver.company_names
 
@@ -842,7 +843,7 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 | `:Region` | `id` (HCP code) | `name`, `population` (sum of its communes), `census_year`, `verified`, `source`; the 12 regions, Casablanca-Settat is `6` |
 | `:Buyer` | `id` (`silver.buyers.buyer_id`) | `name`, `org_acronyme`, `commune_code`; only buyers with a tender in the graph |
 | `:Tender` | `id` | See below |
-| `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`; `joint_bid`. When its bid opening was collected: `bids_received`, `estimate_mad`, `reference_price_mad`. Lots of an `opened` tender have the outcome of the opening (`chosen` = provisional winner) and no amount; an open notice has no lots here |
+| `:Lot` | `id` (`tender_id#lot_no`) | As in `silver.lots`: `lot_no`, `label`, `outcome`, `amount_mad`, `amount_min_mad`, `includes_tax`, `amount_other_currency`, `amount_status`, `amount_rule`; `joint_bid`. When its bid opening was collected: `bids_received`, `estimate_mad`, `reference_price_mad`. Lots of an `opened` tender have the outcome of the opening (`chosen` = provisional winner) and no amount; an open notice has no lots here |
 | `:Sector` | `id` | `name`, `name_fr`, `verified`; the types of works in `seed/sectors.csv` |
 | `:Project` | `id` (`silver.projects.project_id`) | `name`, `status`, `owner`, `budget_mad` (press figure) with `budget_confidence`, `note`, `source`, `checked_on`, `verified` (always true) |
 
@@ -878,8 +879,9 @@ relations) is removed and rewritten from silver by `silver.graph`, so never edit
 
 These eight share `source` (portal page, or `plan <plan_key>`), `extracted_by`, `event_date`, `published_at`, `first_seen`,
 `last_confirmed` and `confidence`. Confidence is the share found right in hand checks (`CONFIDENCE` in `silver/graph.py`), 1.0 for the
-buyer as published and for links read by hand; it is missing where nothing was measured (`LOCATED_IN`, `PART_OF`). On `WON` it is about
-the winner; for the amount read the lot's `amount_status`. On `BELONGS_TO` it is a cautious figure (0.99 clear, 0.88 likely): no error was
+buyer as published and for links and winners read by hand; it is missing where nothing was measured (`LOCATED_IN`, `PART_OF`). On `WON` it is about
+the winner; for the amount read the lot's `amount_status` and `amount_rule`. `extracted_by` on `WON` is `seed/award_corrections.csv` when the
+winner was read by hand, else the prompt version. On `BELONGS_TO` it is a cautious figure (0.99 clear, 0.88 likely): no error was
 found, but the labels also served to write the patterns. On `BID_ON` it is 0.93 for the same reason: no error in
 44 lots read by eye.
 
