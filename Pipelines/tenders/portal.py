@@ -135,10 +135,15 @@ class Portal:
 
     # --- buyers' multi-year plans (programmes prévisionnels) --------------------
 
-    def plans(self, year: int) -> str:
-        """Every plan listed for `year`, whole country, on one page (the form has no region filter)."""
+    def plans(self, year: int) -> str | None:
+        """Every plan listed for `year`, whole country, on one page (the form has no region filter).
+
+        None when the form does not offer that year: the portal would answer with every plan since 2015 (17 MB)."""
         url = self._url(_PLANS_PAGE)
-        data = _form_fields(self._request("GET", url).text, hidden_only=False)
+        form = self._request("GET", url).text
+        if not re.search(rf'<option [^>]*value="{year}"', form):
+            return None
+        data = _form_fields(form, hidden_only=False)
         data = {k: v for k, v in data.items() if not re.search(r"bandeau|menuGauche", k)}
         data.update({
             _PP + "anneePP": str(year),

@@ -190,6 +190,9 @@ def in_region(buyer: str, extra: list[str]) -> bool | None:
     return bool(_REGION_WORDS.search(re.sub(r"[^a-z0-9]+", " ", normalize_name(name))))
 
 
+_FIRST_PLAN_YEAR = 2026     # older plans are deferred, see docs/backlog/older-plans.md
+
+
 def collect_plans(limit: int = 0) -> None:
     cfg = _cfg()
     plans_cfg, portal = cfg["plans"], Portal(cfg)
@@ -199,8 +202,12 @@ def collect_plans(limit: int = 0) -> None:
         have = {tuple(r) for r in conn.execute("SELECT org_acronyme, plan_id FROM tender_plan_files_raw").fetchall()}
         entries = []
         try:
-            for year in (this_year, this_year + 1):
-                found = parse_plan_list(portal.plans(year))
+            for year in range(max(this_year - 1, _FIRST_PLAN_YEAR), this_year + 2):     # last year's plans still get late changes
+                html = portal.plans(year)
+                if html is None:
+                    print(f"=== Plans {year} === not offered by the portal yet or any more")
+                    continue
+                found = parse_plan_list(html)
                 print(f"=== Plans {year} === {len(found)} listed for the whole country")
                 entries += found
         except PortalBlocked as e:
